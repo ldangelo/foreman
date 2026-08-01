@@ -141,17 +141,25 @@ defmodule ForemanServer.ProjectStoreTest do
            ]
   end
 
-  test "list/0 falls back to the term-file when the projection is empty", %{
+  test "list/0 uses the term-file only for project ids missing from the projection", %{
     project_store_path: project_store_path
   } do
-    projects = [project("legacy-alpha", "/legacy/alpha"), project("legacy-beta", "/legacy/beta")]
+    write_seed_file!(project_store_path, [
+      project("alpha", "/legacy/alpha"),
+      project("beta", "/legacy/beta")
+    ])
 
-    assert :ok = ProjectStore.save_projects(projects)
-    assert File.exists?(project_store_path)
-    assert ProjectionStore.project_list() == []
+    assert {:ok, _} =
+             ProjectStore.dispatch(
+               register_command("list-projected-alpha", "alpha", "/repo/alpha")
+             )
 
     assert {:ok, listed_projects} = ProjectStore.list()
-    assert Enum.map(listed_projects, &{&1.id, &1.path}) == Enum.map(projects, &{&1.id, &1.path})
+
+    assert Enum.map(listed_projects, &{&1.id, &1.path}) == [
+             {"alpha", "/repo/alpha"},
+             {"beta", "/legacy/beta"}
+           ]
   end
 
   test "list/0 returns an empty list when both projection and term-file are empty" do
@@ -178,28 +186,83 @@ defmodule ForemanServer.ProjectStoreTest do
     assert {:error, :not_found} = ProjectStore.get("missing-project")
   end
 
-  test "load_projects/0 returns application_env when no term-file exists" do
-    assert {:ok, [], :application_env} = ProjectStore.load_projects()
+  test "load_projects/0 seeds application_env projects when no term-file exists" do
+    Application.put_env(:foreman_server, :projects, [project("env-alpha", "/env/alpha")])
+
+    assert {:ok, [%Project{id: "env-alpha", path: "/env/alpha"}], :application_env} =
+             ProjectStore.load_projects()
+
+    assert {:ok, %Project{id: "env-alpha", path: "/env/alpha"}} = ProjectStore.get("env-alpha")
+    assert Enum.map(EventStore.all(), & &1.event_type) == ["ProjectRegistered"]
   end
 
-  test "load_projects/0 returns file-backed projects when the term-file exists" do
-    projects = [project("file-alpha", "/file/alpha")]
-    assert :ok = ProjectStore.save_projects(projects)
+  test "load_projects/0 seeds missing term-file projects and archives the seed file", %{
+    project_store_path: project_store_path
+  } do
+    write_seed_file!(project_store_path, [project("file-alpha", "/file/alpha")])
 
     assert {:ok, [%Project{id: "file-alpha", path: "/file/alpha"}], :file} =
              ProjectStore.load_projects()
+
+    refute File.exists?(project_store_path)
+    assert File.exists?("#{project_store_path}.seeded")
+    assert {:ok, %Project{id: "file-alpha", path: "/file/alpha"}} = ProjectStore.get("file-alpha")
+    assert Enum.map(EventStore.all(), & &1.event_type) == ["ProjectRegistered"]
   end
 
-  test "save_projects/1 preserves legacy term-file persistence", %{
+  test "save_projects/1 persists projects through event sourcing instead of the term-file", %{
     project_store_path: project_store_path
   } do
     projects = [project("saved-alpha", "/saved/alpha")]
 
     assert :ok = ProjectStore.save_projects(projects)
-    assert File.exists?(project_store_path)
 
-    assert {:ok, [%Project{id: "saved-alpha", path: "/saved/alpha"}], :file} =
-             ProjectStore.load_projects()
+    refute File.exists?(project_store_path)
+
+    assert {:ok, %Project{id: "saved-alpha", path: "/saved/alpha"}} =
+             ProjectStore.get("saved-alpha")
+
+    assert Enum.map(EventStore.all(), & &1.event_type) == ["ProjectRegistered"]
+  end
+
+  test "save/2 registers new projects through CommandRouter and ProjectionStore" do
+    assert {:ok,
+            %{event: %ForemanServer.Event{event_type: "ProjectRegistered", payload: payload}}} =
+             ProjectStore.save("save-register", %{path: "/repo/save-register", status: :active})
+
+    assert payload.project_id == "save-register"
+    assert payload.status == "active"
+
+    assert {:ok, %Project{id: "save-register", path: "/repo/save-register", status: :active}} =
+             ProjectStore.get("save-register")
+  end
+
+  test "save/2 updates existing projected projects" do
+    assert {:ok, _} =
+             ProjectStore.dispatch(
+               register_command("save-update-register", "alpha", "/repo/alpha")
+             )
+
+    assert {:ok,
+            %{event: %ForemanServer.Event{event_type: "ProjectUpdated"}, projection: projection}} =
+             ProjectStore.save("alpha", %{status: "paused", default_branch: "develop"})
+
+    assert projection.projects["alpha"].status == "paused"
+    assert projection.projects["alpha"].default_branch == "develop"
+  end
+
+  test "save/2 normalizes legacy atom statuses to aggregate strings" do
+    assert {:ok, %{event: %ForemanServer.Event{payload: %{status: "active"}}}} =
+             ProjectStore.save("status-active", %{path: "/repo/status-active", status: :active})
+
+    assert {:ok, %{event: %ForemanServer.Event{payload: %{status: "archived"}}}} =
+             ProjectStore.save("status-inactive", %{
+               path: "/repo/status-inactive",
+               status: :inactive
+             })
+
+    assert {:ok, %{event: %ForemanServer.Event{payload: %{status: "paused"}}}} =
+             ProjectStore.save("status-paused", %{path: "/repo/status-paused", status: "paused"})
   end
 
   defp register_command(command_id, project_id \\ "alpha", path \\ "/repo/alpha") do
@@ -219,6 +282,11 @@ defmodule ForemanServer.ProjectStoreTest do
 
   defp project(project_id, path) do
     %Project{id: project_id, path: path}
+  end
+
+  defp write_seed_file!(path, projects) do
+    File.mkdir_p!(Path.dirname(path))
+    File.write!(path, :erlang.term_to_binary(projects))
   end
 
   defp fetch_env(key) do

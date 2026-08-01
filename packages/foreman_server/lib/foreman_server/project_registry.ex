@@ -33,13 +33,12 @@ defmodule ForemanServer.ProjectRegistry do
 
   @impl true
   def init(_opts) do
-    case ProjectStore.load_projects() do
-      {:ok, projects, source} ->
-        state = %{projects: %{}, source: source}
-        {:ok, start_projects(projects, state)}
-
-      {:error, reason} ->
-        {:stop, reason}
+    with {:ok, _seeded_projects, source} <- ProjectStore.load_projects(),
+         {:ok, projects} <- ProjectStore.list(),
+         {:ok, state} <- start_projects(projects, %{projects: %{}, source: source}) do
+      {:ok, state}
+    else
+      {:error, reason} -> {:stop, reason}
     end
   end
 
@@ -66,11 +65,19 @@ defmodule ForemanServer.ProjectRegistry do
   end
 
   defp start_projects(projects, state) do
-    Enum.reduce(projects, state, fn project, acc ->
+    Enum.reduce_while(projects, {:ok, state}, fn project, {:ok, acc} ->
       case start_project(project) do
-        {:ok, _pid} -> put_in(acc.projects[project.id], project)
-        {:error, {:already_started, _pid}} -> put_in(acc.projects[project.id], project)
-        {:error, reason} -> raise "failed to start project #{project.id}: #{inspect(reason)}"
+        {:ok, _pid} ->
+          {:cont, {:ok, put_in(acc.projects[project.id], project)}}
+
+        {:error, {:already_started, _pid}} ->
+          {:cont, {:ok, put_in(acc.projects[project.id], project)}}
+
+        {:error, :inactive_project} ->
+          {:cont, {:ok, acc}}
+
+        {:error, reason} ->
+          {:halt, {:error, {:project_start_failed, project.id, reason}}}
       end
     end)
   end

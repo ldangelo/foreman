@@ -1,8 +1,6 @@
 defmodule ForemanServerTest do
   use ExUnit.Case
 
-  alias ForemanServer.ProjectStore
-
   setup do
     tmp_dir =
       Path.join(System.tmp_dir!(), "foreman-server-test-#{System.unique_integer([:positive])}")
@@ -42,13 +40,34 @@ defmodule ForemanServerTest do
       %ForemanServer.Project{id: "beta", path: "/tmp/beta"}
     ]
 
-    Application.put_env(:foreman_server, :project_store_path, project_store_path)
-    assert :ok = ProjectStore.save_projects(projects)
+    write_seed_file!(project_store_path, projects)
     assert :ok = Application.start(:foreman_server)
 
     assert ForemanServer.active_projects() == ["alpha", "beta"]
     assert %ForemanServer.Project{id: "alpha"} = ForemanServer.ProjectState.project("alpha")
     assert %ForemanServer.Project{id: "beta"} = ForemanServer.ProjectState.project("beta")
+  end
+
+  test "projects remain active across two restarts after the term-file seed is consumed", %{
+    project_store_path: project_store_path
+  } do
+    write_seed_file!(project_store_path, [
+      %ForemanServer.Project{id: "alpha", path: "/tmp/alpha"},
+      %ForemanServer.Project{id: "beta", path: "/tmp/beta"}
+    ])
+
+    assert :ok = Application.start(:foreman_server)
+    refute File.exists?(project_store_path)
+    assert File.exists?("#{project_store_path}.seeded")
+    assert ForemanServer.active_projects() == ["alpha", "beta"]
+
+    Application.stop(:foreman_server)
+    assert :ok = Application.start(:foreman_server)
+    assert ForemanServer.active_projects() == ["alpha", "beta"]
+
+    Application.stop(:foreman_server)
+    assert :ok = Application.start(:foreman_server)
+    assert ForemanServer.active_projects() == ["alpha", "beta"]
   end
 
   test "records validated command outcomes as durable events and projections", %{
@@ -268,5 +287,10 @@ defmodule ForemanServerTest do
     assert Enum.map(ForemanServer.ProjectionStore.dispatchable_tasks(), & &1.task_id) == [
              "dependent"
            ]
+  end
+
+  defp write_seed_file!(path, projects) do
+    File.mkdir_p!(Path.dirname(path))
+    File.write!(path, :erlang.term_to_binary(projects))
   end
 end
