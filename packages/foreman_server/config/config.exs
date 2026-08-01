@@ -26,8 +26,10 @@ config :foreman_server, ForemanServer.Repo,
 # picks up the new value without restart.
 config :foreman_server, :projection_rebuild_timeout_ms, 600_000
 
-# Shared inbox dedupes repeated normalized ingests by `(correlation_id, source)`
-# for 5 minutes by default. Tests and later runtime wiring can override this via
+# Shared inbox dedupes repeated normalized ingests by `correlation_id`
+# (cross-source ingests of the same correlation_id collapse to a single
+# entry within the window) for 5 minutes by default. Tests and later
+# runtime wiring can override this via
 # `Application.put_env(:foreman_server, :inbox_dedupe_window_seconds, value)`.
 config :foreman_server, :inbox_dedupe_window_seconds, 300
 
