@@ -1,0 +1,9 @@
+/beads.db*
+
+/beads.base.jsonl
+/last-touched
+/.br_history/
+/.br_recovery/
+/.sync.lock
+/.write.lock
+/.bv.lock
