@@ -4,10 +4,15 @@ defmodule ForemanServer.Aggregates.Project do
 
   alias ForemanServer.Aggregate
 
+  defmodule State do
+    @moduledoc false
+    defstruct [:exists?, :status, :config, :registered_at, :updated_at]
+  end
+
   @valid_statuses MapSet.new(["active", "paused", "archived"])
 
   @impl true
-  def initial_state, do: %{exists?: false, status: nil, config: %{}}
+  def initial_state, do: %State{exists?: false, status: nil, config: %{}}
 
   @impl true
   def apply_event(state, event) do
@@ -15,35 +20,34 @@ defmodule ForemanServer.Aggregates.Project do
 
     case Aggregate.event_type(event) do
       "ProjectRegistered" ->
-        state
-        |> Map.merge(%{
-          exists?: true,
-          project_id: Aggregate.get(payload, :project_id),
-          path: Aggregate.get(payload, :path),
-          status: Aggregate.get(payload, :status, "active"),
-          default_branch: Aggregate.get(payload, :default_branch, "main"),
-          config: Aggregate.get(payload, :config, %{}),
-          health: Aggregate.get(payload, :health, %{ok: true}),
-          archived?: false
-        })
+        %State{
+          state
+          | exists?: true,
+            status: Aggregate.get(payload, :status, "active"),
+            config: Aggregate.get(payload, :config, %{}),
+            registered_at: Aggregate.get(payload, :registered_at),
+            updated_at: Aggregate.get(payload, :updated_at)
+        }
 
       "ProjectUpdated" ->
-        config = Map.merge(Map.get(state, :config, %{}), Aggregate.get(payload, :config, %{}))
+        payload_config =
+          case Aggregate.get(payload, :config, %{}) do
+            config when is_map(config) -> config
+            _ -> %{}
+          end
 
-        config =
-          if name = Aggregate.get(payload, :name), do: Map.put(config, :name, name), else: config
+        new_config =
+          Enum.reduce(payload_config, state.config, fn {key, value}, acc ->
+            Map.put(acc, key, value)
+          end)
 
-        state
-        |> Aggregate.put_if(:status, Aggregate.get(payload, :status))
-        |> Aggregate.put_if(:default_branch, Aggregate.get(payload, :default_branch))
-        |> Aggregate.put_if(:health, Aggregate.get(payload, :health))
-        |> Map.put(:config, config)
+        %State{state | config: new_config, updated_at: Aggregate.get(payload, :updated_at)}
 
       "ProjectArchived" ->
-        state |> Map.put(:status, "archived") |> Map.put(:archived?, true)
+        %State{state | status: "archived", updated_at: Aggregate.get(payload, :updated_at)}
 
       "ProjectReactivated" ->
-        state |> Map.put(:status, "active") |> Map.put(:archived?, false)
+        %State{state | status: "active", updated_at: Aggregate.get(payload, :updated_at)}
 
       _ ->
         state
@@ -122,14 +126,23 @@ defmodule ForemanServer.Aggregates.Project do
     end
   end
 
+  def handle_command(%State{exists?: false}, %{type: "project.run.start", payload: _payload}),
+    do: {:error, :project_not_registered}
+
+  def handle_command(%State{status: "archived"}, %{type: "project.run.start", payload: _payload}),
+    do: {:error, :project_archived}
+
+  def handle_command(%State{}, %{type: "project.run.start", payload: _payload}),
+    do: :unhandled
+
   def handle_command(_state, _command), do: :unhandled
 
-  defp require_absent(%{exists?: true}, project_id),
+  defp require_absent(%State{exists?: true}, project_id),
     do: {:error, {:already_exists, :project, project_id}}
 
   defp require_absent(_state, _project_id), do: :ok
 
-  defp require_exists(%{exists?: true}, _project_id), do: :ok
+  defp require_exists(%State{exists?: true}, _project_id), do: :ok
   defp require_exists(_state, project_id), do: {:error, {:not_found, :project, project_id}}
 
   defp validate_status(nil), do: :ok

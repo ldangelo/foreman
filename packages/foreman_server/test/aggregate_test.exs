@@ -16,6 +16,8 @@ defmodule ForemanServer.AggregateTest do
     Worker
   }
 
+  alias ForemanServer.Aggregates.Project.State
+
   setup do
     tmp_dir =
       Path.join(System.tmp_dir!(), "foreman-aggregate-test-#{System.unique_integer([:positive])}")
@@ -52,6 +54,40 @@ defmodule ForemanServer.AggregateTest do
 
     assert {:error, {:invalid_project_status, "unknown"}} =
              AggregateRouter.route("project.update", %{project_id: "proj-agg", status: "unknown"})
+  end
+
+  test "project aggregate state struct gating" do
+    assert Project.initial_state() ==
+             %State{
+               exists?: false,
+               status: nil,
+               config: %{},
+               registered_at: nil,
+               updated_at: nil
+             }
+
+    assert {:error, :project_not_registered} =
+             AggregateRouter.route("project.run.start", %{project_id: "proj-run-gate"})
+
+    assert {:ok, %{event: %{event_type: "ProjectRegistered"}}} =
+             CommandRouter.handle(%{
+               command_id: "project-register-run-gate",
+               command_type: "project.register",
+               payload: %{project_id: "proj-run-gate", path: "/tmp/proj-run-gate"}
+             })
+
+    assert :unhandled =
+             AggregateRouter.route("project.run.start", %{project_id: "proj-run-gate"})
+
+    assert {:ok, %{event: %{event_type: "ProjectArchived"}}} =
+             CommandRouter.handle(%{
+               command_id: "project-archive-run-gate",
+               command_type: "project.archive",
+               payload: %{project_id: "proj-run-gate"}
+             })
+
+    assert {:error, :project_archived} =
+             AggregateRouter.route("project.run.start", %{project_id: "proj-run-gate"})
   end
 
   test "task aggregate validates lifecycle and preserves existing event names" do
