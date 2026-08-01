@@ -246,7 +246,10 @@ defmodule ForemanServer.Inbox.SharedInboxTest do
 
     assert deduped_payload.correlation_id == corr
     assert deduped_payload.source == "external_trigger"
+    assert is_binary(deduped_payload.command_id)
     refute Map.has_key?(deduped_payload, :timestamp)
+
+    assert started_payload.command_id != deduped_payload.command_id
 
     assert started_event.stream_version == 1
     assert deduped_event.stream_version == 2
