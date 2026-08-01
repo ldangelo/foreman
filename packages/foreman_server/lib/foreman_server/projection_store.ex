@@ -137,26 +137,6 @@ defmodule ForemanServer.ProjectionStore do
     end
   end
 
-  defp do_rebuild(events) do
-    rebuilt = Enum.reduce(events, empty_projection(), &reduce_event(&2, &1, :replay))
-
-    case persist_all(rebuilt) do
-      :ok -> {:ok, rebuilt}
-      {:ok, _result} -> {:ok, rebuilt}
-      {:error, reason} -> {:error, reason}
-      other -> {:error, {:unexpected_persist_result, other}}
-    end
-  end
-
-  # Give the outer GenServer.call a small cushion over the internal
-  # Task.yield timeout. At the deadline, both fire near-simultaneously;
-  # the cushion lets the handler's internal nil branch fire first and
-  # reply with {:error, :rebuild_timeout} so the caller gets a clean
-  # structured error rather than a GenServer.call :exit timeout. For
-  # non-integer timeouts (e.g. :infinity) no cushion is added.
-  defp with_timeout_cushion(timeout) when is_integer(timeout) and timeout > 0, do: timeout + 1_000
-  defp with_timeout_cushion(timeout), do: timeout
-
   def handle_call(:snapshot, _from, projection) do
     {:reply, projection, projection}
   end
@@ -219,11 +199,6 @@ defmodule ForemanServer.ProjectionStore do
     {:reply, tasks, projection}
   end
 
-  @spec board(String.t()) :: map()
-  def board(project_id) do
-    GenServer.call(__MODULE__, {:board, project_id})
-  end
-
   @impl true
   def handle_call({:board, project_id}, _from, projection) do
     result =
@@ -238,6 +213,31 @@ defmodule ForemanServer.ProjectionStore do
 
     {:reply, result, projection}
   end
+
+  defp do_rebuild(events) do
+    rebuilt = Enum.reduce(events, empty_projection(), &reduce_event(&2, &1, :replay))
+
+    case persist_all(rebuilt) do
+      :ok -> {:ok, rebuilt}
+      {:ok, _result} -> {:ok, rebuilt}
+      {:error, reason} -> {:error, reason}
+      other -> {:error, {:unexpected_persist_result, other}}
+    end
+  end
+
+  @spec board(String.t()) :: map()
+  def board(project_id) do
+    GenServer.call(__MODULE__, {:board, project_id})
+  end
+
+  # Give the outer GenServer.call a small cushion over the internal
+  # Task.yield timeout. At the deadline, both fire near-simultaneously;
+  # the cushion lets the handler's internal nil branch fire first and
+  # reply with {:error, :rebuild_timeout} so the caller gets a clean
+  # structured error rather than a GenServer.call :exit timeout. For
+  # non-integer timeouts (e.g. :infinity) no cushion is added.
+  defp with_timeout_cushion(timeout) when is_integer(timeout) and timeout > 0, do: timeout + 1_000
+  defp with_timeout_cushion(timeout), do: timeout
 
   defp persist_changes(old_projection, new_projection, event) do
     if Postgres.enabled?(), do: Postgres.persist_changes(old_projection, new_projection, event)

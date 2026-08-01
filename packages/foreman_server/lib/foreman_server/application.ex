@@ -25,6 +25,7 @@ defmodule ForemanServer.Application do
           {ProjectionStore, []},
           {Overwatch, []},
           {EventStore, []},
+          {ForemanServer.Inbox.SharedInbox, []},
           {DynamicSupervisor, strategy: :one_for_one, name: ForemanServer.RunDynamicSupervisor},
           {DynamicSupervisor,
            strategy: :one_for_one, name: ForemanServer.ProjectDynamicSupervisor},
