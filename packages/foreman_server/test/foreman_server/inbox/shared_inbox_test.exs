@@ -228,14 +228,28 @@ defmodule ForemanServer.Inbox.SharedInboxTest do
              %ForemanServer.Event{
                event_type: "InboxItemStarted",
                stream_id: ^stream_id,
-               correlation_id: ^corr
-             },
+               correlation_id: ^corr,
+               payload: started_payload
+             } = started_event,
              %ForemanServer.Event{
                event_type: "InboxItemDeduped",
                stream_id: ^stream_id,
-               correlation_id: ^corr
-             }
+               correlation_id: ^corr,
+               payload: deduped_payload
+             } = deduped_event
            ] = events
+
+    assert started_payload.correlation_id == corr
+    assert started_payload.source == "attach_bridge"
+    assert started_payload.timestamp == ~U[2026-08-01 12:00:00Z]
+    assert is_binary(started_payload.command_id)
+
+    assert deduped_payload.correlation_id == corr
+    assert deduped_payload.source == "external_trigger"
+    refute Map.has_key?(deduped_payload, :timestamp)
+
+    assert started_event.stream_version == 1
+    assert deduped_event.stream_version == 2
   end
 
   test "ingest/2 propagates sink failure, leaves the dedupe key unrecorded, and accepts a retry through the same inbox" do
