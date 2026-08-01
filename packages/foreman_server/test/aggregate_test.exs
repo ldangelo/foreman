@@ -90,6 +90,73 @@ defmodule ForemanServer.AggregateTest do
              AggregateRouter.route("project.run.start", %{project_id: "proj-run-gate"})
   end
 
+  test "project aggregate replays ProjectUpdated status and name into State" do
+    project_id = "proj-update-replay"
+
+    assert {:ok, _} =
+             CommandRouter.handle(%{
+               command_id: "project-register-replay",
+               command_type: "project.register",
+               payload: %{project_id: project_id, path: "/tmp/#{project_id}"}
+             })
+
+    assert {:ok, _} =
+             CommandRouter.handle(%{
+               command_id: "project-update-archive-replay",
+               command_type: "project.update",
+               payload: %{
+                 project_id: project_id,
+                 status: "archived",
+                 name: "renamed-proj",
+                 config: %{branch: "main"}
+               }
+             })
+
+    assert {:error, :project_archived} =
+             AggregateRouter.route("project.run.start", %{project_id: project_id})
+
+    state_after_update = fold_events_for(project_id)
+
+    assert state_after_update.status == "archived"
+    assert state_after_update.config[:name] == "renamed-proj"
+    assert state_after_update.config[:branch] == "main"
+  end
+
+  test "project aggregate gates project.run.start when state.status is the :archived atom" do
+    project_id = "proj-atom-gate"
+
+    assert {:ok, _} =
+             CommandRouter.handle(%{
+               command_id: "project-register-atom",
+               command_type: "project.register",
+               payload: %{project_id: project_id, path: "/tmp/#{project_id}"}
+             })
+
+    atom_state = %State{
+      Project.initial_state()
+      | exists?: true,
+        status: :archived,
+        config: %{}
+    }
+
+    assert {:error, :project_archived} =
+             Project.handle_command(atom_state, %{
+               type: "project.run.start",
+               payload: %{project_id: project_id}
+             })
+  end
+
+  defp fold_events_for(project_id) do
+    stream = "project:#{project_id}"
+
+    EventStore.all()
+    |> Enum.filter(fn event -> event.stream_id == stream end)
+    |> Enum.sort_by(& &1.stream_version)
+    |> Enum.reduce(Project.initial_state(), fn event, state ->
+      Project.apply_event(state, event)
+    end)
+  end
+
   test "task aggregate validates lifecycle and preserves existing event names" do
     assert {:ok, %{event: %{event_type: "TaskCreated"}}} =
              CommandRouter.handle(%{

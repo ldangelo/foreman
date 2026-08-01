@@ -37,11 +37,22 @@ defmodule ForemanServer.Aggregates.Project do
           end
 
         new_config =
-          Enum.reduce(payload_config, state.config, fn {key, value}, acc ->
-            Map.put(acc, key, value)
-          end)
+          payload_config
+          |> Enum.reduce(state.config, fn {key, value}, acc -> Map.put(acc, key, value) end)
+          |> maybe_put_name(Aggregate.get(payload, :name))
 
-        %State{state | config: new_config, updated_at: Aggregate.get(payload, :updated_at)}
+        new_status =
+          case Aggregate.get(payload, :status) do
+            nil -> state.status
+            status -> status
+          end
+
+        %State{
+          state
+          | status: new_status,
+            config: new_config,
+            updated_at: Aggregate.get(payload, :updated_at)
+        }
 
       "ProjectArchived" ->
         %State{state | status: "archived", updated_at: Aggregate.get(payload, :updated_at)}
@@ -129,8 +140,9 @@ defmodule ForemanServer.Aggregates.Project do
   def handle_command(%State{exists?: false}, %{type: "project.run.start", payload: _payload}),
     do: {:error, :project_not_registered}
 
-  def handle_command(%State{status: "archived"}, %{type: "project.run.start", payload: _payload}),
-    do: {:error, :project_archived}
+  def handle_command(%State{status: status}, %{type: "project.run.start", payload: _payload})
+      when status == "archived" or status == :archived,
+      do: {:error, :project_archived}
 
   def handle_command(%State{}, %{type: "project.run.start", payload: _payload}),
     do: :unhandled
@@ -154,4 +166,7 @@ defmodule ForemanServer.Aggregates.Project do
   end
 
   defp validate_status(status), do: {:error, {:invalid_project_status, status}}
+
+  defp maybe_put_name(config, nil), do: config
+  defp maybe_put_name(config, name), do: Map.put(config, :name, name)
 end
