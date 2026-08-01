@@ -28,7 +28,8 @@ defmodule ForemanServer.MixProject do
       {:ecto_sql, "~> 3.12"},
       {:jason, "~> 1.4"},
       {:plug, "~> 1.18"},
-      {:postgrex, ">= 0.0.0"}
+      {:postgrex, ">= 0.0.0"},
+      {:telemetry, "~> 1.0"}
     ]
   end
 
