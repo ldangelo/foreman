@@ -47,8 +47,8 @@ defmodule ForemanServerTest do
     assert :ok = Application.start(:foreman_server)
 
     assert ForemanServer.active_projects() == ["alpha", "beta"]
-    assert %ForemanServer.Project{id: "alpha"} = ForemanServer.ProjectSupervisor.project("alpha")
-    assert %ForemanServer.Project{id: "beta"} = ForemanServer.ProjectSupervisor.project("beta")
+    assert %ForemanServer.Project{id: "alpha"} = ForemanServer.ProjectState.project("alpha")
+    assert %ForemanServer.Project{id: "beta"} = ForemanServer.ProjectState.project("beta")
   end
 
   test "records validated command outcomes as durable events and projections", %{

@@ -78,9 +78,7 @@ defmodule ForemanServer.ProjectRegistry do
   defp start_project(%Project{status: :inactive}), do: {:error, :inactive_project}
 
   defp start_project(%Project{} = project) do
-    DynamicSupervisor.start_child(
-      ForemanServer.ProjectDynamicSupervisor,
-      {ProjectSupervisor, project}
-    )
+    child_spec = Supervisor.child_spec({ProjectSupervisor, project}, id: project.id)
+    DynamicSupervisor.start_child(ForemanServer.ProjectDynamicSupervisor, child_spec)
   end
 end

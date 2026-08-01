@@ -1,9 +1,10 @@
 defmodule ForemanServer.ProjectRegistryTest do
   use ExUnit.Case, async: false
 
-  alias ForemanServer.{Project, ProjectRegistry, ProjectSupervisor}
+  alias ForemanServer.{Project, ProjectRegistry, ProjectState, ProjectSupervisor}
 
   setup do
+    {:ok, _} = Application.ensure_all_started(:foreman_server)
     cleanup_application_projects()
     on_exit(&cleanup_application_projects/0)
 
@@ -46,13 +47,22 @@ defmodule ForemanServer.ProjectRegistryTest do
 
     stop_supervised!(supervisor_id)
 
-    assert Registry.lookup(:project_registry, "exit-1") == []
+    assert :ok = wait_for_unregister("exit-1")
     assert ProjectRegistry.lookup("exit-1") == nil
   end
 
   test "ensure_project/1 still works and registers the supervisor" do
     assert {:ok, pid} = ProjectRegistry.ensure_project(project("ep-1"))
     assert ProjectRegistry.lookup("ep-1") == pid
+  end
+
+  test "ensure_project/1 starts a supervisor with a ProjectState child" do
+    assert {:ok, pid} = ProjectRegistry.ensure_project(project("ep-1-child"))
+
+    assert [{"ep-1-child", project_state_pid, :worker, [ProjectState]}] =
+             Supervisor.which_children(pid)
+
+    assert is_pid(project_state_pid)
   end
 
   test "ensure_project/1 returns existing pid on :already_started" do
@@ -69,10 +79,33 @@ defmodule ForemanServer.ProjectRegistryTest do
   end
 
   defp cleanup_application_projects do
-    ForemanServer.ProjectDynamicSupervisor
-    |> DynamicSupervisor.which_children()
-    |> Enum.each(fn {_, pid, _, _} ->
-      :ok = DynamicSupervisor.terminate_child(ForemanServer.ProjectDynamicSupervisor, pid)
-    end)
+    case Process.whereis(ForemanServer.ProjectDynamicSupervisor) do
+      nil ->
+        :ok
+
+      _pid ->
+        ForemanServer.ProjectDynamicSupervisor
+        |> DynamicSupervisor.which_children()
+        |> Enum.each(fn {_, pid, _, _} ->
+          :ok = DynamicSupervisor.terminate_child(ForemanServer.ProjectDynamicSupervisor, pid)
+        end)
+    end
+  end
+
+  defp wait_for_unregister(project_id, attempts \\ 50)
+
+  defp wait_for_unregister(project_id, 0) do
+    Registry.lookup(:project_registry, project_id)
+  end
+
+  defp wait_for_unregister(project_id, attempts) do
+    case Registry.lookup(:project_registry, project_id) do
+      [] ->
+        :ok
+
+      _ ->
+        Process.sleep(10)
+        wait_for_unregister(project_id, attempts - 1)
+    end
   end
 end
