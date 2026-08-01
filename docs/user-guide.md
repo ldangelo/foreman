@@ -102,6 +102,12 @@ foreman init --name my-project
 foreman project list
 foreman status --project my-project
 ```
+#### Project persistence migration
+
+Project configuration is event-sourced: `ProjectStore.save/2` dispatches `project.register` / `project.update` commands through the `CommandRouter` and projects them via `ProjectionStore`. The legacy term-file path configured by `:foreman_server, :project_store_path` is read exactly once at boot to seed the projection. On a successful first boot the term file is renamed to `<path>.seeded` so it is never read again; the `.seeded` archive is retained only as a one-shot seed audit trail. Subsequent boots still invoke the seed pipeline (which falls back to `Application.get_env/3` configured projects), but the seed step is idempotent: any project already present in the projection is skipped, so re-running the boot does not duplicate events. Runtime writes never touch the term file — to inspect persisted projects, query the event store (`ProjectRegistered` / `ProjectUpdated` / `ProjectArchived`) or the projection.
+
+If a legacy term file is present and the seed step fails, the file is left in place so the next boot retries; partial seeds are not bootable. Project status is normalized to canonical strings (`active`, `paused`, `archived`); legacy `:active` / `:inactive` atom status values are mapped to `active` / `archived` respectively.
+
 
 ### Tasks
 

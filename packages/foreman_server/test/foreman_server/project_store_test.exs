@@ -265,6 +265,21 @@ defmodule ForemanServer.ProjectStoreTest do
              ProjectStore.save("status-paused", %{path: "/repo/status-paused", status: "paused"})
   end
 
+  test "save/2 rejects an empty project_id without dispatching" do
+    assert {:error, :invalid_project_id} =
+             ProjectStore.save("", %{path: "/repo/empty", status: :active})
+
+    assert [] = EventStore.all()
+  end
+
+  test "save/2 rejects a non-binary project_id without dispatching" do
+    assert {:error, :invalid_project_id} = ProjectStore.save(nil, %{path: "/repo/nil"})
+    assert {:error, :invalid_project_id} = ProjectStore.save(123, %{path: "/repo/int"})
+    assert {:error, :invalid_project_id} = ProjectStore.save(:atom, %{path: "/repo/atom"})
+
+    assert [] = EventStore.all()
+  end
+
   defp register_command(command_id, project_id \\ "alpha", path \\ "/repo/alpha") do
     %{
       command_id: command_id,

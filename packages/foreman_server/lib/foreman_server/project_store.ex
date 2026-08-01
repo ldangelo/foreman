@@ -52,9 +52,13 @@ defmodule ForemanServer.ProjectStore do
     end
   end
 
-  @spec save(String.t(), map()) :: {:ok, map()} | {:error, term()}
-  def save(project_id, attrs) when is_binary(project_id) and is_map(attrs) do
+  @spec save(String.t(), map()) :: {:ok, map()} | {:error, :invalid_project_id | term()}
+  def save(project_id, attrs) when is_binary(project_id) and project_id != "" and is_map(attrs) do
     save(project_id, attrs, command_id: runtime_command_id(project_id))
+  end
+
+  def save(project_id, _attrs) when not is_binary(project_id) or project_id == "" do
+    {:error, :invalid_project_id}
   end
 
   @spec save_projects([Project.t()]) :: :ok | {:error, term()}
