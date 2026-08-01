@@ -170,13 +170,13 @@ ProjectSupervisor ◄── OTP supervisor for project process tree
 ### PR 1: Shared Inbox Schema + Project Infrastructure
 **Shippable State:** Projects can be registered and supervised; a shared inbox command/event schema is available for both ingestion paths and external triggers.
 
-- [ ] **TRD-001** SharedInbox command and event schema | 2h | [satisfies ARCH] | Validates: — | AC: Create `packages/foreman_server/lib/foreman_server/inbox/shared_schema.ex` defining `StartInboxItem` command struct, `InboxItemStarted` event struct, and `InboxItemCorrelationId` behaviour; both attach-bridge ingestion (TRD-006/014) and external trigger polling (TRD-015) route through this schema, breaking the REQ-007↔REQ-008 cycle at the schema layer
-  - [ ] `InboxItemStarted` event: `%InboxItemStarted{correlation_id, source, payload, timestamp}` (with `@enforce_keys`, `@derive Jason.Encoder`)
-  - [ ] `InboxItemDeduped` event: `%InboxItemDeduped{correlation_id, source}` emitted on dedupe hit
-  - [ ] Dedupe window configurable via `:inbox_dedupe_window_seconds` in `Application.get_env(:foreman_server, :inbox_dedupe_window_seconds)`
-  - [ ] New `SharedInbox` module under `packages/foreman_server/lib/foreman_server/inbox/` exports `ingest/2`
-  - [ ] `InboxItemCorrelationId` behaviour: `correlation_id(command_or_payload) :: String.t()`
-  - [ ] **Note:** main has no `inbox/` subdirectory; only top-level `inbox.ex` (run-agent mail orchestrator, unrelated). `SharedInbox` is a NEW ingestion schema, not a port of the existing one.
+- [x] **TRD-001** SharedInbox command and event schema | 2h | [satisfies ARCH] | Validates: — | AC: Create `packages/foreman_server/lib/foreman_server/inbox/shared_schema.ex` defining `StartInboxItem` command struct, `InboxItemStarted` event struct, and `InboxItemCorrelationId` behaviour; both attach-bridge ingestion (TRD-006/014) and external trigger polling (TRD-015) route through this schema, breaking the REQ-007↔REQ-008 cycle at the schema layer
+  - [x] `InboxItemStarted` event: `%InboxItemStarted{correlation_id, source, payload, timestamp}` (with `@enforce_keys`, `@derive Jason.Encoder`)
+  - [x] `InboxItemDeduped` event: `%InboxItemDeduped{correlation_id, source}` emitted on dedupe hit
+  - [x] Dedupe window configurable via `:inbox_dedupe_window_seconds` in `Application.get_env(:foreman_server, :inbox_dedupe_window_seconds)`
+  - [x] New `SharedInbox` module under `packages/foreman_server/lib/foreman_server/inbox/` exports `ingest/2`
+  - [x] `InboxItemCorrelationId` behaviour: `correlation_id(command_or_payload) :: String.t()`
+  - [x] **Note:** main has no `inbox/` subdirectory; only top-level `inbox.ex` (run-agent mail orchestrator, unrelated). `SharedInbox` is a NEW ingestion schema, not a port of the existing one.
 
 - [ ] **TRD-002** ProjectRegistry | 4h | [satisfies REQ-016] | Validates: AC-016-2 | AC: Extend the existing `foreman_server/project_registry.ex` from its current "load-projects + ensure-supervisors-started" contract to a name→pid directory backed by a `keys: :unique` `:project_registry` Registry. The registry maps `project_id → ForemanServer.ProjectSupervisor.pid` (the per-project supervisor pid from TRD-003). Aggregate command handling stays synchronous through `CommandRouter` → `AggregateRouter` → `Aggregates.Project.handle_command(loaded_state, cmd)`; there is no per-project aggregate actor process in the registry. On supervisor exit Registry removes the entry automatically. Legacy `active_project_ids/0` and `ensure_project/1` retained for boot-time compatibility
   - [ ] Spawn `Registry.start_link(keys: :unique, name: :project_registry)` at application boot
