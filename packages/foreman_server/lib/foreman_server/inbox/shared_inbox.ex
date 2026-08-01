@@ -5,9 +5,12 @@ defmodule ForemanServer.Inbox.SharedInbox do
   `ingest/2` normalizes commands/structs/plain maps, checks the dedupe
   window keyed by `correlation_id`, and returns the typed
   `InboxItemStarted` or `InboxItemDeduped` event in the success tuple.
-  The dedupe key is recorded only after the configured `:event_handler`
-  returns `{:ok, _}`; a handler failure propagates as `{:error, reason}`
-  and leaves `state.entries` untouched so the caller can retry without
+  On a dedupe hit the success tuple also carries the original first
+  delivery's status (`:persisted`) so callers can surface the existing
+  delivery without losing correlation context. The dedupe entry is
+  recorded only after the configured `:event_handler` returns
+  `{:ok, _}`; a handler failure propagates as `{:error, reason}` and
+  leaves `state.entries` untouched so the caller can retry without
   losing the dedupe window.
 
   ## Persistence responsibility
@@ -35,13 +38,18 @@ defmodule ForemanServer.Inbox.SharedInbox do
   @type event_handler :: (inbox_event() -> {:ok, term()} | {:error, term()})
   @type ingest_error ::
           :invalid_correlation_id | :missing_correlation_id_behaviour | :missing_source
+  @type delivery_status :: :persisted
   @type ingest_result ::
           {:ok, :started, InboxItemStarted.t()}
-          | {:ok, :deduped, InboxItemDeduped.t()}
+          | {:ok, :deduped, InboxItemDeduped.t(), delivery_status()}
           | {:error, ingest_error() | term()}
+  @type dedupe_entry :: %{
+          inserted_at_ms: integer(),
+          delivery_status: delivery_status()
+        }
   @type state :: %{
           dedupe_window_seconds: dedupe_window_seconds(),
-          entries: %{String.t() => integer()},
+          entries: %{String.t() => dedupe_entry()},
           event_handler: event_handler(),
           prune_timer: reference() | nil
         }
@@ -93,19 +101,19 @@ defmodule ForemanServer.Inbox.SharedInbox do
       {:ok, %{correlation_id: correlation_id, source: source} = normalized_item} ->
         key = correlation_id
 
-        case Map.has_key?(state.entries, key) do
-          true ->
+        case Map.fetch(state.entries, key) do
+          {:ok, entry} ->
             event = %InboxItemDeduped{correlation_id: correlation_id, source: source}
 
             case emit_event(state.event_handler, event) do
               {:ok, _} ->
-                {:reply, {:ok, :deduped, event}, state}
+                {:reply, {:ok, :deduped, event, entry.delivery_status}, state}
 
               {:error, _} = err ->
                 {:reply, err, state}
             end
 
-          false ->
+          :error ->
             event = %InboxItemStarted{
               correlation_id: correlation_id,
               source: source,
@@ -246,7 +254,8 @@ defmodule ForemanServer.Inbox.SharedInbox do
   defp normalize_timestamp(_timestamp), do: DateTime.utc_now()
 
   defp put_entry(state, key, now_ms) do
-    Map.update!(state, :entries, &Map.put(&1, key, now_ms))
+    entry = %{inserted_at_ms: now_ms, delivery_status: :persisted}
+    Map.update!(state, :entries, &Map.put(&1, key, entry))
   end
 
   defp prune_expired(%{dedupe_window_seconds: :infinity} = state, _now_ms), do: state
@@ -255,7 +264,7 @@ defmodule ForemanServer.Inbox.SharedInbox do
     window_ms = state.dedupe_window_seconds * 1_000
 
     entries =
-      Map.reject(state.entries, fn {_key, inserted_at_ms} ->
+      Map.reject(state.entries, fn {_key, %{inserted_at_ms: inserted_at_ms}} ->
         now_ms - inserted_at_ms > window_ms
       end)
 
@@ -294,7 +303,10 @@ defmodule ForemanServer.Inbox.SharedInbox do
          now_ms
        ) do
     window_ms = dedupe_window_seconds * 1_000
-    earliest_inserted_at_ms = entries |> Map.values() |> Enum.min()
+
+    earliest_inserted_at_ms =
+      entries |> Map.values() |> Enum.map(& &1.inserted_at_ms) |> Enum.min()
+
     age_ms = now_ms - earliest_inserted_at_ms
 
     max(window_ms - age_ms + 1, 1)

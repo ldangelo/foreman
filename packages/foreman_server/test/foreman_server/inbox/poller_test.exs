@@ -198,6 +198,41 @@ defmodule ForemanServer.Inbox.PollerTest do
     detach_telemetry_handler!(handler_id)
   end
 
+  test ":tick surfaces the existing delivery status from a SharedInbox 4-tuple dedupe" do
+    handler_id = attach_telemetry_handler!()
+
+    alias ForemanServer.Inbox.SharedSchema.InboxItemDeduped
+
+    dedupe_event = %InboxItemDeduped{correlation_id: "abc", source: "github-prs"}
+
+    fake = %TestPollerFake{
+      owner: self(),
+      items_by_source: %{"github-prs" => [%{id: 1}]},
+      results_by_item: %{
+        {"github-prs", %{id: 1}} => {:ok, :deduped, dedupe_event, :persisted}
+      }
+    }
+
+    pid =
+      start_supervised!(
+        {Poller, [poll_interval_ms: 60_000, phases: ["github-prs"], shared_inbox: fake]},
+        id: make_ref()
+      )
+
+    send(pid, :tick)
+
+    assert_receive {:fake_ingest, "github-prs", %{id: 1}}
+
+    assert_receive {:poller_telemetry, [:foreman, :inbox, :poller, :tick],
+                    %{fetched: 1, deduped: 1},
+                    %{
+                      source: "github-prs",
+                      existing_delivery_statuses: [:persisted]
+                    }}
+
+    detach_telemetry_handler!(handler_id)
+  end
+
   defp attach_telemetry_handler! do
     handler_id = {__MODULE__, self(), make_ref()}
 

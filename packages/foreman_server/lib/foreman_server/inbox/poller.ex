@@ -79,13 +79,21 @@ defmodule ForemanServer.Inbox.Poller do
   defp poll_source(%State{} = state, source) do
     items = fetch_items(state, source)
 
-    {deduped, _persisted} =
-      Enum.reduce(items, {0, 0}, fn item, {deduped, persisted} ->
+    {deduped_count, existing_statuses, _persisted_count, _errors} =
+      Enum.reduce(items, {0, [], 0, 0}, fn item, {deduped, statuses, persisted, errors} ->
         try do
-          case ingest_item(state.shared_inbox, source, item) do
-            {:ok, :persisted} -> {deduped, persisted + 1}
-            {:ok, :deduped} -> {deduped + 1, persisted}
-            {:error, _reason} -> {deduped, persisted}
+          case ingest_item(state.shared_inbox, source, item) |> normalize_shared_inbox_result() do
+            {:ok, :persisted, _event, _status} ->
+              {deduped, statuses, persisted + 1, errors}
+
+            {:ok, :deduped, _event, nil} ->
+              {deduped + 1, statuses, persisted, errors}
+
+            {:ok, :deduped, _event, status} ->
+              {deduped + 1, [status | statuses], persisted, errors}
+
+            {:error, _reason} ->
+              {deduped, statuses, persisted, errors + 1}
           end
         rescue
           exception ->
@@ -93,21 +101,24 @@ defmodule ForemanServer.Inbox.Poller do
               "Inbox.Poller failed to ingest #{inspect(source)} item #{inspect(item)}: #{Exception.format(:error, exception, __STACKTRACE__)}"
             )
 
-            {deduped, persisted}
+            {deduped, statuses, persisted, errors}
         catch
           kind, reason ->
             Logger.error(
               "Inbox.Poller caught #{kind} while ingesting #{inspect(source)} item #{inspect(item)}: #{inspect(reason)}"
             )
 
-            {deduped, persisted}
+            {deduped, statuses, persisted, errors}
         end
       end)
 
     :telemetry.execute(
       @telemetry_event,
-      %{fetched: length(items), deduped: deduped},
-      %{source: source}
+      %{fetched: length(items), deduped: deduped_count},
+      %{
+        source: source,
+        existing_delivery_statuses: Enum.reverse(existing_statuses)
+      }
     )
 
     :ok
@@ -149,14 +160,12 @@ defmodule ForemanServer.Inbox.Poller do
 
   defp ingest_item(shared_inbox, source, item) when is_pid(shared_inbox) do
     SharedInbox.ingest(item, server: shared_inbox, source: source)
-    |> normalize_shared_inbox_result()
   end
 
   defp ingest_item(shared_inbox, source, item) when is_atom(shared_inbox) do
     cond do
       shared_inbox == SharedInbox ->
         SharedInbox.ingest(item, source: source)
-        |> normalize_shared_inbox_result()
 
       module_exported?(shared_inbox, :ingest, 2) ->
         shared_inbox.ingest(source, item)
@@ -181,8 +190,14 @@ defmodule ForemanServer.Inbox.Poller do
     end
   end
 
-  defp normalize_shared_inbox_result({:ok, :started, _event}), do: {:ok, :persisted}
-  defp normalize_shared_inbox_result({:ok, :deduped, _event}), do: {:ok, :deduped}
+  defp normalize_shared_inbox_result({:ok, :started, event}),
+    do: {:ok, :persisted, event, :persisted}
+
+  defp normalize_shared_inbox_result({:ok, :deduped, event, status}),
+    do: {:ok, :deduped, event, status}
+
+  defp normalize_shared_inbox_result({:ok, :persisted}), do: {:ok, :persisted, nil, nil}
+  defp normalize_shared_inbox_result({:ok, :deduped}), do: {:ok, :deduped, nil, nil}
   defp normalize_shared_inbox_result({:error, reason}), do: {:error, reason}
 
   defp module_exported?(module, function_name, arity) do

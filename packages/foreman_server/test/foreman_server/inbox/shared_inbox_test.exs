@@ -55,7 +55,7 @@ defmodule ForemanServer.Inbox.SharedInboxTest do
 
     state = :sys.get_state(server)
 
-    assert state.entries["corr-1"] == 0
+    assert state.entries["corr-1"] == %{inserted_at_ms: 0, delivery_status: :persisted}
   end
 
   test "ingest/2 dedupes a repeated StartInboxItem inside the configured window and emits InboxItemDeduped" do
@@ -68,7 +68,8 @@ defmodule ForemanServer.Inbox.SharedInboxTest do
     assert_receive {:shared_inbox_event, %InboxItemStarted{correlation_id: "corr-2"}}
 
     assert {:ok, :deduped,
-            %InboxItemDeduped{correlation_id: "corr-2", source: "external_trigger"}} =
+            %InboxItemDeduped{correlation_id: "corr-2", source: "external_trigger"},
+            :persisted} =
              SharedInbox.ingest(command, server: server, now: 60_000)
 
     assert_receive {:shared_inbox_event,
@@ -112,7 +113,7 @@ defmodule ForemanServer.Inbox.SharedInboxTest do
                       timestamp: ~U[2026-08-01 12:00:00Z]
                     }}
 
-    assert {:ok, :deduped, %InboxItemDeduped{}} =
+    assert {:ok, :deduped, %InboxItemDeduped{}, :persisted} =
              SharedInbox.ingest(payload, server: server, now: 10)
   end
 
@@ -139,7 +140,7 @@ defmodule ForemanServer.Inbox.SharedInboxTest do
     assert {:ok, :started, %InboxItemStarted{}} =
              SharedInbox.ingest(command, server: server, now: 0)
 
-    assert {:ok, :deduped, %InboxItemDeduped{}} =
+    assert {:ok, :deduped, %InboxItemDeduped{correlation_id: "corr-5"}, :persisted} =
              SharedInbox.ingest(command, server: server, now: 9_999_999)
   end
 
@@ -158,7 +159,7 @@ defmodule ForemanServer.Inbox.SharedInboxTest do
       |> Enum.map(fn {:ok, result} -> result end)
 
     assert Enum.count(results, &match?({:ok, :started, %InboxItemStarted{}}, &1)) == 1
-    assert Enum.count(results, &match?({:ok, :deduped, %InboxItemDeduped{}}, &1)) == 7
+    assert Enum.count(results, &match?({:ok, :deduped, %InboxItemDeduped{}, :persisted}, &1)) == 7
   end
 
   test "ingest/2 dedupes the same correlation id arriving via a different source within the window" do
@@ -181,7 +182,7 @@ defmodule ForemanServer.Inbox.SharedInboxTest do
             %InboxItemDeduped{
               correlation_id: "corr-7",
               source: "external_trigger"
-            }} = SharedInbox.ingest(second, server: server, now: 10)
+            }, :persisted} = SharedInbox.ingest(second, server: server, now: 10)
   end
 
   test "ingest/2 rejects plain maps missing correlation_id" do
@@ -219,7 +220,7 @@ defmodule ForemanServer.Inbox.SharedInboxTest do
             %InboxItemDeduped{
               correlation_id: ^corr,
               source: "external_trigger"
-            }} = SharedInbox.ingest(second)
+            }, :persisted} = SharedInbox.ingest(second)
 
     stream_id = "inbox:#{corr}"
     events = ForemanServer.EventStore.stream(stream_id)
