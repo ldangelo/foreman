@@ -1,5 +1,5 @@
 defmodule ForemanServer.ProjectRegistry do
-  @moduledoc "Loads configured projects and ensures one supervised process per active project."
+  @moduledoc "Loads configured projects and keeps a Registry-backed directory of active project supervisors."
 
   use GenServer
 
@@ -8,6 +8,17 @@ defmodule ForemanServer.ProjectRegistry do
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+  end
+
+  @spec via(String.t()) :: {:via, Registry, {:project_registry, String.t()}}
+  def via(project_id), do: {:via, Registry, {:project_registry, project_id}}
+
+  @spec lookup(String.t()) :: pid() | nil
+  def lookup(project_id) do
+    case Registry.lookup(:project_registry, project_id) do
+      [{pid, _}] -> pid
+      [] -> nil
+    end
   end
 
   @spec active_project_ids() :: [String.t()]
@@ -34,7 +45,11 @@ defmodule ForemanServer.ProjectRegistry do
 
   @impl true
   def handle_call(:active_project_ids, _from, state) do
-    {:reply, Map.keys(state.projects) |> Enum.sort(), state}
+    active_project_ids =
+      Registry.select(:project_registry, [{{:"$1", :_, :_}, [], [:"$1"]}])
+      |> Enum.sort()
+
+    {:reply, active_project_ids, state}
   end
 
   def handle_call({:ensure_project, %Project{} = project}, _from, state) do

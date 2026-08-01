@@ -1,5 +1,5 @@
 defmodule ForemanServer.ProjectSupervisor do
-  @moduledoc "Supervised process representing one active Foreman project."
+  @moduledoc "Supervised process representing one active Foreman project with Registry-backed auto-registration."
 
   use GenServer
 
@@ -39,5 +39,5 @@ defmodule ForemanServer.ProjectSupervisor do
     {:reply, project, project}
   end
 
-  defp via(id), do: {:global, {__MODULE__, id}}
+  defp via(id), do: ForemanServer.ProjectRegistry.via(id)
 end
