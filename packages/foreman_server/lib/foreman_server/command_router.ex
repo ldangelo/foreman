@@ -341,6 +341,36 @@ defmodule ForemanServer.CommandRouter do
     {:ok, "CliEventLogged", Map.put(payload, :event_type, event_type), stream_id}
   end
 
+  defp domain_event("shared_inbox.item.start", payload) do
+    with {:ok, correlation_id} <-
+           required_binary(Map.get(payload, :correlation_id), :correlation_id),
+         {:ok, source} <- required_binary(Map.get(payload, :source), :source) do
+      event_payload =
+        Map.new(
+          correlation_id: correlation_id,
+          source: source,
+          payload: Map.get(payload, :payload, %{}),
+          timestamp: Map.get(payload, :timestamp, DateTime.utc_now())
+        )
+
+      {:ok, "InboxItemStarted", event_payload, "inbox:#{correlation_id}"}
+    end
+  end
+
+  defp domain_event("shared_inbox.item.dedupe", payload) do
+    with {:ok, correlation_id} <-
+           required_binary(Map.get(payload, :correlation_id), :correlation_id),
+         {:ok, source} <- required_binary(Map.get(payload, :source), :source) do
+      event_payload =
+        Map.new(
+          correlation_id: correlation_id,
+          source: source
+        )
+
+      {:ok, "InboxItemDeduped", event_payload, "inbox:#{correlation_id}"}
+    end
+  end
+
   defp domain_event(command_type, command), do: command_accepted(command_type, command)
 
   defp require_existing_project(project_id) do
@@ -569,6 +599,7 @@ defmodule ForemanServer.CommandRouter do
       :source,
       :status,
       :task_id,
+      :timestamp,
       :task_type,
       :threshold,
       :tool_call_id,

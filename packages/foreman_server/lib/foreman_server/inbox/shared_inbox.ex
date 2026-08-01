@@ -2,17 +2,30 @@ defmodule ForemanServer.Inbox.SharedInbox do
   @moduledoc """
   In-memory dedupe gate for normalized inbox ingestion.
 
-  The default event sink persists every `InboxItemStarted` and
-  `InboxItemDeduped` to `ForemanServer.EventStore` with `stream_id:
-  "inbox:<correlation_id>"` and the event type matching the struct's
-  CamelCase name. The dedupe key is recorded only after the sink returns
-  `{:ok, _}`; a sink failure propagates as `{:error, reason}` and leaves
-  `state.entries` untouched so the caller can retry without losing the
-  dedupe window. Inject `:event_handler` to override the sink in tests.
+  `ingest/2` normalizes commands/structs/plain maps, checks the dedupe
+  window keyed by `correlation_id`, and returns the typed
+  `InboxItemStarted` or `InboxItemDeduped` event in the success tuple.
+  The dedupe key is recorded only after the configured `:event_handler`
+  returns `{:ok, _}`; a handler failure propagates as `{:error, reason}`
+  and leaves `state.entries` untouched so the caller can retry without
+  losing the dedupe window.
+
+  ## Persistence responsibility
+
+  The bundled `default_event_handler/1` routes every `InboxItemStarted`
+  and `InboxItemDeduped` through `ForemanServer.CommandRouter` using the
+  `"shared_inbox.item.start"` / `"shared_inbox.item.dedupe"` command
+  types. That keeps the append off `SharedInbox` itself and satisfies
+  TRD line 159 ("all mutations route through `CommandRouter` — no
+  direct `append_to_stream`"); the future architecture test in
+  `event_store_enforcement_test.exs` (TRD line 412) will enforce it.
+  Callers that want a different sink (a stub in tests, an alternate
+  router, etc.) should inject `:event_handler` instead.
   """
 
   use GenServer
 
+  alias ForemanServer.CommandRouter
   alias ForemanServer.Inbox.SharedSchema.{InboxItemDeduped, InboxItemStarted, StartInboxItem}
 
   @default_dedupe_window_seconds 300
@@ -309,21 +322,75 @@ defmodule ForemanServer.Inbox.SharedInbox do
 
   defp emit_event(event_handler, event), do: event_handler.(event)
 
-  defp default_event_handler(%InboxItemStarted{correlation_id: correlation_id} = event),
-    do: persist_event("InboxItemStarted", event, correlation_id)
+  defp default_event_handler(%InboxItemStarted{} = event),
+    do: dispatch_command("shared_inbox.item.start", event)
 
-  defp default_event_handler(%InboxItemDeduped{correlation_id: correlation_id} = event),
-    do: persist_event("InboxItemDeduped", event, correlation_id)
+  defp default_event_handler(%InboxItemDeduped{} = event),
+    do: dispatch_command("shared_inbox.item.dedupe", event)
 
-  defp persist_event(event_type, event, correlation_id) do
-    ForemanServer.EventStore.append(%{
-      stream_id: "inbox:#{correlation_id}",
-      event_type: event_type,
-      payload: Map.from_struct(event),
-      metadata: %{},
-      correlation_id: correlation_id
-    })
+  defp dispatch_command(command_type, %InboxItemStarted{
+         correlation_id: correlation_id,
+         source: source,
+         payload: payload,
+         timestamp: timestamp
+       }) do
+    event_payload =
+      Map.new(
+        correlation_id: correlation_id,
+        source: source,
+        payload: payload,
+        timestamp: timestamp
+      )
+
+    command_id =
+      "shared-inbox-start-" <>
+        correlation_id <>
+        "-" <>
+        Integer.to_string(System.unique_integer([:positive]))
+
+    CommandRouter.handle(
+      Map.new(
+        command_id: command_id,
+        command_type: command_type,
+        correlation_id: correlation_id,
+        payload: event_payload
+      )
+    )
+    |> translate_command_result()
   end
+
+  defp dispatch_command(command_type, %InboxItemDeduped{
+         correlation_id: correlation_id,
+         source: source
+       }) do
+    event_payload =
+      Map.new(
+        correlation_id: correlation_id,
+        source: source
+      )
+
+    command_id =
+      "shared-inbox-dedupe-" <>
+        correlation_id <>
+        "-" <>
+        Integer.to_string(System.unique_integer([:positive]))
+
+    CommandRouter.handle(
+      Map.new(
+        command_id: command_id,
+        command_type: command_type,
+        correlation_id: correlation_id,
+        payload: event_payload
+      )
+    )
+    |> translate_command_result()
+  end
+
+  defp translate_command_result({:ok, %{event: event}}),
+    do: {:ok, event}
+
+  defp translate_command_result({:error, _} = error),
+    do: error
 
   defp monotonic_ms(nil), do: System.monotonic_time(:millisecond)
   defp monotonic_ms(now_ms) when is_integer(now_ms), do: now_ms
