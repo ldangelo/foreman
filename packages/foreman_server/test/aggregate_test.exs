@@ -4,6 +4,7 @@ defmodule ForemanServer.AggregateTest do
   alias ForemanServer.{Aggregate, AggregateRouter, CommandRouter, EventStore}
 
   alias ForemanServer.Aggregates.{
+    BoardItemStateMachine,
     InboxThread,
     Integration,
     Phase,
@@ -17,6 +18,7 @@ defmodule ForemanServer.AggregateTest do
     Worker
   }
 
+  alias ForemanServer.Aggregates.BoardItemStateMachine.State, as: BoardItemState
   alias ForemanServer.Aggregates.Phase.State, as: PhaseState
   alias ForemanServer.Aggregates.PlanningFlow.State, as: PlanningFlowState
   alias ForemanServer.Aggregates.Project.State, as: ProjectState
@@ -824,6 +826,104 @@ defmodule ForemanServer.AggregateTest do
     assert Aggregate.fold(InboxThread, [
              %{type: "InboxMessageAppended", payload: %{run_id: "r", message_id: "m"}}
            ]).messages["m"].message_id == "m"
+  end
+
+  test "board_item_state_machine aggregate replays events into typed State" do
+    item_id = "board-item-aggregate-replay"
+    stream_id = "board_item:#{item_id}"
+
+    assert {:ok, start_spec} =
+             BoardItemStateMachine.handle_command(BoardItemStateMachine.initial_state(), %{
+               type: "board_item.start",
+               payload: %{item_id: item_id, updated_at: "2026-08-01T00:00:00Z"}
+             })
+
+    assert start_spec.payload.from == "backlog"
+    assert start_spec.payload.to == "backlog"
+    assert {:ok, _start_event} = EventStore.append(start_spec)
+
+    assert {:ok, transition_spec} =
+             Aggregate.decide(BoardItemStateMachine, stream_id, "board_item.transition", %{
+               item_id: item_id,
+               to: "in_progress",
+               updated_at: "2026-08-01T00:01:00Z"
+             })
+
+    assert {:ok, _transition_event} = EventStore.append(transition_spec)
+    {state, version} = Aggregate.load(BoardItemStateMachine, stream_id)
+
+    assert state ==
+             %BoardItemState{
+               exists?: true,
+               status: "in_progress",
+               item_id: item_id,
+               previous_status: "backlog",
+               updated_at: "2026-08-01T00:01:00Z"
+             }
+
+    assert version == 2
+  end
+
+  test "board_item_state_machine aggregate rejects invalid transitions" do
+    backlog_state =
+      Aggregate.fold(BoardItemStateMachine, [
+        %{
+          type: "BoardItemTransitioned",
+          payload: %{item_id: "board-item-invalid", from: "backlog", to: "backlog"}
+        }
+      ])
+
+    assert {:error, :invalid_transition} =
+             BoardItemStateMachine.handle_command(backlog_state, %{
+               type: "board_item.transition",
+               payload: %{item_id: "board-item-invalid", to: "done"}
+             })
+
+    in_progress_state =
+      Aggregate.fold(BoardItemStateMachine, [
+        %{
+          type: "BoardItemTransitioned",
+          payload: %{item_id: "board-item-invalid-2", from: "backlog", to: "backlog"}
+        },
+        %{
+          type: "BoardItemTransitioned",
+          payload: %{item_id: "board-item-invalid-2", from: "backlog", to: "in_progress"}
+        }
+      ])
+
+    assert {:error, :invalid_transition} =
+             BoardItemStateMachine.handle_command(in_progress_state, %{
+               type: "board_item.transition",
+               payload: %{item_id: "board-item-invalid-2", to: "backlog"}
+             })
+  end
+
+  test "board_item_state_machine terminal 'done' rejects any further command" do
+    done_state =
+      Aggregate.fold(BoardItemStateMachine, [
+        %{
+          type: "BoardItemTransitioned",
+          payload: %{item_id: "board-item-done", from: "backlog", to: "backlog"}
+        },
+        %{
+          type: "BoardItemTransitioned",
+          payload: %{item_id: "board-item-done", from: "backlog", to: "in_progress"}
+        },
+        %{
+          type: "BoardItemTransitioned",
+          payload: %{item_id: "board-item-done", from: "in_progress", to: "in_review"}
+        },
+        %{
+          type: "BoardItemTransitioned",
+          payload: %{item_id: "board-item-done", from: "in_review", to: "done"}
+        }
+      ])
+
+    assert {:error, :invalid_transition} =
+             BoardItemStateMachine.handle_command(done_state, %{
+               type: "board_item.transition",
+               payload: %{item_id: "board-item-done", to: "blocked"}
+             })
   end
 
   defp started_run!(run_id) do
