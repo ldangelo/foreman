@@ -1,70 +1,98 @@
 defmodule ForemanServer.Aggregates.Run do
-  @moduledoc "Run aggregate: validates run lifecycle commands and folds legacy run/worker phase events."
+  @moduledoc """
+  Run aggregate: validates run lifecycle commands and replays run lifecycle events
+  into a typed state struct.
+
+  `run.complete` on a terminal run emits `RunAlreadyCompleted` as an idempotent
+  no-op marker so callers can observe the repeated completion attempt while replay
+  leaves the typed state unchanged.
+  """
   @behaviour ForemanServer.Aggregate
 
   alias ForemanServer.Aggregate
 
-  @terminal_statuses MapSet.new(["completed", "failed", "blocked", "cancelled", "deleted"])
+  defmodule State do
+    @moduledoc false
+    defstruct [
+      :exists?,
+      :project_id,
+      :phase_id,
+      :run_id,
+      :status,
+      :terminal?,
+      :attempt,
+      :started_at,
+      :completed_at,
+      :failed_at,
+      :cancelled_at,
+      :last_event_version
+    ]
+  end
 
   @impl true
-  def initial_state,
-    do: %{exists?: false, status: nil, phase_status: %{}, worker_status: %{}, retry_history: []}
+  def initial_state, do: %State{exists?: false}
 
   @impl true
-  def apply_event(state, event) do
+  def apply_event(%State{} = state, event) do
     payload = Aggregate.event_payload(event)
 
     case Aggregate.event_type(event) do
       "RunStarted" ->
-        state
-        |> Map.merge(payload)
-        |> Map.put(:exists?, true)
-        |> Map.put(:status, "in_progress")
-        |> Map.put_new(:phase_status, %{})
-        |> Map.put_new(:worker_status, %{})
-        |> Map.put_new(:retry_history, [])
-
-      "RunUpdated" ->
-        state |> Map.merge(payload) |> Map.put(:exists?, true)
-
-      type when type in ["PrUpdated", "PrReady", "PrRetargeted", "PrReset", "PrMerged"] ->
-        state |> Map.merge(payload) |> Map.put(:exists?, true)
+        %State{
+          state
+          | exists?: true,
+            project_id: Aggregate.get(payload, :project_id),
+            phase_id: Aggregate.get(payload, :phase_id),
+            run_id: Aggregate.get(payload, :run_id),
+            status: "in_progress",
+            attempt: next_attempt(state.attempt),
+            started_at: Map.get(payload, :started_at)
+        }
 
       "RunCompleted" ->
-        state |> Map.merge(payload) |> Map.put(:status, "completed") |> Map.put(:terminal?, true)
+        %State{
+          state
+          | status: "completed",
+            terminal?: true,
+            completed_at: Map.get(payload, :completed_at)
+        }
 
       "RunFailed" ->
-        state |> Map.merge(payload) |> Map.put(:status, "failed") |> Map.put(:terminal?, true)
+        %State{
+          state
+          | status: "failed",
+            terminal?: true,
+            failed_at: Map.get(payload, :failed_at)
+        }
+
+      "RunCancelled" ->
+        %State{
+          state
+          | status: "cancelled",
+            terminal?: true,
+            cancelled_at: Map.get(payload, :cancelled_at)
+        }
 
       "RunBlocked" ->
-        state |> Map.merge(payload) |> Map.put(:status, "blocked") |> Map.put(:terminal?, true)
+        %State{
+          state
+          | status: "blocked",
+            terminal?: true
+        }
 
       "RunDeleted" ->
-        state |> Map.put(:status, "deleted") |> Map.put(:terminal?, true)
+        %State{
+          state
+          | status: "deleted",
+            terminal?: true
+        }
 
-      "PhaseStarted" ->
-        put_phase(state, payload, "in_progress")
+      type
+      when type in ["RunUpdated", "PrUpdated", "PrReady", "PrRetargeted", "PrReset", "PrMerged"] ->
+        state
 
-      "PhaseCompleted" ->
-        put_phase(state, payload, "completed")
-
-      "PhaseFailed" ->
-        put_phase(state, payload, "failed")
-
-      "PhaseTimedOut" ->
-        put_phase(state, payload, "timed_out")
-
-      "PhaseRetried" ->
-        put_phase(state, payload, "retrying")
-
-      "WorkerStarted" ->
-        put_worker(state, payload, "running")
-
-      "WorkerHeartbeat" ->
-        put_worker(state, payload, "heartbeat")
-
-      "ToolCallFinished" ->
-        put_worker(state, payload, "running")
+      "RunAlreadyCompleted" ->
+        state
 
       _ ->
         state
@@ -74,12 +102,20 @@ defmodule ForemanServer.Aggregates.Run do
   @impl true
   def handle_command(state, %{type: "run.start", payload: payload}) do
     with {:ok, run_id} <- Aggregate.required_binary(Aggregate.get(payload, :run_id), :run_id),
+         {:ok, project_id} <-
+           Aggregate.required_binary(Aggregate.get(payload, :project_id), :project_id),
+         :ok <- validate_optional_binary(Aggregate.get(payload, :phase_id), :phase_id),
          :ok <- require_absent(state, run_id) do
       {:ok,
        %{
          stream_id: "run:#{run_id}",
          event_type: "RunStarted",
-         payload: payload |> Map.put(:run_id, run_id) |> Map.put(:status, "in_progress")
+         payload:
+           payload
+           |> Map.put(:run_id, run_id)
+           |> Map.put(:project_id, project_id)
+           |> Map.put(:status, "in_progress")
+           |> Aggregate.put_if(:phase_id, Aggregate.get(payload, :phase_id))
        }}
     end
   end
@@ -113,22 +149,69 @@ defmodule ForemanServer.Aggregates.Run do
     end
   end
 
-  def handle_command(state, %{type: type, payload: payload})
-      when type in ["run.complete", "run.fail", "run.block"] do
+  def handle_command(state, %{type: "run.complete", payload: payload}) do
     with {:ok, run_id} <- Aggregate.required_binary(Aggregate.get(payload, :run_id), :run_id),
+         {:ok, project_id} <-
+           Aggregate.required_binary(Aggregate.get(payload, :project_id), :project_id),
+         :ok <- require_exists(state, run_id) do
+      if state.terminal? == true do
+        {:ok,
+         %{
+           stream_id: "run:#{run_id}",
+           event_type: "RunAlreadyCompleted",
+           type: "RunAlreadyCompleted",
+           source: "Run",
+           payload: %{run_id: state.run_id || run_id}
+         }}
+      else
+        {:ok,
+         %{
+           stream_id: "run:#{run_id}",
+           event_type: "RunCompleted",
+           payload: payload |> Map.put(:run_id, run_id) |> Map.put(:project_id, project_id)
+         }}
+      end
+    end
+  end
+
+  def handle_command(state, %{type: "run.fail", payload: payload}) do
+    with {:ok, run_id} <- Aggregate.required_binary(Aggregate.get(payload, :run_id), :run_id),
+         {:ok, project_id} <-
+           Aggregate.required_binary(Aggregate.get(payload, :project_id), :project_id),
          :ok <- require_exists(state, run_id),
          :ok <- reject_terminal_mutation(state) do
-      event_type =
-        %{
-          "run.complete" => "RunCompleted",
-          "run.fail" => "RunFailed",
-          "run.block" => "RunBlocked"
-        }[type]
-
       {:ok,
        %{
          stream_id: "run:#{run_id}",
-         event_type: event_type,
+         event_type: "RunFailed",
+         payload: payload |> Map.put(:run_id, run_id) |> Map.put(:project_id, project_id)
+       }}
+    end
+  end
+
+  def handle_command(state, %{type: "run.cancel", payload: payload}) do
+    with {:ok, run_id} <- Aggregate.required_binary(Aggregate.get(payload, :run_id), :run_id),
+         {:ok, project_id} <-
+           Aggregate.required_binary(Aggregate.get(payload, :project_id), :project_id),
+         :ok <- require_exists(state, run_id),
+         :ok <- reject_terminal_mutation(state) do
+      {:ok,
+       %{
+         stream_id: "run:#{run_id}",
+         event_type: "RunCancelled",
+         payload: payload |> Map.put(:run_id, run_id) |> Map.put(:project_id, project_id)
+       }}
+    end
+  end
+
+  def handle_command(state, %{type: "run.block", payload: payload}) do
+    with {:ok, run_id} <- Aggregate.required_binary(Aggregate.get(payload, :run_id), :run_id),
+         :ok <- require_exists(state, run_id),
+         :ok <- reject_terminal_mutation(state) do
+      {:ok,
+       %{
+         stream_id: "run:#{run_id}",
+         event_type: "RunBlocked",
          payload: Map.put(payload, :run_id, run_id)
        }}
     end
@@ -166,28 +249,6 @@ defmodule ForemanServer.Aggregates.Run do
 
   def handle_command(_state, _command), do: :unhandled
 
-  defp put_phase(state, payload, status) do
-    case Aggregate.get(payload, :phase_id) do
-      phase_id when is_binary(phase_id) and phase_id != "" ->
-        state
-        |> Map.put(:current_phase, phase_id)
-        |> update_in([:phase_status], &Map.put(&1 || %{}, phase_id, status))
-
-      _ ->
-        state
-    end
-  end
-
-  defp put_worker(state, payload, status) do
-    case Aggregate.get(payload, :worker_id) do
-      worker_id when is_binary(worker_id) and worker_id != "" ->
-        update_in(state, [:worker_status], &Map.put(&1 || %{}, worker_id, status))
-
-      _ ->
-        state
-    end
-  end
-
   defp drop_lifecycle_fields(payload) do
     Map.drop(payload, [
       :status,
@@ -198,6 +259,8 @@ defmodule ForemanServer.Aggregates.Run do
       "completed_at",
       :failed_at,
       "failed_at",
+      :cancelled_at,
+      "cancelled_at",
       :blocked_at,
       "blocked_at"
     ])
@@ -230,6 +293,15 @@ defmodule ForemanServer.Aggregates.Run do
     end
   end
 
+  defp validate_optional_binary(nil, _key), do: :ok
+
+  defp validate_optional_binary(value, key) do
+    case Aggregate.required_binary(value, key) do
+      {:ok, _value} -> :ok
+      error -> error
+    end
+  end
+
   defp validate_pr_reset_action("run.pr.reset", "closed"), do: :ok
 
   defp validate_pr_reset_action("run.pr.reset", action),
@@ -247,22 +319,27 @@ defmodule ForemanServer.Aggregates.Run do
             ],
        do: :ok
 
-  defp require_absent(%{exists?: true}, run_id), do: {:error, {:already_exists, :run, run_id}}
-  defp require_absent(_state, _run_id), do: :ok
+  defp require_absent(%State{exists?: true}, run_id),
+    do: {:error, {:already_exists, :run, run_id}}
 
-  defp require_exists(%{exists?: true}, _run_id), do: :ok
-  defp require_exists(_state, run_id), do: {:error, {:not_found, :run, run_id}}
+  defp require_absent(%State{}, _run_id), do: :ok
 
-  defp reject_terminal_mutation(%{status: status}) do
-    if MapSet.member?(@terminal_statuses, status),
-      do: {:error, {:run_terminal, status}},
-      else: :ok
-  end
+  defp require_exists(%State{exists?: true}, _run_id), do: :ok
+  defp require_exists(%State{}, run_id), do: {:error, {:not_found, :run, run_id}}
+
+  defp reject_terminal_mutation(%State{terminal?: true, status: status}),
+    do: {:error, {:run_terminal, status}}
+
+  defp reject_terminal_mutation(%State{}), do: :ok
 
   # Allow delete for terminal runs that are not already deleted.
   # Delete is cleanup/tombstoning, not a normal lifecycle mutation.
-  defp allow_delete_on_terminal(%{status: status}) when status == "deleted",
-    do: {:error, {:run_terminal, status}}
+  defp allow_delete_on_terminal(%State{status: "deleted"}),
+    do: {:error, {:run_terminal, "deleted"}}
 
-  defp allow_delete_on_terminal(_state), do: :ok
+  defp allow_delete_on_terminal(%State{}), do: :ok
+
+  defp next_attempt(nil), do: 1
+  defp next_attempt(attempt) when is_integer(attempt), do: attempt + 1
+  defp next_attempt(_attempt), do: 1
 end

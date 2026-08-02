@@ -554,7 +554,7 @@ defmodule ForemanServer.AggregateTest do
              CommandRouter.handle(%{
                command_id: "run-start-1",
                command_type: "run.start",
-               payload: %{run_id: "run-agg", task_id: "task-agg"}
+               payload: %{run_id: "run-agg", task_id: "task-agg", project_id: "project-agg"}
              })
 
     assert {:ok, %{event: %{event_type: "RunDeleted"}}} =
@@ -591,7 +591,11 @@ defmodule ForemanServer.AggregateTest do
              CommandRouter.handle(%{
                command_id: "run-terminal-delete-1",
                command_type: "run.start",
-               payload: %{run_id: "run-terminal-delete", task_id: "task-terminal"}
+               payload: %{
+                 run_id: "run-terminal-delete",
+                 task_id: "task-terminal",
+                 project_id: "project-terminal"
+               }
              })
 
     # Fail the run
@@ -599,7 +603,7 @@ defmodule ForemanServer.AggregateTest do
              CommandRouter.handle(%{
                command_id: "run-terminal-delete-2",
                command_type: "run.fail",
-               payload: %{run_id: "run-terminal-delete"}
+               payload: %{run_id: "run-terminal-delete", project_id: "project-terminal"}
              })
 
     # Delete of failed run should succeed (cleanup/tombstoning)
@@ -824,7 +828,11 @@ defmodule ForemanServer.AggregateTest do
 
   defp started_run!(run_id) do
     assert {:ok, spec} =
-             AggregateRouter.route("run.start", %{run_id: run_id, task_id: "task-#{run_id}"})
+             AggregateRouter.route("run.start", %{
+               run_id: run_id,
+               task_id: "task-#{run_id}",
+               project_id: "project-#{run_id}"
+             })
 
     assert {:ok, _event} = EventStore.append(spec)
   end
