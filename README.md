@@ -143,6 +143,8 @@ Foreman includes a checked-in local development environment:
 
 The shared Postgres service uses `pgvector/pgvector:pg16`, exposes the compose-managed Foreman database on `127.0.0.1:55432` by default (`FOREMAN_POSTGRES_PORT` overrides it), and also creates a separate `hindsight` database with the `vector` extension enabled. Foreman itself uses `DATABASE_URL` from `.env` or the process environment; check `.env` before starting or restarting the server. Hindsight connects to the compose Postgres container over Docker's internal network.
 
+> Fresh Postgres volumes run with `data_checksums = on` and `wal_level = replica`. To enable these settings on an existing volume, see [User Guide → Postgres durability settings](docs/user-guide.md#postgres-durability-settings).
+
 ### Prerequisites
 
 - [Devbox](https://www.jetify.com/devbox/)
