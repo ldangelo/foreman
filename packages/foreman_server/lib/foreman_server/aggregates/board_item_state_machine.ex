@@ -37,7 +37,7 @@ defmodule ForemanServer.Aggregates.BoardItemStateMachine do
           | exists?: true,
             status: Aggregate.get(payload, :to),
             item_id: Aggregate.get(payload, :item_id),
-            previous_status: Aggregate.get(payload, :from),
+            previous_status: state.status,
             updated_at: Aggregate.get(payload, :updated_at)
         }
 

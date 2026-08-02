@@ -59,7 +59,7 @@ defmodule ForemanServer.BoardItemStateMachineAggregateTest do
                exists?: true,
                status: "backlog",
                item_id: item_id,
-               previous_status: "backlog",
+               previous_status: nil,
                updated_at: "2026-08-01T00:00:00Z"
              }
 
@@ -219,5 +219,42 @@ defmodule ForemanServer.BoardItemStateMachineAggregateTest do
              }
 
     assert version == 2
+  end
+
+  test "previous_status is derived from prior stream state, not caller-controlled payload" do
+    item_id = "board-item-prev-status-defense"
+    stream_id = "board_item:#{item_id}"
+
+    {:ok, start_spec} =
+      BoardItemStateMachine.handle_command(BoardItemStateMachine.initial_state(), %{
+        type: "board_item.start",
+        payload: %{item_id: item_id, to: "backlog", updated_at: "2026-08-01T00:00:00Z"}
+      })
+
+    assert {:ok, _start_event} = EventStore.append(start_spec)
+
+    after_start = Aggregate.fold(BoardItemStateMachine, EventStore.stream(stream_id))
+    assert after_start.status == "backlog"
+    assert after_start.previous_status == nil
+
+    # Caller lies: claims `from: "in_review"` in payload while stream is actually at "backlog".
+    # apply_event must still derive previous_status from state.status (the truthful prior state),
+    # not from the caller-supplied `from` field.
+    forged = %{
+      type: "BoardItemTransitioned",
+      payload: %{
+        item_id: item_id,
+        from: "in_review",
+        to: "in_progress",
+        updated_at: "2026-08-01T00:01:00Z"
+      }
+    }
+
+    next = BoardItemStateMachine.apply_event(after_start, forged)
+
+    assert next.status == "in_progress"
+
+    assert next.previous_status == "backlog",
+           "previous_status must come from state.status, not payload.from"
   end
 end
