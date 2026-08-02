@@ -213,12 +213,12 @@ ProjectSupervisor ◄── OTP supervisor for project process tree
   - [x] On `:tick` (scheduled via `Process.send_after/3`), polls each configured integration source for pending items; for each item, calls `SharedInbox.ingest/2` which handles dedupe via `InboxItemDeduped`.
   - [x] Returns `%{source: source, fetched: non_neg_integer, deduped: non_neg_integer}` via telemetry; dedupe hit returns the existing delivery status without re-processing.
 
-- [ ] **TRD-007** PlanningFlow aggregate | 3h | [satisfies REQ-017] | Validates: AC-017-1, AC-017-2 | AC: Given `plan.prd` or `plan.trd` command is dispatched, when `PlanningFlow.handle_command/2` processes it, then `PlanningFlowStarted` event is appended through CommandRouter; trace events append through existing aggregate infrastructure
-  - [ ] **Ground truth:** `foreman_server/aggregates/planning_flow.ex` already implements the `ForemanServer.Aggregate` behaviour as a callback module (plain map state). This task migrates the callback to typed-struct pattern matching.
-  - [ ] Replace the map state with `defstruct [:exists?, :prd_id, :trd_id, :phases, :started_at, :completed_at]` on `ForemanServer.Aggregates.PlanningFlow.State`.
-  - [ ] `handle_command/2` for `plan.prd`, `plan.trd`, `plan.phase.start`, `plan.phase.complete`, `plan.flow.complete` validates required payload via existing `Aggregate.required_binary/2` helpers.
-  - [ ] `apply_event/2` branches on `Aggregate.event_type/1` and updates via `%State{state | field: value}` only — no `Map.merge` / `struct/2`.
-  - [ ] Trace events (`PlanningFlowTraceAppended`, etc.) append through existing aggregate infrastructure unchanged.
+- [x] **TRD-007** PlanningFlow aggregate | 3h | [satisfies REQ-017] | Validates: AC-017-1, AC-017-2 | AC: Given `plan.prd` or `plan.trd` command is dispatched, when `PlanningFlow.handle_command/2` processes it, then `PlanningFlowStarted` event is appended through CommandRouter; trace events append through existing aggregate infrastructure
+  - [x] **Ground truth:** `foreman_server/aggregates/planning_flow.ex` already implements the `ForemanServer.Aggregate` behaviour as a callback module (plain map state). This task migrates the callback to typed-struct pattern matching.
+  - [x] Replace the map state with `defstruct [:exists?, :prd_id, :trd_id, :phases, :started_at, :completed_at]` on `ForemanServer.Aggregates.PlanningFlow.State`.
+  - [x] `handle_command/2` for `plan.prd`, `plan.trd`, `plan.phase.start`, `plan.phase.complete`, `plan.flow.complete` validates required payload via existing `Aggregate.required_binary/2` helpers.
+  - [x] `apply_event/2` branches on `Aggregate.event_type/1` and updates via `%State{state | field: value}` only — no `Map.merge` / `struct/2`.
+  - [x] Trace events (`PlanningFlowTraceAppended`, etc.) append through existing aggregate infrastructure unchanged.
 
 ---
 
