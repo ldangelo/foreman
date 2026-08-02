@@ -45,7 +45,6 @@ defmodule ForemanServer.Aggregate do
     end
   end
 
-  @spec event_payload(ForemanServer.Event.t() | map()) :: map()
   def event_payload(%ForemanServer.Event{payload: payload}), do: payload
   def event_payload(%{payload: payload}) when is_map(payload), do: payload
   def event_payload(%{"payload" => payload}) when is_map(payload), do: payload

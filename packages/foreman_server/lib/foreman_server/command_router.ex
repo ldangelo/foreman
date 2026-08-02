@@ -30,7 +30,7 @@ defmodule ForemanServer.CommandRouter do
                    "blocked",
                    "cooldown"
                  ])
-
+  @max_router_retries 3
   @spec handle(map()) :: {:ok, map()} | {:error, term()}
   def handle(%{"command_type" => command_type} = command)
       when command_type in @planning_command_types do
@@ -129,6 +129,21 @@ defmodule ForemanServer.CommandRouter do
 
     metadata = normalize_metadata(command)
 
+    with {:ok, event, enriched_payload} <-
+           do_append(command_type, payload, command_id, metadata, @max_router_retries),
+         {:ok, audit_events} <- maybe_audit(command, event.event_type, enriched_payload) do
+      {:ok, %{event: event, audit_events: audit_events, projection: ProjectionStore.snapshot()}}
+    end
+  end
+
+  def handle(_command), do: {:error, :invalid_command}
+
+  # Bounded retry for optimistic concurrency conflicts. On
+  # :wrong_expected_version we re-call command_event/2 which routes through
+  # AggregateRouter → Aggregate.decide/4; that re-loads the current state and
+  # either returns a fresh spec (with the new expected_stream_version) OR a
+  # logical rejection such as :phase_terminal — both are correct resolutions.
+  defp do_append(command_type, payload, command_id, metadata, retries_left) do
     with {:ok, event_spec} <- command_event(command_type, payload),
          event_type = Map.fetch!(event_spec, :event_type),
          enriched_payload =
@@ -145,13 +160,23 @@ defmodule ForemanServer.CommandRouter do
              correlation_id: Map.get(metadata, :correlation_id)
            }
            |> maybe_put_expected_version(Map.get(event_spec, :expected_stream_version)),
-         {:ok, event} <- EventStore.append(append_input),
-         {:ok, audit_events} <- maybe_audit(command, event_type, enriched_payload) do
-      {:ok, %{event: event, audit_events: audit_events, projection: ProjectionStore.snapshot()}}
+         {:ok, event} <- EventStore.append(append_input) do
+      {:ok, event, enriched_payload}
+    else
+      {:error, :wrong_expected_version} when retries_left > 0 ->
+        do_append(command_type, payload, command_id, metadata, retries_left - 1)
+
+      {:error, :wrong_expected_version} ->
+        # Retries exhausted — surface the original conflict atom so callers
+        # see the same shape they always did. TRD-008 / TRD-008-TEST's
+        # contract is "append fails with concurrency conflict"; callers
+        # must keep observing :wrong_expected_version for that case.
+        {:error, :wrong_expected_version}
+
+      {:error, _} = other ->
+        other
     end
   end
-
-  def handle(_command), do: {:error, :invalid_command}
 
   defp command_event(command_type, payload) do
     case AggregateRouter.route(command_type, payload) do
