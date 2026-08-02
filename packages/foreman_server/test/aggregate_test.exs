@@ -7,6 +7,7 @@ defmodule ForemanServer.AggregateTest do
     InboxThread,
     Integration,
     Phase,
+    PlanningFlow,
     Project,
     Recovery,
     Run,
@@ -16,7 +17,8 @@ defmodule ForemanServer.AggregateTest do
     Worker
   }
 
-  alias ForemanServer.Aggregates.Project.State
+  alias ForemanServer.Aggregates.PlanningFlow.State, as: PlanningFlowState
+  alias ForemanServer.Aggregates.Project.State, as: ProjectState
 
   setup do
     tmp_dir =
@@ -58,7 +60,7 @@ defmodule ForemanServer.AggregateTest do
 
   test "project aggregate state struct gating" do
     assert Project.initial_state() ==
-             %State{
+             %ProjectState{
                exists?: false,
                status: nil,
                config: %{},
@@ -132,7 +134,7 @@ defmodule ForemanServer.AggregateTest do
                payload: %{project_id: project_id, path: "/tmp/#{project_id}"}
              })
 
-    atom_state = %State{
+    atom_state = %ProjectState{
       Project.initial_state()
       | exists?: true,
         status: :archived,
@@ -144,6 +146,152 @@ defmodule ForemanServer.AggregateTest do
                type: "project.run.start",
                payload: %{project_id: project_id}
              })
+  end
+
+  test "planning_flow aggregate replays events into typed State" do
+    flow_id = "plan-typed-state-replay"
+    traceability_key = "#{flow_id}:create-prd"
+
+    assert PlanningFlow.initial_state() ==
+             %PlanningFlowState{
+               exists?: false,
+               prd_id: nil,
+               trd_id: nil,
+               phases: [],
+               started_at: nil,
+               completed_at: nil,
+               commands: [],
+               traces: %{}
+             }
+
+    assert {:ok, started_spec} =
+             PlanningFlow.handle_command(PlanningFlow.initial_state(), %{
+               type: "plan.prd",
+               payload: %{
+                 flow_id: flow_id,
+                 prd_id: "prd-1",
+                 trd_id: "trd-1",
+                 phases: [%{id: "create-prd", name: "Create PRD"}],
+                 started_at: "2026-08-01T00:00:00Z"
+               }
+             })
+
+    assert {:ok, started_event} = EventStore.append(started_spec)
+    started_state = PlanningFlow.apply_event(PlanningFlow.initial_state(), started_event)
+
+    assert {:ok, phase_started_spec} =
+             PlanningFlow.handle_command(started_state, %{
+               type: "plan.phase.start",
+               payload: %{
+                 flow_id: flow_id,
+                 phase_id: "create-prd",
+                 status: "in_progress",
+                 started_at: "2026-08-01T00:01:00Z"
+               }
+             })
+
+    assert {:ok, phase_started_event} = EventStore.append(phase_started_spec)
+    phase_started_state = PlanningFlow.apply_event(started_state, phase_started_event)
+
+    assert {:ok, trace_spec} =
+             PlanningFlow.handle_command(phase_started_state, %{
+               type: "planning.trace.link",
+               payload: %{
+                 flow_id: flow_id,
+                 phase_id: "create-prd",
+                 traceability_key: traceability_key,
+                 artifact_path: "docs/PRD.md",
+                 worker_event_id: "worker-event-1"
+               }
+             })
+
+    assert {:ok, trace_event} = EventStore.append(trace_spec)
+    traced_state = PlanningFlow.apply_event(phase_started_state, trace_event)
+
+    assert {:ok, phase_completed_spec} =
+             PlanningFlow.handle_command(traced_state, %{
+               type: "plan.phase.complete",
+               payload: %{
+                 flow_id: flow_id,
+                 phase_id: "create-prd",
+                 status: "completed",
+                 completed_at: "2026-08-01T00:02:00Z"
+               }
+             })
+
+    assert {:ok, phase_completed_event} = EventStore.append(phase_completed_spec)
+    phase_completed_state = PlanningFlow.apply_event(traced_state, phase_completed_event)
+
+    assert {:ok, completed_spec} =
+             PlanningFlow.handle_command(phase_completed_state, %{
+               type: "plan.flow.complete",
+               payload: %{
+                 flow_id: flow_id,
+                 completed_at: "2026-08-01T00:03:00Z"
+               }
+             })
+
+    assert {:ok, completed_event} = EventStore.append(completed_spec)
+    expected_state = PlanningFlow.apply_event(phase_completed_state, completed_event)
+    replayed_state = fold_events_for("planning:#{flow_id}")
+
+    assert replayed_state == expected_state
+    assert match?(%PlanningFlowState{}, replayed_state)
+    assert replayed_state.exists?
+    assert replayed_state.completed?
+    assert replayed_state.prd_id == "prd-1"
+    assert replayed_state.trd_id == "trd-1"
+    assert replayed_state.started_at == "2026-08-01T00:00:00Z"
+    assert replayed_state.completed_at == "2026-08-01T00:03:00Z"
+    assert replayed_state.phases == [%{id: "create-prd", name: "Create PRD"}]
+    assert Enum.map(replayed_state.commands, & &1.phase_id) == ["create-prd", "create-prd"]
+    assert Enum.map(replayed_state.commands, & &1.status) == ["in_progress", "completed"]
+    assert replayed_state.traces[traceability_key].phase_id == "create-prd"
+  end
+
+  test "planning_flow handle_command/2 returns missing-key errors for plan.prd without prd_id" do
+    assert {:error, {:missing_or_invalid, :prd_id}} =
+             PlanningFlow.handle_command(PlanningFlow.initial_state(), %{
+               type: "plan.prd",
+               payload: %{flow_id: "plan-missing-prd"}
+             })
+  end
+
+  test "planning_flow handle_command/2 returns missing-key errors for plan.trd without trd_id" do
+    assert {:error, {:missing_or_invalid, :trd_id}} =
+             PlanningFlow.handle_command(PlanningFlow.initial_state(), %{
+               type: "plan.trd",
+               payload: %{flow_id: "plan-missing-trd"}
+             })
+  end
+
+  test "planning_flow handle_command/2 returns missing-key errors for plan.phase.start without phase_id" do
+    active_state = %PlanningFlowState{PlanningFlow.initial_state() | exists?: true}
+
+    assert {:error, {:missing_or_invalid, :phase_id}} =
+             PlanningFlow.handle_command(active_state, %{
+               type: "plan.phase.start",
+               payload: %{flow_id: "plan-phase-start"}
+             })
+  end
+
+  test "planning_flow handle_command/2 returns missing-key errors for plan.flow.complete without flow_id" do
+    active_state = %PlanningFlowState{PlanningFlow.initial_state() | exists?: true}
+
+    assert {:error, {:missing_or_invalid, :flow_id}} =
+             PlanningFlow.handle_command(active_state, %{
+               type: "plan.flow.complete",
+               payload: %{}
+             })
+  end
+
+  defp fold_events_for("planning:" <> _ = stream) do
+    EventStore.all()
+    |> Enum.filter(fn event -> event.stream_id == stream end)
+    |> Enum.sort_by(& &1.stream_version)
+    |> Enum.reduce(PlanningFlow.initial_state(), fn event, state ->
+      PlanningFlow.apply_event(state, event)
+    end)
   end
 
   defp fold_events_for(project_id) do
