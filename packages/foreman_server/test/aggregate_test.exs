@@ -17,6 +17,7 @@ defmodule ForemanServer.AggregateTest do
     Worker
   }
 
+  alias ForemanServer.Aggregates.Phase.State, as: PhaseState
   alias ForemanServer.Aggregates.PlanningFlow.State, as: PlanningFlowState
   alias ForemanServer.Aggregates.Project.State, as: ProjectState
 
@@ -285,12 +286,183 @@ defmodule ForemanServer.AggregateTest do
              })
   end
 
+  test "phase aggregate replays events into typed State" do
+    run_id = "run-phase-typed-state"
+    phase_id = "developer"
+    stream = "phase:#{run_id}:#{phase_id}"
+    initial_state = Phase.initial_state()
+
+    assert initial_state ==
+             %PhaseState{
+               exists?: false,
+               status: nil,
+               attempt: 0,
+               terminal?: nil,
+               run_id: nil,
+               phase_id: nil,
+               started_at: nil,
+               completed_at: nil,
+               failed_at: nil,
+               timed_out_at: nil,
+               retried_at: nil,
+               skipped_at: nil
+             }
+
+    assert {:ok, start_spec} =
+             Phase.handle_command(initial_state, %{
+               type: "phase.start",
+               payload: %{
+                 run_id: run_id,
+                 phase_id: phase_id,
+                 started_at: "2026-08-01T00:00:00Z",
+                 task_id: "task-phase-typed-state"
+               }
+             })
+
+    assert start_spec.payload.task_id == "task-phase-typed-state"
+    assert {:ok, start_event} = EventStore.append(start_spec)
+    started_state = Phase.apply_event(initial_state, start_event)
+
+    assert {:ok, fail_spec} =
+             Phase.handle_command(started_state, %{
+               type: "phase.fail",
+               payload: %{
+                 run_id: run_id,
+                 phase_id: phase_id,
+                 failed_at: "2026-08-01T00:01:00Z",
+                 reason: "needs retry"
+               }
+             })
+
+    assert fail_spec.payload.reason == "needs retry"
+    assert {:ok, fail_event} = EventStore.append(fail_spec)
+    failed_state = Phase.apply_event(started_state, fail_event)
+
+    assert {:ok, retry_spec} =
+             Phase.handle_command(failed_state, %{
+               type: "phase.retry",
+               payload: %{
+                 run_id: run_id,
+                 phase_id: phase_id,
+                 retried_at: "2026-08-01T00:02:00Z",
+                 retry_reason: "manual"
+               }
+             })
+
+    assert retry_spec.payload.retry_reason == "manual"
+    assert {:ok, retry_event} = EventStore.append(retry_spec)
+    retried_state = Phase.apply_event(failed_state, retry_event)
+
+    assert {:ok, complete_spec} =
+             Phase.handle_command(retried_state, %{
+               type: "phase.complete",
+               payload: %{
+                 run_id: run_id,
+                 phase_id: phase_id,
+                 completed_at: "2026-08-01T00:03:00Z",
+                 artifact_path: "artifacts/#{phase_id}.json"
+               }
+             })
+
+    assert complete_spec.payload.artifact_path == "artifacts/#{phase_id}.json"
+    assert {:ok, complete_event} = EventStore.append(complete_spec)
+    expected_state = Phase.apply_event(retried_state, complete_event)
+    replayed_state = fold_events_for(stream)
+
+    assert replayed_state == expected_state
+    assert match?(%PhaseState{}, replayed_state)
+    assert replayed_state.exists?
+    assert replayed_state.status == "completed"
+    assert replayed_state.attempt == 1
+    assert replayed_state.terminal?
+    assert replayed_state.run_id == run_id
+    assert replayed_state.phase_id == phase_id
+    assert replayed_state.started_at == "2026-08-01T00:00:00Z"
+    assert replayed_state.failed_at == "2026-08-01T00:01:00Z"
+    assert replayed_state.retried_at == "2026-08-01T00:02:00Z"
+    assert replayed_state.completed_at == "2026-08-01T00:03:00Z"
+    assert replayed_state.timed_out_at == nil
+    assert replayed_state.skipped_at == nil
+  end
+
+  test "phase aggregate gate preserves string status vocabulary" do
+    status_by_event =
+      [
+        {"PhaseStarted", "in_progress"},
+        {"PhaseCompleted", "completed"},
+        {"PhaseFailed", "failed"},
+        {"PhaseTimedOut", "timed_out"},
+        {"PhaseRetried", "retrying"},
+        {"PhaseSkipped", "skipped"}
+      ]
+      |> Enum.map(fn {event_type, expected_status} ->
+        state =
+          Aggregate.fold(Phase, [
+            %{
+              type: "PhaseStarted",
+              payload: %{run_id: "run-phase-status", phase_id: "developer"}
+            },
+            %{type: event_type, payload: %{run_id: "run-phase-status", phase_id: "developer"}}
+          ])
+
+        {event_type, state.status, expected_status}
+      end)
+
+    assert Enum.map(status_by_event, fn {_event_type, status, _expected_status} -> status end) ==
+             [
+               "in_progress",
+               "completed",
+               "failed",
+               "timed_out",
+               "retrying",
+               "skipped"
+             ]
+
+    assert Enum.all?(status_by_event, fn {_event_type, status, expected_status} ->
+             is_binary(status) and status == expected_status
+           end)
+  end
+
+  test "phase handle_command/2 rejects commands missing run_id or phase_id" do
+    commands = [
+      "phase.start",
+      "phase.complete",
+      "phase.fail",
+      "phase.timeout",
+      "phase.retry",
+      "phase.skip"
+    ]
+
+    Enum.each(commands, fn type ->
+      assert {:error, {:missing_or_invalid, :run_id}} =
+               Phase.handle_command(Phase.initial_state(), %{
+                 type: type,
+                 payload: %{phase_id: "developer"}
+               })
+
+      assert {:error, {:missing_or_invalid, :phase_id}} =
+               Phase.handle_command(Phase.initial_state(), %{
+                 type: type,
+                 payload: %{run_id: "run-phase-missing"}
+               })
+    end)
+  end
+
   defp fold_events_for("planning:" <> _ = stream) do
     EventStore.all()
     |> Enum.filter(fn event -> event.stream_id == stream end)
     |> Enum.sort_by(& &1.stream_version)
     |> Enum.reduce(PlanningFlow.initial_state(), fn event, state ->
       PlanningFlow.apply_event(state, event)
+    end)
+  end
+
+  defp fold_events_for("phase:" <> _ = stream) do
+    EventStore.all()
+    |> Enum.filter(fn event -> event.stream_id == stream end)
+    |> Enum.sort_by(& &1.stream_version)
+    |> Enum.reduce(Phase.initial_state(), fn event, state ->
+      Phase.apply_event(state, event)
     end)
   end
 
