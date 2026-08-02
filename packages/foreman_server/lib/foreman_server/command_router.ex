@@ -217,6 +217,7 @@ defmodule ForemanServer.CommandRouter do
              correlation_id: Map.get(metadata, :correlation_id)
            }
            |> maybe_put_expected_version(Map.get(event_spec, :expected_stream_version)),
+         :ok <- check_stream_gap(command_type, Map.fetch!(append_input, :stream_id)),
          {:ok, event} <- EventStore.append(append_input) do
       {:ok, event, enriched_payload}
     else
@@ -232,6 +233,23 @@ defmodule ForemanServer.CommandRouter do
 
       {:error, _} = other ->
         other
+    end
+  end
+
+  defp check_stream_gap("stream_gap.detect", _stream_id), do: :ok
+
+  defp check_stream_gap(_command_type, stream_id) do
+    case run_gap_check(stream_id) do
+      :blocked -> {:error, :stream_gap}
+      _ -> :ok
+    end
+  end
+
+  defp run_gap_check(stream_id) do
+    if Process.whereis(ForemanServer.StreamGapDetector) do
+      ForemanServer.StreamGapDetector.check(stream_id)
+    else
+      :ok
     end
   end
 
@@ -760,6 +778,17 @@ defmodule ForemanServer.CommandRouter do
         )
 
       {:ok, "InboxItemDeduped", event_payload, "inbox:#{correlation_id}"}
+    end
+  end
+
+  defp domain_event("stream_gap.detect", payload) do
+    affected_stream_id = Map.get(payload, :affected_stream_id)
+
+    if is_binary(affected_stream_id) and affected_stream_id != "" do
+      {:ok, "StreamGapDetected", Map.put(payload, :affected_stream_id, affected_stream_id),
+       affected_stream_id}
+    else
+      {:error, :affected_stream_id_required}
     end
   end
 
