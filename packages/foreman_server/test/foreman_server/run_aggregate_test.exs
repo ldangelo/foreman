@@ -214,6 +214,80 @@ defmodule ForemanServer.RunAggregateTest do
              })
   end
 
+  test "run aggregate restores typed state via Aggregate.load/2 after a run.start + run.complete sequence" do
+    run_id = "run-load-restart-#{System.unique_integer([:positive])}"
+    project_id = "proj-load-#{System.unique_integer([:positive])}"
+    stream_id = "run:#{run_id}"
+
+    assert {:ok, %{event: start_event}} =
+             ForemanServer.CommandRouter.handle(%{
+               command_type: "run.start",
+               command_id: "cmd-load-start-#{run_id}",
+               payload: %{run_id: run_id, project_id: project_id, phase_id: "phase-x"}
+             })
+
+    assert start_event.stream_id == stream_id
+    assert start_event.event_type == "RunStarted"
+
+    assert {:ok, %{event: complete_event}} =
+             ForemanServer.CommandRouter.handle(%{
+               command_type: "run.complete",
+               command_id: "cmd-load-complete-#{run_id}",
+               payload: %{
+                 run_id: run_id,
+                 project_id: project_id,
+                 completed_at: "2026-08-01T00:05:00Z"
+               }
+             })
+
+    assert complete_event.stream_id == stream_id
+    assert complete_event.event_type == "RunCompleted"
+
+    assert :ok = Application.stop(:foreman_server)
+    assert :ok = Application.start(:foreman_server)
+    {state, version} = ForemanServer.Aggregate.load(ForemanServer.Aggregates.Run, stream_id)
+
+    assert match?(%ForemanServer.Aggregates.Run.State{}, state)
+    assert state.exists?
+    assert state.run_id == run_id
+    assert state.project_id == project_id
+    assert state.status == "completed"
+    assert state.terminal?
+    assert state.completed_at == "2026-08-01T00:05:00Z"
+    assert state.failed_at == nil
+    assert state.cancelled_at == nil
+    assert version == 2
+  end
+
+  test "run aggregate restores non-terminal state via Aggregate.load/2 after only run.start" do
+    run_id = "run-load-active-#{System.unique_integer([:positive])}"
+    project_id = "proj-load-active-#{System.unique_integer([:positive])}"
+    stream_id = "run:#{run_id}"
+
+    assert {:ok, %{event: start_event}} =
+             ForemanServer.CommandRouter.handle(%{
+               command_type: "run.start",
+               command_id: "cmd-load-active-#{run_id}",
+               payload: %{run_id: run_id, project_id: project_id, phase_id: "phase-y"}
+             })
+
+    assert start_event.stream_id == stream_id
+    assert start_event.event_type == "RunStarted"
+
+    assert :ok = Application.stop(:foreman_server)
+    assert :ok = Application.start(:foreman_server)
+    {state, version} = ForemanServer.Aggregate.load(ForemanServer.Aggregates.Run, stream_id)
+
+    assert match?(%ForemanServer.Aggregates.Run.State{}, state)
+    assert state.exists?
+    assert state.status == "in_progress"
+    assert state.terminal? == false
+    assert state.completed_at == nil
+    assert state.failed_at == nil
+    assert state.cancelled_at == nil
+    assert version == 1
+  end
+
   defp fold_events_for("run:" <> _ = stream) do
     EventStore.all()
     |> Enum.filter(fn event -> event.stream_id == stream end)

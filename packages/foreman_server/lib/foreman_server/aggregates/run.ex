@@ -45,6 +45,7 @@ defmodule ForemanServer.Aggregates.Run do
             phase_id: Aggregate.get(payload, :phase_id),
             run_id: Aggregate.get(payload, :run_id),
             status: "in_progress",
+            terminal?: false,
             attempt: next_attempt(state.attempt),
             started_at: Map.get(payload, :started_at)
         }
