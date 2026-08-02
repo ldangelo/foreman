@@ -471,11 +471,11 @@ ProjectSupervisor ◄── OTP supervisor for project process tree
   - [ ] Test: success → `VcsOperationCompleted`
   - [ ] Test: `VcsOperationStarted` event emitted before operation
 
-- [ ] **TRD-036-TEST** Project infrastructure test coverage | 3h | [verifies TRD-002, TRD-003, TRD-004, TRD-005] [depends: TRD-002, TRD-003, TRD-004, TRD-005] [satisfies REQ-016, REQ-020] | Validates: AC-016-1–AC-016-3 | Implementation AC: Given `ProjectRegistry` is implemented, when a project process registers, then `ProjectRegistry` maintains the name-to-pid mapping and `ProjectSupervisor` restarts crashed processes; project config is persisted via event store and read via `ProjectionStore`
-  - [ ] Test: project registered → `ProjectRegistered` event appended
-  - [ ] Test: project process crash → `ProjectSupervisor` restarts it
-  - [ ] Test: `ProjectRegistry` lookup returns correct pid
-  - [ ] Test: project config persisted via event store, read via `ProjectionStore`
+- [x] **TRD-036-TEST** Project infrastructure test coverage | 3h | [verifies TRD-002, TRD-003, TRD-004, TRD-005] [depends: TRD-002, TRD-003, TRD-004, TRD-005] [satisfies REQ-016, REQ-020] | Validates: AC-016-1–AC-016-3 | Implementation AC: Given `ProjectRegistry` is implemented, when a project process registers, then `ProjectRegistry` maintains the name-to-pid mapping and `ProjectSupervisor` restarts crashed processes; project config is persisted via event store and read via `ProjectionStore`
+  - [x] Test: project registered → `ProjectRegistered` event appended
+  - [x] Test: project process crash → `ProjectSupervisor` restarts it
+  - [x] Test: `ProjectRegistry` lookup returns correct pid
+  - [x] Test: project config persisted via event store, read via `ProjectionStore`
 
 - [ ] **TRD-037-TEST** Config parity test coverage | 2h | [verifies TRD-022, TRD-023, TRD-024] [depends: TRD-022, TRD-023, TRD-024] [satisfies REQ-014, REQ-020] | Validates: AC-014-1–AC-014-3 | Implementation AC: Given dev, test, and prod configs exist, when the application starts in each environment, then the correct configuration is loaded; in prod, secrets are sourced from a secrets manager
   - [ ] Test: dev config loads without errors
