@@ -511,6 +511,9 @@ defmodule ForemanServer.Http.Router do
       {:error, {:missing_or_invalid, key}} ->
         send_error(conn, 400, "VALIDATION_FAILED", "missing or invalid #{key}", false)
 
+      {:error, :wrong_expected_version} ->
+        send_error(conn, 409, "CONFLICT", "stream version conflict", false)
+
       {:error, {:conflict, details}} ->
         send_error(conn, 409, "CONFLICT", "stream version conflict", false, Map.new(details))
 

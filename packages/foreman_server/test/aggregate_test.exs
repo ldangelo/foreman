@@ -548,7 +548,7 @@ defmodule ForemanServer.AggregateTest do
     assert event.stream_version == 1
 
     stale_spec = %{spec | payload: Map.put(spec.payload, :title, "stale")}
-    assert {:error, {:conflict, [expected: 0, actual: 1]}} = EventStore.append(stale_spec)
+    assert {:error, :wrong_expected_version} = EventStore.append(stale_spec)
   end
 
   test "run and phase aggregates reject invalid transitions" do

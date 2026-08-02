@@ -85,7 +85,7 @@ defmodule ForemanServer.EventStoreTest do
 
     assert {:ok, %Event{stream_version: 1}} = EventStore.append(input)
 
-    assert {:error, {:conflict, expected: 0, actual: 1}} =
+    assert {:error, :wrong_expected_version} =
              EventStore.append(%{input | metadata: %{}})
 
     assert {:error, {:duplicate_idempotency_key, "run-start"}} =

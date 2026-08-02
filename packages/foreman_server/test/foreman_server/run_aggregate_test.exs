@@ -288,7 +288,7 @@ defmodule ForemanServer.RunAggregateTest do
     assert version == 1
   end
 
-  test "optimistic concurrency conflict on EventStore.append returns {:error, {:conflict, ...}}" do
+  test "optimistic concurrency conflict on EventStore.append returns {:error, :wrong_expected_version}" do
     run_id = "run-concurrency-#{System.unique_integer([:positive])}"
     project_id = "proj-concurrency-#{System.unique_integer([:positive])}"
 
@@ -314,9 +314,9 @@ defmodule ForemanServer.RunAggregateTest do
              })
 
     stale_spec = Map.put(second_spec, :expected_stream_version, 0)
-    assert {:error, {:conflict, [expected: 0, actual: 1]}} = EventStore.append(stale_spec)
+    assert {:error, :wrong_expected_version} = EventStore.append(stale_spec)
 
-    assert {:error, {:conflict, [expected: 99, actual: 1]}} =
+    assert {:error, :wrong_expected_version} =
              EventStore.append(%{stale_spec | expected_stream_version: 99})
   end
 

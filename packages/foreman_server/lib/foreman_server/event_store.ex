@@ -197,7 +197,7 @@ defmodule ForemanServer.EventStore do
   defp check_expected_version(input, next_version) do
     case Map.fetch(input, :expected_stream_version) do
       {:ok, expected} when expected == next_version - 1 -> :ok
-      {:ok, expected} -> {:error, {:conflict, expected: expected, actual: next_version - 1}}
+      {:ok, _expected} -> {:error, :wrong_expected_version}
       :error -> :ok
     end
   end

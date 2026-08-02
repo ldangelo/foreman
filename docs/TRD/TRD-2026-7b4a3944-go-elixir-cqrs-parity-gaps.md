@@ -432,12 +432,12 @@ ProjectSupervisor ◄── OTP supervisor for project process tree
   - [ ] Test: fire-and-track — intent recorded, worker confirms, no fire lost on scheduler crash
   - [ ] Expand existing `recovery_test.exs`
 
-- [ ] **TRD-009-TEST** Run aggregate test coverage | 4h | [verifies TRD-009] [depends: TRD-009] [satisfies REQ-004, REQ-020] | Validates: AC-004-1–AC-004-4 | Implementation AC: Given `CompleteRun` on a terminal run, when dispatched, then `RunAlreadyCompleted` event appended and state unchanged; given run aggregate restarts, when `Aggregate.load/2` called, then correct terminal/non-terminal state restored; AC1 and AC2 tests green
-  - [ ] Test: `StartRun` → initial state `{:active, terminal?: false}`
-  - [ ] Test: `CompleteRun` on active run → `RunCompleted`, `terminal?: true`
-  - [ ] Test: `CompleteRun` on already-completed run → `RunAlreadyCompleted`, state unchanged
-  - [ ] Test: stream replay → correct terminal/non-terminal state
-  - [ ] Test: optimistic concurrency conflict → `{:error, :wrong_expected_version}`
+- [x] **TRD-009-TEST** Run aggregate test coverage | 4h | [verifies TRD-009] [depends: TRD-009] [satisfies REQ-004, REQ-020] | Validates: AC-004-1–AC-004-4 | Implementation AC: Given `CompleteRun` on a terminal run, when dispatched, then `RunAlreadyCompleted` event appended and state unchanged; given run aggregate restarts, when `Aggregate.load/2` called, then correct terminal/non-terminal state restored; AC1 and AC2 tests green
+  - [x] Test: `StartRun` → initial state `{:active, terminal?: false}`
+  - [x] Test: `CompleteRun` on active run → `RunCompleted`, `terminal?: true`
+  - [x] Test: `CompleteRun` on already-completed run → `RunAlreadyCompleted`, state unchanged
+  - [x] Test: stream replay → correct terminal/non-terminal state
+  - [x] Test: optimistic concurrency conflict → `{:error, :wrong_expected_version}`
 
 - [ ] **TRD-008-TEST** Phase aggregate test coverage | 3h | [verifies TRD-008] [depends: TRD-008] [satisfies REQ-005, REQ-020] | Validates: AC-005-1–AC-005-3 | Implementation AC: Given two `CompletePhase` commands race, when the second append uses the wrong expected version, then append fails with concurrency conflict and the actor retries with the correct version
   - [ ] Test: `StartPhase` → `PhaseStarted`, state transitions to active
