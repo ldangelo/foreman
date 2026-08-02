@@ -288,6 +288,38 @@ defmodule ForemanServer.RunAggregateTest do
     assert version == 1
   end
 
+  test "optimistic concurrency conflict on EventStore.append returns {:error, {:conflict, ...}}" do
+    run_id = "run-concurrency-#{System.unique_integer([:positive])}"
+    project_id = "proj-concurrency-#{System.unique_integer([:positive])}"
+
+    assert {:ok, first_spec} =
+             Run.handle_command(Run.initial_state(), %{
+               type: "run.start",
+               payload: %{
+                 run_id: run_id,
+                 project_id: project_id,
+                 phase_id: "developer",
+                 started_at: "2026-08-01T00:00:00Z"
+               }
+             })
+
+    assert {:ok, first_event} = EventStore.append(first_spec)
+
+    started_state = Run.apply_event(Run.initial_state(), first_event)
+
+    assert {:ok, second_spec} =
+             Run.handle_command(started_state, %{
+               type: "run.update",
+               payload: %{run_id: run_id, project_id: project_id, title: "first"}
+             })
+
+    stale_spec = Map.put(second_spec, :expected_stream_version, 0)
+    assert {:error, {:conflict, [expected: 0, actual: 1]}} = EventStore.append(stale_spec)
+
+    assert {:error, {:conflict, [expected: 99, actual: 1]}} =
+             EventStore.append(%{stale_spec | expected_stream_version: 99})
+  end
+
   defp fold_events_for("run:" <> _ = stream) do
     EventStore.all()
     |> Enum.filter(fn event -> event.stream_id == stream end)
