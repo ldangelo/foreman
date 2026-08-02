@@ -385,12 +385,12 @@ ProjectSupervisor ◄── OTP supervisor for project process tree
   - [ ] Phoenix Presence for real-time updates: `run_live.ex` subscribes to `Phoenix.PubSub` topic `"run:#{run_id}"` and re-renders on every `Run*` event.
   - [ ] Existing `ForemanServer.DebugViews` (plain module) is preserved at `debug_views.ex` as a textual fallback renderer — used by `cli debug` callers.
   - [ ] Routes guarded by `if config_env() == :dev, do: live(...), else: redirect(...)`.
-- [ ] **TRD-027** Operations helpers | 3h | [satisfies REQ-019] | Validates: AC-019-1 | AC: Given `operations.ex` is absent, when an operator needs to inspect or manipulate run state, then operations helpers are available through `CommandRouter`-backed commands — not direct state manipulation
-  - [ ] **Ground truth:** `foreman_server/operations.ex` (`ForemanServer.Operations`, 261 lines) already exposes `doctor/0`, `metrics/0`, `metrics/2`. This task ADDS the `Operations.Inspect` and `Operations.Manual` sub-namespaces; the top-level functions are preserved.
-  - [ ] Add `ForemanServer.Operations.Inspect` namespace (`operations/inspect.ex`): `run_state/1` reads from `ProjectionStore.run/1`; `list_active_runs/0` reads `ProjectionStore.runs(filter: :active)`.
-  - [ ] Add `ForemanServer.Operations.Manual` namespace (`operations/manual.ex`): `mark_recovered/1` dispatches `RecoveryDetected` via `CommandRouter`; `force_complete/1` dispatches `CompleteRun` via `CommandRouter`.
-  - [ ] All operation paths route through `CommandRouter` — no direct state reads or writes; reads come from `ProjectionStore` only (events-on-write, projection-on-read).
-  - [ ] Existing `ForemanServer.Operations.doctor/0` and `metrics/0`/`metrics/2` retained unchanged.
+- [x] **TRD-027** Operations helpers | 3h | [satisfies REQ-019] | Validates: AC-019-1 | AC: Given `operations.ex` is absent, when an operator needs to inspect or manipulate run state, then operations helpers are available through `CommandRouter`-backed commands — not direct state manipulation
+  - [x] **Ground truth:** `foreman_server/operations.ex` (`ForemanServer.Operations`, 261 lines) already exposes `doctor/0`, `metrics/0`, `metrics/2`. This task ADDS the `Operations.Inspect` and `Operations.Manual` sub-namespaces; the top-level functions are preserved.
+  - [x] Add `ForemanServer.Operations.Inspect` namespace (`operations/inspect.ex`): `run_state/1` reads from `ProjectionStore.run/1`; `list_active_runs/0` reads `ProjectionStore.runs(filter: :active)`.
+  - [x] Add `ForemanServer.Operations.Manual` namespace (`operations/manual.ex`): `mark_recovered/1` dispatches `RecoveryDetected` via `CommandRouter`; `force_complete/1` dispatches `CompleteRun` via `CommandRouter`.
+  - [x] All operation paths route through `CommandRouter` — no direct state reads or writes; reads come from `ProjectionStore` only (events-on-write, projection-on-read).
+  - [x] Existing `ForemanServer.Operations.doctor/0` and `metrics/0`/`metrics/2` retained unchanged.
 
 ---
 
