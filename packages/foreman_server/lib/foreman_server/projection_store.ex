@@ -6,6 +6,14 @@ defmodule ForemanServer.ProjectionStore do
   alias ForemanServer.ProjectionStore.Postgres
 
   @terminal_run_statuses MapSet.new(["completed", "failed", "blocked", "merged"])
+  @active_run_statuses MapSet.new([
+                         "running",
+                         "queued",
+                         "pending",
+                         "in_progress",
+                         "retrying",
+                         "cooldown"
+                       ])
   @terminal_task_to_run_status %{
     "blocked" => "blocked",
     "closed" => "completed",
@@ -85,6 +93,16 @@ defmodule ForemanServer.ProjectionStore do
   @spec task_list() :: [map()]
   def task_list do
     GenServer.call(__MODULE__, :task_list)
+  end
+
+  @spec run(String.t()) :: map() | nil
+  def run(run_id) when is_binary(run_id) do
+    GenServer.call(__MODULE__, {:run, run_id})
+  end
+
+  @spec runs(keyword()) :: [map()]
+  def runs(opts \\ []) do
+    GenServer.call(__MODULE__, {:runs, opts})
   end
 
   @spec status_counts() :: map()
@@ -183,6 +201,37 @@ defmodule ForemanServer.ProjectionStore do
       end
 
     {:reply, tasks, projection}
+  end
+
+  def handle_call({:run, run_id}, _from, projection) do
+    run =
+      if Postgres.enabled?(),
+        do: Postgres.run(run_id),
+        else: get_in(projection, [:runs, run_id])
+
+    {:reply, run, projection}
+  end
+
+  def handle_call({:runs, opts}, _from, projection) do
+    runs =
+      if Postgres.enabled?() do
+        Postgres.run_list(opts)
+      else
+        projection.runs
+        |> Map.values()
+        |> then(fn runs ->
+          if Keyword.get(opts, :filter) == :active do
+            Enum.filter(runs, fn run ->
+              MapSet.member?(@active_run_statuses, Map.get(run, :status))
+            end)
+          else
+            runs
+          end
+        end)
+        |> Enum.sort_by(& &1.run_id)
+      end
+
+    {:reply, runs, projection}
   end
 
   def handle_call(:status_counts, _from, projection) do
@@ -878,6 +927,7 @@ defmodule ForemanServer.ProjectionStore do
        when type in [
               "WorkerFailureSimulated",
               "WorkerRecoveryRequired",
+              "RecoveryDetected",
               "ExternalWorkerObserved",
               "WorkerReattached",
               "WorkerRestarted",
@@ -1501,15 +1551,6 @@ defmodule ForemanServer.ProjectionStore do
 
   # ─── Board grouping ───────────────────────────────────────────────────────────
 
-  @active_run_statuses MapSet.new([
-                         "running",
-                         "queued",
-                         "pending",
-                         "in_progress",
-                         "retrying",
-                         "cooldown"
-                       ])
-  # (used when Postgres is the backing store and GenServer state may be cold)
   defp build_board_from_maps(tasks_map, runs_map, project_id) do
     tasks =
       tasks_map

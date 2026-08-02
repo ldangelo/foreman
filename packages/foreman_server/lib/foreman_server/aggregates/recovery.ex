@@ -7,6 +7,7 @@ defmodule ForemanServer.Aggregates.Recovery do
   @observation_events MapSet.new([
                         "WorkerFailureSimulated",
                         "WorkerRecoveryRequired",
+                        "RecoveryDetected",
                         "ExternalWorkerObserved"
                       ])
   @action_events MapSet.new([
@@ -47,6 +48,7 @@ defmodule ForemanServer.Aggregates.Recovery do
       when type in [
              "recovery.observe_external_worker",
              "recovery.require",
+             "recovery.detected",
              "recovery.reattach",
              "recovery.restart",
              "recovery.needs_operator",
@@ -59,6 +61,7 @@ defmodule ForemanServer.Aggregates.Recovery do
         %{
           "recovery.observe_external_worker" => "ExternalWorkerObserved",
           "recovery.require" => "WorkerRecoveryRequired",
+          "recovery.detected" => "RecoveryDetected",
           "recovery.reattach" => "WorkerReattached",
           "recovery.restart" => "WorkerRestarted",
           "recovery.needs_operator" => "NeedsOperator",
@@ -79,6 +82,8 @@ defmodule ForemanServer.Aggregates.Recovery do
   defp require_observation_for_action(_state, type)
        when type in ["recovery.observe_external_worker", "recovery.require"],
        do: :ok
+
+  defp require_observation_for_action(_state, "recovery.detected"), do: :ok
 
   defp require_observation_for_action(%{observations: observations}, _type)
        when length(observations) > 0,

@@ -5,6 +5,14 @@ defmodule ForemanServer.ProjectionStore.Postgres do
   alias ForemanServer.Repo
 
   @projection_name "read_models"
+  @active_run_statuses MapSet.new([
+                         "running",
+                         "queued",
+                         "pending",
+                         "in_progress",
+                         "retrying",
+                         "cooldown"
+                       ])
 
   @spec enabled?() :: boolean()
   def enabled? do
@@ -105,6 +113,23 @@ defmodule ForemanServer.ProjectionStore.Postgres do
   @spec task_list() :: [map()]
   def task_list do
     read_many("SELECT data FROM foreman_task_projections ORDER BY task_id ASC", [])
+  end
+
+  @spec run(String.t()) :: map() | nil
+  def run(run_id) when is_binary(run_id) do
+    read_one("SELECT data FROM foreman_run_projections WHERE run_id = $1", [run_id])
+  end
+
+  @spec run_list(keyword()) :: [map()]
+  def run_list(opts \\ []) do
+    if Keyword.get(opts, :filter) == :active do
+      read_many(
+        "SELECT data FROM foreman_run_projections WHERE status = ANY($1::text[]) ORDER BY run_id ASC",
+        [MapSet.to_list(@active_run_statuses)]
+      )
+    else
+      read_many("SELECT data FROM foreman_run_projections ORDER BY run_id ASC", [])
+    end
   end
 
   @spec board_data(String.t()) :: {map(), map()}
