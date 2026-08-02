@@ -239,13 +239,13 @@ ProjectSupervisor ◄── OTP supervisor for project process tree
   - [x] `handle_command/2` for `run.start`, `run.complete`, `run.fail`, `run.cancel` validates payload via existing `Aggregate.required_binary/2` helpers; rejects `CompleteRun` on a `terminal? == true` run with `RunAlreadyCompleted` (no state change, event emitted but ignored by `apply_event/2`).
   - [x] `apply_event/2` branches on each of `RunStarted`/`RunCompleted`/`RunFailed`/`RunCancelled`/`RunAlreadyCompleted` and updates via `%State{state | field: value}` only — no `Map.merge`. The `RunAlreadyCompleted` clause returns `state` unchanged.
   - [x] Replay via `Aggregate.load/2`: existing `Actor` already restores state. Verify in `TRD-009-TEST` that terminal/non-terminal state is preserved across restart.
-- [ ] **TRD-010** BoardItemStateMachine aggregate | 4h | [satisfies REQ-006] | Validates: AC-006-1, AC-006-2 | AC: Given an invalid status transition (e.g., `closed` → `in_progress`), when the command is dispatched, then it is rejected with `:invalid_transition` error
-  - [ ] **Ground truth:** main has top-level `foreman_server/board_item_state_machine.ex` but it is a plain vocabulary mapper (`@lifecycle_statuses ~w(backlog ready in-progress blocked done)`), NOT an aggregate. There is NO `ForemanServer.Aggregates.BoardItemStateMachine` callback module. This task builds the aggregate layer (the existing vocabulary mapper is preserved as a structural helper and is not deleted).
-  - [ ] Create `foreman_server/aggregates/board_item_state_machine.ex` (`ForemanServer.Aggregates.BoardItemStateMachine`, behaviour `ForemanServer.Aggregate`).
-  - [ ] `defstruct [:exists?, :status, :item_id, :previous_status, :updated_at]` on `ForemanServer.Aggregates.BoardItemStateMachine.State`.
-  - [ ] Valid transitions table: `backlog → in_progress → in_review → done`; `backlog → blocked → backlog`; `done` is terminal. Rejected transitions return `{:error, :invalid_transition}`.
-  - [ ] `handle_command/2` enforces the transition table; `apply_event/2` updates via `%State{state | status: ..., previous_status: state.status, updated_at: ...}`.
-  - [ ] Migration: existing `ForemanServer.BoardItemStateMachine` (top-level mapper) stays for code that already calls `valid_status?/2` and the lifecycle constant; the aggregate is the new authoritative writer.
+- [x] **TRD-010** BoardItemStateMachine aggregate | 4h | [satisfies REQ-006] | Validates: AC-006-1, AC-006-2 | AC: Given an invalid status transition (e.g., `closed` → `in_progress`), when the command is dispatched, then it is rejected with `:invalid_transition` error
+  - [x] **Ground truth:** main has top-level `foreman_server/board_item_state_machine.ex` but it is a plain vocabulary mapper (`@lifecycle_statuses ~w(backlog ready in-progress blocked done)`), NOT an aggregate. There is NO `ForemanServer.Aggregates.BoardItemStateMachine` callback module. This task builds the aggregate layer (the existing vocabulary mapper is preserved as a structural helper and is not deleted).
+  - [x] Create `foreman_server/aggregates/board_item_state_machine.ex` (`ForemanServer.Aggregates.BoardItemStateMachine`, behaviour `ForemanServer.Aggregate`).
+  - [x] `defstruct [:exists?, :status, :item_id, :previous_status, :updated_at]` on `ForemanServer.Aggregates.BoardItemStateMachine.State`.
+  - [x] Valid transitions table: `backlog → in_progress → in_review → done`; `backlog → blocked → backlog`; `done` is terminal. Rejected transitions return `{:error, :invalid_transition}`.
+  - [x] `handle_command/2` enforces the transition table; `apply_event/2` updates via `%State{state | status: ..., previous_status: state.status, updated_at: ...}` (previous_status derived from prior stream state, never from caller-controlled payload).
+  - [x] Migration: existing `ForemanServer.BoardItemStateMachine` (top-level mapper) stays for code that already calls `valid_status?/2` and the lifecycle constant; the aggregate is the new authoritative writer.
 
 ---
 
