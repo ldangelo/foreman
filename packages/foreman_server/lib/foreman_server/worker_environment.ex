@@ -1,6 +1,8 @@
 defmodule ForemanServer.WorkerEnvironment do
   @moduledoc "Prepares scoped worker environment variables without leaking forbidden host secrets."
 
+  alias ForemanServer.ProjectionStore
+
   @forbidden_exact MapSet.new(~w(
     AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
     DATABASE_URL FOREMAN_SERVER_AUTH_TOKEN GITHUB_TOKEN GIT_ASKPASS
@@ -87,4 +89,49 @@ defmodule ForemanServer.WorkerEnvironment do
 
   defp required_binary(value, _key) when is_binary(value) and value != "", do: {:ok, value}
   defp required_binary(_value, key), do: {:error, {:missing_or_invalid, key}}
+
+  @doc """
+  Returns a complete, project-sourced environment map for a registered project.
+
+  Reads the project's `config` from `ProjectionStore.project/1` and returns a
+  flat `String.t() => String.t()` map suitable for spawning a worker.
+
+  This map MUST be passed to `Overwatch.LaunchWorker.spawn/3` (TRD-011) as the
+  `:env` startup option. The worker reads it once at startup; no mid-run
+  injection is supported — config changes take effect on the next worker launch.
+
+  Returns an empty map when the project is not registered (the spawner can
+  decide how to react). Forbidden keys (AWS_*, GITHUB_*, NPM_*, SSH_*,
+  DATABASE_*) are stripped to prevent host-secret leakage.
+  """
+  @spec build_env_map(String.t()) :: %{required(String.t()) => String.t()}
+  def build_env_map(project_id) when is_binary(project_id) do
+    case ProjectionStore.project(project_id) do
+      %{config: config} when is_map(config) -> config_to_env(config)
+      _ -> %{}
+    end
+  end
+
+  # Convert a project config map to a flat String.t() => String.t() env map.
+  # Stringifies atom keys, includes only string-compatible scalar values
+  # (binary/atom/number/boolean), and strips forbidden keys. Non-scalar
+  # values (maps/lists/tuples) are dropped deterministically rather than
+  # serialized — keeping the contract predictable and the env flat.
+  defp config_to_env(config) when is_map(config) do
+    config
+    |> Enum.reduce(%{}, fn {key, value}, acc ->
+      case stringify_value(value) do
+        nil -> acc
+        string_value -> Map.put(acc, to_string(key), string_value)
+      end
+    end)
+    |> Map.reject(fn {key, _value} -> forbidden_key?(key) end)
+  end
+
+  defp stringify_value(nil), do: nil
+  defp stringify_value(value) when is_binary(value), do: value
+  defp stringify_value(value) when is_atom(value), do: to_string(value)
+  defp stringify_value(value) when is_number(value), do: to_string(value)
+  defp stringify_value(value) when is_boolean(value), do: to_string(value)
+  defp stringify_value(_value), do: nil
 end

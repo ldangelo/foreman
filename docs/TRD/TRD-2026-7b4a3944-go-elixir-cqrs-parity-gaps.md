@@ -267,13 +267,12 @@ ProjectSupervisor ◄── OTP supervisor for project process tree
   - [ ] Sliding window: 5 minutes (`@window_ms 300_000`); threshold: 3 restarts (`@threshold 3`).
   - [ ] On threshold exceeded: emit `WorkerCrashed` event through `CommandRouter` (no direct `append_to_stream`); pause run by emitting `RunPaused` event.
   - [ ] Orphan detection: `Overwatch.Tracker` (TRD-011) `Process.monitor`s the worker pid; on `DOWN` (including `:noconnection`) the tracker releases its slot AND notifies `CrashLoopDetector` to remove the worker entry from its restart history.
-- [ ] **TRD-013** Worker environment isolation | 3h | [satisfies REQ-003] | Validates: AC-003-1, AC-003-2 | AC: Given a worker is launched, when it starts, then it receives a complete environment map from project's registered configuration; given config changes while worker is running, when new worker is launched for same run, then new config values take effect; config changes do not apply mid-run without worker restart
-  - [ ] **Ground truth:** `foreman_server/worker_environment.ex` (`ForemanServer.WorkerEnvironment`, 4FE3) already exposes `prepare/1` returning `%{env: ..., stripped: ..., scoped_secret_keys: ...}`. This task adds the **project-sourced** env path; the existing `prepare/1` semantic is preserved.
-  - [ ] Add `WorkerEnvironment.build_env_map(project_id) :: %{required(String.t()) => String.t()}` reading the project's registered configuration from `ProjectionStore.project(project_id)`.
-  - [ ] Env map is passed to `Overwatch.LaunchWorker.spawn/3` (TRD-011) as startup options.
-  - [ ] Worker reads env once at startup; no mid-run injection — verified in `TRD-013-TEST`.
-  - [ ] Existing `WorkerEnvironment.prepare/1` remains for ad-hoc env prep independent of a project.
-
+- [x] **TRD-013** Worker environment isolation | 3h | [satisfies REQ-003] | Validates: AC-003-1, AC-003-2 | AC: Given a worker is launched, when it starts, then it receives a complete environment map from project's registered configuration; given config changes while worker is running, when new worker is launched for same run, then new config values take effect; config changes do not apply mid-run without worker restart
+  - [x] **Ground truth:** `foreman_server/worker_environment.ex` (`ForemanServer.WorkerEnvironment`, 4FE3) already exposes `prepare/1` returning `%{env: ..., stripped: ..., scoped_secret_keys: ...}`. This task adds the **project-sourced** env path; the existing `prepare/1` semantic is preserved.
+  - [x] Add `WorkerEnvironment.build_env_map(project_id) :: %{required(String.t()) => String.t()}` reading the project's registered configuration from `ProjectionStore.project(project_id)`.
+  - [x] Env map is passed to `Overwatch.LaunchWorker.spawn/3` (TRD-011) as startup options. (Integration contract: `WorkerLauncher.launch/3` calls `WorkerEnvironment.build_env_map/1` and merges with `worker_env/0`; base env wins on collision. `Overwatch.LaunchWorker.spawn/3` is TRD-011's deliverable.)
+  - [x] Worker reads env once at startup; no mid-run injection — verified in `TRD-013-TEST`.
+  - [x] Existing `WorkerEnvironment.prepare/1` remains for ad-hoc env prep independent of a project.
 ---
 
 ### PR 4: Unified Ingestion + External Triggers + PR Lifecycle + Recovery + VCS

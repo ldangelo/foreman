@@ -1,15 +1,17 @@
 defmodule ForemanServer.WorkerLauncher do
   @moduledoc "Launches the Node/Pi worker bridge for scheduler-claimed tasks."
 
-  alias ForemanServer.EventStore
+  alias ForemanServer.{EventStore, WorkerEnvironment}
 
   @spec launch(map(), String.t(), [String.t()]) :: {:ok, map()} | {:error, term()}
   def launch(task, run_id, phases) when is_map(task) and is_binary(run_id) do
     task_id = Map.fetch!(task, :task_id)
+    project_id = Map.get(task, :project_id)
 
     with {:ok, project_path} <- project_path(task),
          {:ok, foreman} <- foreman_executable() do
       workflow = workflow_name(task)
+      env = worker_env(project_id)
 
       args = [
         "run",
@@ -35,7 +37,7 @@ defmodule ForemanServer.WorkerLauncher do
             System.cmd(foreman, args,
               cd: project_path,
               stderr_to_stdout: true,
-              env: worker_env()
+              env: env
             )
 
           append("WorkerProcessExited", task, run_id, %{
@@ -84,7 +86,16 @@ defmodule ForemanServer.WorkerLauncher do
     end
   end
 
-  defp worker_env do
+  # Build the env list passed to `System.cmd/3`. The base entries (server URL,
+  # auth token, etc.) are launch-critical and MUST win over any project config
+  # values that share the same key — so we merge with worker_env on top.
+  defp worker_env(project_id) do
+    project_env_map = project_env_map(project_id)
+    base_env_map = Map.new(base_worker_env())
+    Map.merge(project_env_map, base_env_map) |> Map.to_list()
+  end
+
+  defp base_worker_env do
     env =
       [
         {"FOREMAN_SERVER_URL", server_url()},
@@ -95,17 +106,20 @@ defmodule ForemanServer.WorkerLauncher do
       |> maybe_put_env("FOREMAN_PHASE_RUNNER_MODULE")
       |> maybe_put_env("FOREMAN_HOME")
 
-    env =
-      case ForemanServer.Security.auth_token() do
-        token when is_binary(token) and token != "" ->
-          [{"FOREMAN_WORKER_EVENT_TOKEN", token} | env]
+    case ForemanServer.Security.auth_token() do
+      token when is_binary(token) and token != "" ->
+        [{"FOREMAN_WORKER_EVENT_TOKEN", token} | env]
 
-        _ ->
-          env
-      end
-
-    env
+      _ ->
+        env
+    end
   end
+
+  defp project_env_map(project_id) when is_binary(project_id) do
+    WorkerEnvironment.build_env_map(project_id)
+  end
+
+  defp project_env_map(_project_id), do: %{}
 
   defp maybe_put_env(env, key) do
     case System.get_env(key) do
