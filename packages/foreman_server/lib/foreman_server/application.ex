@@ -28,6 +28,7 @@ defmodule ForemanServer.Application do
           {EventStore, []},
           {ForemanServer.StreamGapDetector, []},
           {ForemanServer.Inbox.SharedInbox, []},
+          {ForemanServer.ProjectRunLimitSweeper, []},
           {DynamicSupervisor, strategy: :one_for_one, name: ForemanServer.RunDynamicSupervisor},
           {DynamicSupervisor,
            strategy: :one_for_one, name: ForemanServer.ProjectDynamicSupervisor},
