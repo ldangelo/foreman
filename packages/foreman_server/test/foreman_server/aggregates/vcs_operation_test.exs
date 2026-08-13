@@ -357,6 +357,116 @@ defmodule ForemanServer.Aggregates.VcsOperationTest do
     end
   end
 
+  describe "handle_command/2 — vcs.worktree.create.orphan_record" do
+    test "emits WorktreeCreateOrphanRecorded from the initial state" do
+      cmd = %{
+        type: "vcs.worktree.create.orphan_record",
+        payload: %{
+          operation_id: "op-orphan-1",
+          project_id: "proj-1",
+          run_id: "run-1",
+          phase_id: "phase-1",
+          worktree_path: "/tmp/wt-orphan",
+          reason: "compensation_failed"
+        }
+      }
+
+      assert {:ok, spec} = VcsOperation.handle_command(default_state(), cmd)
+      assert spec.event_type == "WorktreeCreateOrphanRecorded"
+      assert spec.stream_id == "vcs:op-orphan-1"
+      assert spec.payload.operation_id == "op-orphan-1"
+      assert spec.payload.project_id == "proj-1"
+      assert spec.payload.run_id == "run-1"
+      assert spec.payload.phase_id == "phase-1"
+      assert spec.payload.worktree_path == "/tmp/wt-orphan"
+      assert spec.payload.reason == "compensation_failed"
+    end
+
+    test "rejects when worktree_path is missing on empty stream" do
+      cmd = %{
+        type: "vcs.worktree.create.orphan_record",
+        payload: %{
+          operation_id: "op-orphan-2",
+          project_id: "proj-1",
+          run_id: "run-1",
+          phase_id: "phase-1"
+        }
+      }
+
+      assert {:error, {:missing_or_invalid, :worktree_path}} =
+               VcsOperation.handle_command(default_state(), cmd)
+    end
+
+    test "rejects when operation_id is missing" do
+      cmd = %{
+        type: "vcs.worktree.create.orphan_record",
+        payload: %{
+          project_id: "proj-1",
+          run_id: "run-1",
+          phase_id: "phase-1",
+          worktree_path: "/tmp/wt"
+        }
+      }
+
+      assert {:error, {:missing_or_invalid, :operation_id}} =
+               VcsOperation.handle_command(default_state(), cmd)
+    end
+
+    test "rejects when run_id is missing" do
+      cmd = %{
+        type: "vcs.worktree.create.orphan_record",
+        payload: %{
+          operation_id: "op-orphan-3",
+          project_id: "proj-1",
+          phase_id: "phase-1",
+          worktree_path: "/tmp/wt"
+        }
+      }
+
+      assert {:error, {:missing_or_invalid, :run_id}} =
+               VcsOperation.handle_command(default_state(), cmd)
+    end
+
+    test "rejects when phase_id is missing" do
+      cmd = %{
+        type: "vcs.worktree.create.orphan_record",
+        payload: %{
+          operation_id: "op-orphan-4",
+          project_id: "proj-1",
+          run_id: "run-1",
+          worktree_path: "/tmp/wt"
+        }
+      }
+
+      assert {:error, {:missing_or_invalid, :phase_id}} =
+               VcsOperation.handle_command(default_state(), cmd)
+    end
+
+    test "applies orphan_recorded event to a non-terminal state" do
+      event = %{
+        event_type: "WorktreeCreateOrphanRecorded",
+        payload: %{
+          operation_id: "op-orphan-5",
+          project_id: "proj-1",
+          run_id: "run-1",
+          phase_id: "phase-1",
+          worktree_path: "/tmp/wt-orphan",
+          reason: "compensation_failed"
+        }
+      }
+
+      state = VcsOperation.apply_event(default_state(), event)
+      assert state.exists? == true
+      assert state.operation_id == "op-orphan-5"
+      assert state.project_id == "proj-1"
+      assert state.run_id == "run-1"
+      assert state.phase_id == "phase-1"
+      assert state.status == "create_orphan_recorded"
+      assert state.terminal? == false
+      assert state.worktree_path == "/tmp/wt-orphan"
+    end
+  end
+
   describe "handle_command/2 — unhandled" do
     test "returns :unhandled for unknown command types" do
       assert :unhandled =
