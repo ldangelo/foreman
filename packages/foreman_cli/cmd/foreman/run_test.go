@@ -273,3 +273,39 @@ func TestRunSubmitRunDispatch(t *testing.T) {
 		t.Fatalf("base_branch: got %v, want feat/x", env.Payload["base_branch"])
 	}
 }
+
+// TestRunSubmitDoubleDashBaseBranchSmoke exercises the documented CLI spelling
+// (`--base-branch`) through the run dispatcher and verifies the command envelope
+// forwards base_branch unchanged.
+func TestRunSubmitDoubleDashBaseBranchSmoke(t *testing.T) {
+	var captured []byte
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		captured, _ = io.ReadAll(r.Body)
+		w.WriteHeader(http.StatusCreated)
+		_, _ = w.Write([]byte(`{"status":"accepted"}`))
+	}))
+	defer srv.Close()
+
+	c := &client.Client{BaseURL: srv.URL, HTTP: srv.Client()}
+
+	if err := runRun(c, []string{"submit",
+		"--project-id", "foreman",
+		"--workflow", "fix",
+		"--prompt", "sample",
+		"--base-branch", "slices/jido-migration",
+	}); err != nil {
+		t.Fatalf("runRun submit: %v", err)
+	}
+
+	var env commandEnvelope
+	if err := json.Unmarshal(captured, &env); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if env.Type != "work.submit" {
+		t.Fatalf("type: got %q, want work.submit", env.Type)
+	}
+	if env.Payload["base_branch"] != "slices/jido-migration" {
+		t.Fatalf("base_branch: got %v, want slices/jido-migration", env.Payload["base_branch"])
+	}
+}
