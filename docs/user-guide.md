@@ -718,21 +718,26 @@ task. `POST /webhooks/github` accepts GitHub `pull_request` webhook
 events (verified via `FOREMAN_GITHUB_WEBHOOK_SECRET`) as a real-time
 optimization; polling remains the fallback.
 
-**One run yields at most one PR.** `auto_pr/1` is called once, from
+By default, one run yields at most one PR. `auto_pr/1` is called once, from
 `finalize_run/1`, after every phase has completed, and it opens the PR from the
 run's single branch — `foreman/<run-id>` unless the workflow's `worktree.branch`
-says otherwise. There is no per-phase PR and no stacked
-PR: `foreman` exposes no `pr:`, `merge:`, `stacked:`, or `checkpointPr`
-setting, and the PR title and body are derived by `AutoPR` rather than
-declared. A phase-level `commit:` boolean does exist (see below), but it
-controls only whether a phase commits — never how, and never how many PRs a
-run opens.
+says otherwise.
 
-Stacked PRs belong to the ensemble skills, not to Foreman, and `--foreman`
-switches them off on purpose — under `--foreman` the Beads skill skips
-`git town append`, stacked-PR, and per-phase PR paths, because Foreman owns the
-branch and opens the PR. If you need one PR per shippable unit today, run the
-skill standalone rather than through a Foreman dispatch.
+A phase can instead request a Foreman-owned stack layer with `stack_pr: true`.
+After that phase commits, Foreman snapshots the run branch's current HEAD into
+`foreman/<run-id>-stack/<phase>-<token>`, pushes that stack branch, and creates
+or discovers a GitHub PR. The first stack PR targets the run base branch recorded
+when phase 1 started; later stack PRs target the previous successful stack
+branch. If a requested stack phase produces no commit, Foreman opens no phase PR.
+If one or more stack PRs exist, final AutoPR is skipped to avoid a duplicate
+aggregate PR; if all requested stack phases no-op, final AutoPR keeps the normal
+commit-ahead behavior.
+
+`stack_pr:` is a phase-level boolean. It is separate from `commit:`, but
+`commit: false` with `stack_pr: true` is rejected at workflow load because a
+stack PR requires committed phase work. There is no top-level `pr:`, `merge:`,
+`stacked:`, or `checkpointPr` setting, and Foreman still owns PR creation under
+`--foreman` so ensemble skills do not create a second stack.
 
 **Commits are Foreman's, not the agent's.** At each phase boundary Foreman
 stages and commits whatever the phase produced into the run's worktree, so an

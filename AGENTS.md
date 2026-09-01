@@ -147,17 +147,17 @@ that directory is not evidence a mechanism works — the supported set is
 `checkpointPr`, `create-pr`, `pr-wait`, or `merge` phases, and do not dispatch
 those stale workflows.
 
-**`commit:` is a phase-level boolean; there are still no manifest settings for
-stacked or per-phase PRs.** Read the second half as the standing design
+**`commit:` and `stack_pr:` are phase-level booleans; there are still no top-level
+PR/merge settings.** Read the second half as the standing design
 decision and the first half as a correction: this passage previously said "there
 are no manifest settings for commits", which was true when written and is not
 now. `commit: true` (the default when the key is absent) commits the phase's
 work when the phase completes; `commit: false` DEFERS it, leaving the changes in
 the worktree for a later phase's commit to absorb, which is how several phases
-are batched into one commit. `PhaseSpec.@fields` plus `commit`, plus the
-workflow-level `worktree:` block (`enabled`/`base`/`branch`/`path`/`cleanup`),
+are batched into one commit. `PhaseSpec.@fields` plus `commit`/`stack_pr`, plus
+the workflow-level `worktree:` block (`enabled`/`base`/`branch`/`path`/`cleanup`),
 is the complete declarable vocabulary; `Interpreter` and `PhaseSpec` still
-contain zero `pr`, `merge`, or `checkpoint` keys.
+contain zero top-level `pr`, `merge`, or `checkpoint` keys.
 
 **Deferral is rejected at LOAD time in exactly ONE case — the one the manifest
 alone makes unsatisfiable — and warned about at run terminal in the case whose
@@ -217,30 +217,25 @@ testing truthiness, so a value that somehow bypassed
 `validate_commit_value!/3` raises instead of being coerced — the string
 `"false"` is truthy and would otherwise commit while the manifest said not to.
 
-Stacked PRs remain an **ensemble-skill** concern, not a Foreman one, and
-`--foreman` deliberately turns them off:
-`PRD-2026-3d41f677` AC-013-1 states that given `--foreman`, the Beads skill
-"skips `git switch`, `git town append`, stacked-PR, and per-phase PR paths",
-and `TRD-2026-48f7b420` describes the Master Task List `### PR N:` headings as
-what the skill uses to stack PRs when it runs standalone.
-`TRD-2026-3d41f677` is explicit: "Do not add top-level workflow `merge:` or
-`pr:` fields."
-
-`auto_pr/1` is still called from exactly ONE place — `finalize_run/1`, once,
-after every phase completes — so a run yields at most one PR, opened from the
-single run branch. `AutoPR.maybe_create_pr/1` takes a fixed context (`run_id`,
+Foreman now owns native phase stack PRs when a workflow phase declares
+`stack_pr: true`; ensemble skills under `--foreman` must still skip their own
+`git town append`/stacked-PR paths to avoid duplicate stacks. `TRD-2026-3d41f677`
+remains correct that there are no top-level workflow `merge:` or `pr:` fields.
+A stack phase snapshots current HEAD to `foreman/<run_id>-stack/<phase>-<token>`
+because the default run branch `foreman/<run_id>` cannot coexist with a child
+ref. Actual created/existing stack PRs suppress final AutoPR; no-op stack phases
+do not. `AutoPR.maybe_create_pr/1` takes a fixed context (`run_id`,
 `base_branch`, `head_branch`, `artifact_path`, `cwd`) and derives title and body
 itself; there is no declarable title, body, draft, reviewer, or label. Foreman
 commits with a fixed message, its own author identity, and `--no-verify`; only
-WHETHER a phase commits is declarable, never how. Adding `pr:`/`stacked:` keys
-would create manifest surface that no module reads — the `clean_worktree`
-failure in this document, repeated. If per-phase or stacked PRs are wanted from
-Foreman, the work is a real change to `AutoPR` (which shells `gh pr create`
-unconditionally and only logs the failure when a PR for the branch already
-exists) — not a YAML edit.
+whether a phase commits (`commit:`) and whether it opens a stack layer
+(`stack_pr:`) are declarable. Adding top-level `pr:`/`stacked:` keys would
+create manifest surface that no module reads — the `clean_worktree` failure in
+this document, repeated.
 
-The real mechanism is `ForemanServer.Workflow.AutoPR.maybe_create_pr/1`, called
-from `RunExecutor.finalize_run/1` after the task provider confirms completion.
+The final-PR mechanism is `ForemanServer.Workflow.AutoPR.maybe_create_pr/1`,
+called from `RunExecutor.finalize_run/1` after the task provider confirms
+completion when no phase stack PR was created.
 It derives the PR from run state rather than from agent output: the head branch
 comes from `state.last_worktree.branch` (retained by
 `RunExecutor.remember_worktree/2`), which since the move to one worktree per run

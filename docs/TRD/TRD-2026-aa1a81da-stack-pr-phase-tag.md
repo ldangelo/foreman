@@ -236,7 +236,7 @@ Projection rules:
 
 **Shippable State:** A workflow phase with `stack_pr: true` can create a phase PR at phase completion. The first phase PR targets the run's recorded base branch, no-op phases do not open empty PRs, and failure to create a requested PR fails the phase/run.
 
-- [ ] **TRD-005**: Add `Workflow.StackPR` with typed request/result structs (no bare maps) for branch naming, current HEAD capture, commits-ahead/no-op detection, push, PR create, existing-PR handling, and idempotent re-entry [satisfies REQ-003, REQ-009, REQ-011] [depends: TRD-001] (5h)
+- [x] **TRD-005**: Add `Workflow.StackPR` with typed request/result structs (no bare maps) for branch naming, current HEAD capture, commits-ahead/no-op detection, push, PR create, existing-PR handling, and idempotent re-entry [satisfies REQ-003, REQ-009, REQ-011] [depends: TRD-001] (5h)
   - Validates PRD ACs: AC-003-1, AC-003-2, AC-003-3, AC-009-1, AC-009-3, AC-011-1
   - Implementation AC:
     - [ ] Given a stacking phase branch has commits beyond base, when `StackPR.create/1` runs, then it pushes a phase stack branch before invoking `gh pr create`.
@@ -244,28 +244,28 @@ Projection rules:
     - [ ] Given `gh pr create` fails, when `StackPR.create/1` returns, then the error includes exit code and output.
     - [ ] Given GitHub reports an existing PR for the head branch, when it is safely discoverable, then the result returns that URL with status `existing`.
     - [ ] Given `StackPR.create/1` receives an unexpected result shape from git/gh handling, when the executor handles the result, then it fails loudly instead of treating the phase as successful.
-- [ ] **TRD-005-TEST**: Unit tests for `Workflow.StackPR` command sequencing using controlled git repos and stubbed `gh` command responses [verifies TRD-005] [satisfies REQ-003, REQ-009, REQ-011] [depends: TRD-005] (4h)
-- [ ] **TRD-006**: Wire `RunExecutor` to invoke stack PR creation after `commit_phase_worktree/4` and before `phase.complete` for phases with `stack_pr: true` [satisfies REQ-003, REQ-005, REQ-009] [depends: TRD-005] (3h)
+- [x] **TRD-005-TEST**: Unit tests for `Workflow.StackPR` command sequencing using controlled git repos and stubbed `gh` command responses [verifies TRD-005] [satisfies REQ-003, REQ-009, REQ-011] [depends: TRD-005] (4h)
+- [x] **TRD-006**: Wire `RunExecutor` to invoke stack PR creation after `commit_phase_worktree/4` and before `phase.complete` for phases with `stack_pr: true` [satisfies REQ-003, REQ-005, REQ-009] [depends: TRD-005] (3h)
   - Validates PRD ACs: AC-003-1, AC-003-2, AC-005-2, AC-009-1
   - Implementation AC:
     - [ ] Given phase 1 declares `stack_pr: true` and commits work, when phase 1 finishes, then PR creation is attempted before phase 2 starts.
     - [ ] Given the first stacking phase is phase 3, when phase 3 commits, then the first PR base is the run's recorded base branch.
     - [ ] Given PR creation returns an error, when `RunExecutor` handles it, then the phase and run fail.
-- [ ] **TRD-006-TEST**: RunExecutor tests for first stacking phase, later first stacking phase, no-op stacking phase, and PR-create failure lifecycle [verifies TRD-006] [satisfies REQ-003, REQ-009] [depends: TRD-006] (4h)
-- [ ] **TRD-007**: Add executor state for stack ancestry: last stack phase id, head branch, head SHA, and PR URL [satisfies REQ-004, REQ-007] [depends: TRD-006] (2h)
+- [x] **TRD-006-TEST**: RunExecutor tests for first stacking phase, later first stacking phase, no-op stacking phase, and PR-create failure lifecycle [verifies TRD-006] [satisfies REQ-003, REQ-009] [depends: TRD-006] (4h)
+- [x] **TRD-007**: Add executor state for stack ancestry: last stack phase id, head branch, head SHA, and PR URL [satisfies REQ-004, REQ-007] [depends: TRD-006] (2h)
   - Validates PRD ACs: AC-004-1, AC-004-2, AC-004-3, AC-007-1
   - Implementation AC:
     - [ ] Given phase 1 created stack PR A, when phase 2 stacks, then PR B uses A's head branch as base.
     - [ ] Given several stacking phases run, when each completes, then each new base is the immediately prior stack head.
     - [ ] Given a non-stacking phase runs between stacking phases, when the later stacking phase stacks, then its base remains the most recent prior stack head.
-- [ ] **TRD-007-TEST**: RunExecutor integration tests for consecutive and non-consecutive stacked phases, asserting head/base branch ancestry [verifies TRD-007] [satisfies REQ-004] [depends: TRD-007] (4h)
-- [ ] **TRD-008**: Prevent duplicate final AutoPR when one or more phase stack PRs were created, while preserving final AutoPR when no `stack_pr` phase created a PR [satisfies REQ-002, REQ-013] [depends: TRD-006] (2h)
+- [x] **TRD-007-TEST**: RunExecutor integration tests for consecutive and non-consecutive stacked phases, asserting head/base branch ancestry [verifies TRD-007] [satisfies REQ-004] [depends: TRD-007] (4h)
+- [x] **TRD-008**: Prevent duplicate final AutoPR when one or more phase stack PRs were created, while preserving final AutoPR when no `stack_pr` phase created a PR [satisfies REQ-002, REQ-013] [depends: TRD-006] (2h)
   - Validates PRD ACs: AC-002-1, AC-002-2, AC-013-1
   - Implementation AC:
     - [ ] Given no phase declares `stack_pr`, when the run completes with commits, then current final AutoPR still runs once.
     - [ ] Given phase stack PRs were created, when the run completes, then final AutoPR is skipped to avoid a duplicate aggregate PR.
     - [ ] Given all requested stack phases were no-ops and no stack PR exists, when the run completes, then final AutoPR follows existing commit-ahead behavior.
-- [ ] **TRD-008-TEST**: Tests proving final AutoPR behavior is unchanged for default workflows and suppressed only after actual stack PR creation [verifies TRD-008] [satisfies REQ-002, REQ-013] [depends: TRD-008] (2h)
+- [x] **TRD-008-TEST**: Tests proving final AutoPR behavior is unchanged for default workflows and suppressed only after actual stack PR creation [verifies TRD-008] [satisfies REQ-002, REQ-013] [depends: TRD-008] (2h)
 
 ### PR 3: Durable stack metadata and operator visibility
 

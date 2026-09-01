@@ -41,6 +41,7 @@ defmodule ForemanServer.Workflow.RunExecutor do
   alias ForemanServer.Workflow.CommitDeferral
   alias ForemanServer.Workflow.AutoPR
   alias ForemanServer.Workflow.PhaseSpec
+  alias ForemanServer.Workflow.StackPR
   alias ForemanServer.Workflow.PlanContext
   # Without this alias `StepSequencer.propagate_terminal/2` resolves to a
   # non-existent top-level module and every multi-phase run — `plan.yaml`
@@ -198,7 +199,9 @@ defmodule ForemanServer.Workflow.RunExecutor do
       status: :ready,
       artifact_base: default_artifact_base(),
       plan_context: plan_context,
-      source: source
+      source: source,
+      stack_pr_ancestry: nil,
+      stack_prs_created?: false
     }
 
     Process.send_after(self(), :kickoff, 0)
@@ -504,7 +507,10 @@ defmodule ForemanServer.Workflow.RunExecutor do
          # next phase's context.
          {:ok, state} <-
            enforce_required_file(state, phase_spec, phase_index, worktree_record),
-         {:ok, _} <- commit_phase_worktree(state, phase_spec, phase_index, worktree_record),
+         {:ok, commit_result} <-
+           commit_phase_worktree(state, phase_spec, phase_index, worktree_record),
+         {:ok, state} <-
+           maybe_create_stack_pr(state, phase_spec, phase_index, worktree_record, commit_result),
          {:ok, artifact} <- __MODULE__.ArtifactTemplate.describe(artifact_path),
          {:ok, new_phase_statuses} <- emit_phase_complete(state, phase_index, artifact) do
       next_state = %{
@@ -517,6 +523,111 @@ defmodule ForemanServer.Workflow.RunExecutor do
       GenServer.cast(self(), {:advance_to, index})
       {:ok, next_state}
     end
+  end
+
+  defp maybe_create_stack_pr(state, phase_spec, phase_index, worktree_record, commit_result) do
+    case stack_pr_enabled?(phase_spec) do
+      false ->
+        {:ok, state}
+
+      true ->
+        with {:ok, base_branch} <- stack_pr_base_branch(state),
+             {:ok, worktree_path} <- worktree_path_for_stack_pr(worktree_record),
+             {:ok, run_branch} <- worktree_branch_for_stack_pr(worktree_record) do
+          request = %StackPR.Request{
+            run_id: state.run_id,
+            phase_id: Identity.phase_id(state.run_id, phase_index),
+            phase_index: phase_index,
+            phase_name: Map.get(phase_spec, :name) || "phase-#{phase_index}",
+            task_id: provider_task_id(state),
+            worktree_path: worktree_path,
+            run_branch: run_branch,
+            base_branch: base_branch,
+            phase_commit_result: commit_result,
+            prior_stack: Map.get(state, :stack_pr_ancestry),
+            command_runner: stack_pr_command_runner()
+          }
+
+          handle_stack_pr_result(state, stack_pr_creator().(request))
+        end
+    end
+  end
+
+  defp stack_pr_enabled?(phase_spec) do
+    case Map.get(phase_spec, :stack_pr) do
+      true -> true
+      false -> false
+      nil -> false
+    end
+  end
+
+  defp stack_pr_base_branch(state) do
+    case Map.get(state, :stack_pr_ancestry) do
+      %StackPR.Ancestry{head_branch: head_branch}
+      when is_binary(head_branch) and head_branch != "" ->
+        {:ok, head_branch}
+
+      nil ->
+        run_base_branch(state)
+    end
+  end
+
+  defp worktree_path_for_stack_pr(%{worktree_path: path}) when is_binary(path) and path != "",
+    do: {:ok, path}
+
+  defp worktree_path_for_stack_pr(record), do: {:error, {:stack_pr_worktree_path_missing, record}}
+
+  defp worktree_branch_for_stack_pr(%{branch: branch}) when is_binary(branch) and branch != "",
+    do: {:ok, branch}
+
+  defp worktree_branch_for_stack_pr(record),
+    do: {:error, {:stack_pr_worktree_branch_missing, record}}
+
+  defp handle_stack_pr_result(state, {:ok, %StackPR.Created{} = result}) do
+    {:ok, remember_stack_pr(state, result)}
+  end
+
+  defp handle_stack_pr_result(state, {:ok, %StackPR.Existing{} = result}) do
+    {:ok, remember_stack_pr(state, result)}
+  end
+
+  defp handle_stack_pr_result(state, {:noop, %StackPR.Noop{} = result}) do
+    Logger.info(
+      "RunExecutor #{state.run_id} stack_pr phase #{result.phase_index} noop: #{inspect(result.reason)}"
+    )
+
+    {:ok, state}
+  end
+
+  defp handle_stack_pr_result(state, {:error, %StackPR.Failed{} = failure}) do
+    Logger.error(
+      "RunExecutor #{state.run_id} stack_pr phase #{failure.phase_index} failed: #{inspect(failure.reason)}"
+    )
+
+    {:error, {:stack_pr_failed, failure}}
+  end
+
+  defp handle_stack_pr_result(_state, other), do: {:error, {:unexpected_stack_pr_result, other}}
+
+  defp remember_stack_pr(state, result) do
+    %{
+      state
+      | stack_pr_ancestry: %StackPR.Ancestry{
+          phase_id: result.phase_id,
+          head_branch: result.head_branch,
+          head_sha: result.head_sha,
+          pr_url: result.pr_url
+        },
+        stack_prs_created?: true
+    }
+  end
+
+  defp stack_pr_creator do
+    Application.get_env(:foreman_server, :stack_pr_create_fun, &StackPR.create/1)
+  end
+
+  defp stack_pr_command_runner do
+    Application.get_env(:foreman_server, :stack_pr_command_runner)
   end
 
   defp validate_phase_action(phase_spec, _phase_index) do
@@ -1031,26 +1142,7 @@ defmodule ForemanServer.Workflow.RunExecutor do
 
     case maybe_complete_task(state) do
       :ok ->
-        Logger.info("RunExecutor #{state.run_id} finalize_run: attempting auto-pr")
-
-        case auto_pr(state) do
-          :noop ->
-            Logger.info(
-              "RunExecutor #{state.run_id} finalize_run: no auto-pr (branch has no new commits)"
-            )
-
-          {:ok, pr_url} ->
-            Logger.info("RunExecutor #{state.run_id} finalize_run: auto-pr created #{pr_url}")
-            record_pr_association(state.run_id, pr_url)
-
-          {:error, reason} ->
-            # The run produced commits but no PR. Logging at warning previously
-            # let this pass as a clean completion; surface it at error level so
-            # the failure is attributable to the run.
-            Logger.error(
-              "RunExecutor #{state.run_id} finalize_run: auto-pr FAILED: #{inspect(reason)}"
-            )
-        end
+        maybe_create_final_auto_pr(state)
 
         # After AutoPR, never before: the worktree is the checkout AutoPR pushes
         # from. Reclaiming it earlier is what the old per-phase `after` clause
@@ -1078,6 +1170,42 @@ defmodule ForemanServer.Workflow.RunExecutor do
         )
 
         err
+    end
+  end
+
+  defp maybe_create_final_auto_pr(state) do
+    if final_auto_pr_skipped_by_stack_pr?(state) do
+      Logger.info(
+        "RunExecutor #{state.run_id} finalize_run: skipping final auto-pr; phase stack PR already exists"
+      )
+    else
+      Logger.info("RunExecutor #{state.run_id} finalize_run: attempting auto-pr")
+
+      case auto_pr(state) do
+        :noop ->
+          Logger.info(
+            "RunExecutor #{state.run_id} finalize_run: no auto-pr (branch has no new commits)"
+          )
+
+        {:ok, pr_url} ->
+          Logger.info("RunExecutor #{state.run_id} finalize_run: auto-pr created #{pr_url}")
+          record_pr_association(state.run_id, pr_url)
+
+        {:error, reason} ->
+          # The run produced commits but no PR. Logging at warning previously
+          # let this pass as a clean completion; surface it at error level so
+          # the failure is attributable to the run.
+          Logger.error(
+            "RunExecutor #{state.run_id} finalize_run: auto-pr FAILED: #{inspect(reason)}"
+          )
+      end
+    end
+  end
+
+  defp final_auto_pr_skipped_by_stack_pr?(state) do
+    case Map.get(state, :stack_prs_created?, false) do
+      true -> true
+      false -> false
     end
   end
 
@@ -2512,6 +2640,20 @@ defmodule ForemanServer.Workflow.RunExecutor do
 
   @doc false
   def __run_base_branch_for_test__(state), do: run_base_branch(state)
+
+  @doc false
+  def __maybe_create_stack_pr_for_test__(
+        state,
+        phase_spec,
+        phase_index,
+        worktree_record,
+        commit_result
+      ),
+      do: maybe_create_stack_pr(state, phase_spec, phase_index, worktree_record, commit_result)
+
+  @doc false
+  def __final_auto_pr_skipped_by_stack_pr_for_test__(state),
+    do: final_auto_pr_skipped_by_stack_pr?(state)
 
   # Provider-facing identifier for the task. When the task projection
   # carries an `external_id` (the provider's identifier, e.g. the Beads
