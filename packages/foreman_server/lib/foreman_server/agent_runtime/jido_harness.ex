@@ -42,6 +42,7 @@ defmodule ForemanServer.AgentRuntime.JidoHarness do
       nil -> :pi
       "pi" -> :pi
       "claude" -> :claude
+      "litellm" -> :litellm
       p when is_binary(p) -> p
       p when is_atom(p) -> p
     end
