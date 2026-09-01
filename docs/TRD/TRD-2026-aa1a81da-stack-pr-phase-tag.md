@@ -271,27 +271,27 @@ Projection rules:
 
 **Shippable State:** Operators can inspect a run or phase and see ordered phase stack PR status, URLs, branches, ancestry, no-op reasons, and failures from projections rebuilt from events.
 
-- [ ] **TRD-009**: Add `PhaseStackPrRecorded` event struct, codec registration, command/router path or executor append helper, and tests [satisfies REQ-007, REQ-008, REQ-009] [depends: TRD-006] (3h)
+- [x] **TRD-009**: Add `PhaseStackPrRecorded` event struct, codec registration, command/router path or executor append helper, and tests [satisfies REQ-007, REQ-008, REQ-009] [depends: TRD-006] (3h)
   - Validates PRD ACs: AC-007-1, AC-007-2, AC-008-1, AC-008-2, AC-009-1
   - Implementation AC:
-    - [ ] Given a stack PR succeeds, when the event is encoded/decoded, then phase index, branches, URL, and prior ancestry survive.
-    - [ ] Given a stack PR no-ops, when the event is encoded/decoded, then the skip reason survives.
-    - [ ] Given stack PR creation fails after command execution, when recordable, then the failure reason survives.
-- [ ] **TRD-009-TEST**: Event codec and aggregate/router tests for stack PR event append and typed payload validation [verifies TRD-009] [satisfies REQ-007, REQ-009] [depends: TRD-009] (2h)
-- [ ] **TRD-010**: Project stack PR events onto run and phase read models, with rebuild producing identical stack state [satisfies REQ-007, REQ-008, REQ-012] [depends: TRD-009] (4h)
+    - [x] Given a stack PR succeeds, when the event is encoded/decoded, then phase index, branches, URL, and prior ancestry survive.
+    - [x] Given a stack PR no-ops, when the event is encoded/decoded, then the skip reason survives.
+    - [x] Given stack PR creation fails after command execution, when recordable, then the failure reason survives.
+- [x] **TRD-009-TEST**: Event codec and aggregate/router tests for stack PR event append and typed payload validation [verifies TRD-009] [satisfies REQ-007, REQ-009] [depends: TRD-009] (2h)
+- [x] **TRD-010**: Project stack PR events onto run and phase read models, with rebuild producing identical stack state [satisfies REQ-007, REQ-008, REQ-012] [depends: TRD-009] (4h)
   - Validates PRD ACs: AC-007-1, AC-007-2, AC-008-1, AC-008-2, AC-012-2
   - Implementation AC:
-    - [ ] Given events are replayed from an empty projection, when rebuild completes, then run projection lists stack PRs ordered by phase.
-    - [ ] Given a phase has a stack event, when `phase_projection/1` is read, then its stack status is present.
-    - [ ] Given a no-op or failure event, when projections rebuild, then the reason is visible.
-- [ ] **TRD-010-TEST**: ProjectionStore tests for run/phase stack state, ordering, no-op/failure reasons, and rebuild parity [verifies TRD-010] [satisfies REQ-007, REQ-008, REQ-012] [depends: TRD-010] (3h)
-- [ ] **TRD-011**: Render stack PR state in existing run API/CLI/watch/cockpit summaries without inventing a second source of truth [satisfies REQ-008, REQ-012] [depends: TRD-010] (4h)
+    - [x] Given events are replayed from an empty projection, when rebuild completes, then run projection lists stack PRs ordered by phase.
+    - [x] Given a phase has a stack event, when `phase_projection/1` is read, then its stack status is present.
+    - [x] Given a no-op or failure event, when projections rebuild, then the reason is visible.
+- [x] **TRD-010-TEST**: ProjectionStore tests for run/phase stack state, ordering, no-op/failure reasons, and rebuild parity [verifies TRD-010] [satisfies REQ-007, REQ-008, REQ-012] [depends: TRD-010] (3h)
+- [x] **TRD-011**: Render stack PR state in existing run API/CLI/watch/cockpit summaries without inventing a second source of truth [satisfies REQ-008, REQ-012] [depends: TRD-010] (4h)
   - Validates PRD ACs: AC-008-1, AC-008-2, AC-012-2
   - Implementation AC:
-    - [ ] Given a created stack PR, when an operator reads the run summary, then the PR URL and phase index are visible.
-    - [ ] Given a failed stack PR, when an operator reads the run summary/watch view, then the failure reason and phase index are visible.
-    - [ ] Given multiple stack PRs, when rendered, then they are ordered by phase and show base/head ancestry.
-- [ ] **TRD-011-TEST**: API/CLI/watch rendering tests or golden fixtures for created, no-op, and failed stack PR states [verifies TRD-011] [satisfies REQ-008, REQ-012] [depends: TRD-011] (3h)
+    - [x] Given a created stack PR, when an operator reads the run summary, then the PR URL and phase index are visible.
+    - [x] Given a failed stack PR, when an operator reads the run summary/watch view, then the failure reason and phase index are visible.
+    - [x] Given multiple stack PRs, when rendered, then they are ordered by phase and show base/head ancestry.
+- [x] **TRD-011-TEST**: API/CLI/watch rendering tests or golden fixtures for created, no-op, and failed stack PR states [verifies TRD-011] [satisfies REQ-008, REQ-012] [depends: TRD-011] (3h)
 
 ### PR 4: Cleanup safety, docs, and Foreman/ensemble ownership
 

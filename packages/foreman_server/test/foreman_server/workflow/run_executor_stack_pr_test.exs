@@ -5,13 +5,14 @@ defmodule ForemanServer.Workflow.RunExecutorStackPRTest do
   alias ForemanServer.Workflow.StackPR
 
   setup do
-    previous = Application.get_env(:foreman_server, :stack_pr_create_fun)
+    previous_create = Application.get_env(:foreman_server, :stack_pr_create_fun)
+    previous_record = Application.get_env(:foreman_server, :stack_pr_record_fun)
+
+    Application.put_env(:foreman_server, :stack_pr_record_fun, fn _payload -> :ok end)
 
     on_exit(fn ->
-      case previous do
-        nil -> Application.delete_env(:foreman_server, :stack_pr_create_fun)
-        fun -> Application.put_env(:foreman_server, :stack_pr_create_fun, fun)
-      end
+      restore_env(:stack_pr_create_fun, previous_create)
+      restore_env(:stack_pr_record_fun, previous_record)
     end)
 
     :ok
@@ -157,7 +158,93 @@ defmodule ForemanServer.Workflow.RunExecutorStackPRTest do
     assert request.base_branch == "foreman/run-1-stack/001-task-1"
   end
 
-  test "stack PR no-op does not mark final AutoPR as skipped" do
+  test "records created stack PR metadata before remembering ancestry" do
+    test_pid = self()
+
+    Application.put_env(:foreman_server, :stack_pr_record_fun, fn payload ->
+      send(test_pid, {:stack_record, payload})
+      :ok
+    end)
+
+    Application.put_env(:foreman_server, :stack_pr_create_fun, fn %StackPR.Request{} = request ->
+      {:ok,
+       %StackPR.Created{
+         phase_id: request.phase_id,
+         phase_index: request.phase_index,
+         head_branch: "foreman/run-1-stack/001-task-1",
+         head_sha: "sha-1",
+         base_branch: request.base_branch,
+         pr_url: "https://github.com/acme/repo/pull/1",
+         pr_number: 1
+       }}
+    end)
+
+    assert {:ok, _next_state} =
+             RunExecutor.__maybe_create_stack_pr_for_test__(
+               state(),
+               %{name: "implement", stack_pr: true},
+               1,
+               worktree_record(),
+               :committed
+             )
+
+    assert_receive {:stack_record, payload}
+    assert payload.status == "created"
+    assert payload.phase_id == "run-1-p001"
+    assert payload.phase_index == 1
+    assert payload.phase_name == "implement"
+    assert payload.head_branch == "foreman/run-1-stack/001-task-1"
+    assert payload.base_branch == "main"
+    assert payload.pr_url == "https://github.com/acme/repo/pull/1"
+  end
+
+  test "records existing stack PR metadata and suppresses final AutoPR" do
+    test_pid = self()
+
+    Application.put_env(:foreman_server, :stack_pr_record_fun, fn payload ->
+      send(test_pid, {:stack_record, payload})
+      :ok
+    end)
+
+    Application.put_env(:foreman_server, :stack_pr_create_fun, fn %StackPR.Request{} = request ->
+      {:ok,
+       %StackPR.Existing{
+         phase_id: request.phase_id,
+         phase_index: request.phase_index,
+         head_branch: "foreman/run-1-stack/001-task-1",
+         head_sha: "sha-1",
+         base_branch: request.base_branch,
+         pr_url: "https://github.com/acme/repo/pull/1",
+         pr_number: 1
+       }}
+    end)
+
+    assert {:ok, next_state} =
+             RunExecutor.__maybe_create_stack_pr_for_test__(
+               state(),
+               %{name: "implement", stack_pr: true},
+               1,
+               worktree_record(),
+               :committed
+             )
+
+    assert next_state.stack_prs_created? == true
+    assert RunExecutor.__final_auto_pr_skipped_by_stack_pr_for_test__(next_state)
+
+    assert_receive {:stack_record, payload}
+    assert payload.status == "existing"
+    assert payload.pr_url == "https://github.com/acme/repo/pull/1"
+    assert payload.phase_index == 1
+  end
+
+  test "records no-op stack metadata without suppressing final AutoPR" do
+    test_pid = self()
+
+    Application.put_env(:foreman_server, :stack_pr_record_fun, fn payload ->
+      send(test_pid, {:stack_record, payload})
+      :ok
+    end)
+
     Application.put_env(:foreman_server, :stack_pr_create_fun, fn %StackPR.Request{} = request ->
       {:noop,
        %StackPR.Noop{
@@ -179,9 +266,21 @@ defmodule ForemanServer.Workflow.RunExecutorStackPRTest do
     assert next_state.stack_prs_created? == false
     assert next_state.stack_pr_ancestry == nil
     refute RunExecutor.__final_auto_pr_skipped_by_stack_pr_for_test__(next_state)
+
+    assert_receive {:stack_record, payload}
+    assert payload.status == "noop"
+    assert payload.reason == "nothing_to_commit"
+    assert payload.phase_index == 1
   end
 
-  test "stack PR creation failure fails the phase path" do
+  test "stack PR creation failure is recorded and fails the phase path" do
+    test_pid = self()
+
+    Application.put_env(:foreman_server, :stack_pr_record_fun, fn payload ->
+      send(test_pid, {:stack_record, payload})
+      :ok
+    end)
+
     Application.put_env(:foreman_server, :stack_pr_create_fun, fn %StackPR.Request{} = request ->
       {:error,
        %StackPR.Failed{
@@ -203,6 +302,11 @@ defmodule ForemanServer.Workflow.RunExecutorStackPRTest do
              )
 
     assert failure.reason == :gh_pr_create_failed
+
+    assert_receive {:stack_record, payload}
+    assert payload.status == "failed"
+    assert payload.reason == "gh_pr_create_failed"
+    assert payload.phase_index == 1
   end
 
   test "final AutoPR is skipped only after a real stack PR exists" do
@@ -218,6 +322,9 @@ defmodule ForemanServer.Workflow.RunExecutorStackPRTest do
              | stack_prs_created?: true
            })
   end
+
+  defp restore_env(key, nil), do: Application.delete_env(:foreman_server, key)
+  defp restore_env(key, value), do: Application.put_env(:foreman_server, key, value)
 
   defp state do
     %{

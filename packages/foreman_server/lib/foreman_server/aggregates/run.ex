@@ -85,6 +85,9 @@ defmodule ForemanServer.Aggregates.Run do
       type when type in ["PrUpdated", "PrRetargeted", "PrReset", "PrMerged"] ->
         %State{state | exists?: true, run_id: Aggregate.get(payload, :run_id)}
 
+      "PhaseStackPrRecorded" ->
+        %State{state | exists?: true, run_id: Aggregate.get(payload, :run_id) || state.run_id}
+
       "PrReady" ->
         %State{state | exists?: true, run_id: Aggregate.get(payload, :run_id), merge_gate: :pending}
 
@@ -437,6 +440,23 @@ defmodule ForemanServer.Aggregates.Run do
     end
   end
 
+  def handle_command(state, %{type: "run.stack_pr.record", payload: payload}) do
+    with {:ok, run_id} <- Aggregate.required_binary(Aggregate.get(payload, :run_id), :run_id),
+         :ok <- require_exists(state, run_id),
+         :ok <- reject_terminal_mutation(state),
+         :ok <- require_stack_pr_payload(payload) do
+      {:ok,
+       %{
+         stream_id: "run:#{run_id}",
+         event_type: "PhaseStackPrRecorded",
+         payload:
+           payload
+           |> Map.put(:run_id, run_id)
+           |> Map.put_new(:recorded_at, System.system_time(:millisecond))
+       }}
+    end
+  end
+
   # run.pr.ready — Ensemble reports PR creation. Side-effect: record in
   # MergeGate so run.pr.merge is held until explicit human approval.
   def handle_command(state, %{type: "run.pr.ready", payload: payload}) do
@@ -579,6 +599,44 @@ defmodule ForemanServer.Aggregates.Run do
     do: {:error, {:invalid_pr_reset_action, action}}
 
   defp validate_pr_reset_action(_type, _action), do: :ok
+
+  defp require_stack_pr_payload(payload) do
+    with {:ok, _phase_id} <-
+           Aggregate.required_binary(Aggregate.get(payload, :phase_id), :phase_id),
+         {:ok, _phase_name} <-
+           Aggregate.required_binary(Aggregate.get(payload, :phase_name), :phase_name),
+         {:ok, phase_index} <-
+           required_positive_integer(Aggregate.get(payload, :phase_index), :phase_index),
+         {:ok, status} <- Aggregate.required_binary(Aggregate.get(payload, :status), :status),
+         :ok <- validate_stack_pr_status(status),
+         :ok <- validate_stack_pr_status_payload(status, payload),
+         :ok <- optional_non_negative_integer(Aggregate.get(payload, :pr_number), :pr_number),
+         :ok <- optional_non_negative_integer(Aggregate.get(payload, :recorded_at), :recorded_at) do
+      if phase_index >= 1, do: :ok, else: {:error, {:missing_or_invalid, :phase_index}}
+    end
+  end
+
+  defp validate_stack_pr_status(status) when status in ["created", "existing", "noop", "failed"],
+    do: :ok
+
+  defp validate_stack_pr_status(status), do: {:error, {:invalid_stack_pr_status, status}}
+
+  defp validate_stack_pr_status_payload(status, payload) when status in ["created", "existing"] do
+    require_required_binaries(payload, [:head_branch, :head_sha, :base_branch, :pr_url])
+  end
+
+  defp validate_stack_pr_status_payload(status, payload) when status in ["noop", "failed"] do
+    require_required_binaries(payload, [:reason])
+  end
+
+  defp required_positive_integer(value, _key) when is_integer(value) and value > 0,
+    do: {:ok, value}
+
+  defp required_positive_integer(_value, key), do: {:error, {:missing_or_invalid, key}}
+
+  defp optional_non_negative_integer(nil, _key), do: :ok
+  defp optional_non_negative_integer(value, _key) when is_integer(value) and value >= 0, do: :ok
+  defp optional_non_negative_integer(_value, key), do: {:error, {:missing_or_invalid, key}}
 
   # Enforces the merge gate: only allow run.pr.merge when state.merge_gate is
   # :approved (set by MergeGateApproved event, emitted after merge_approve).

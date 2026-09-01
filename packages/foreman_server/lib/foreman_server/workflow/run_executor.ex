@@ -548,7 +548,7 @@ defmodule ForemanServer.Workflow.RunExecutor do
             command_runner: stack_pr_command_runner()
           }
 
-          handle_stack_pr_result(state, stack_pr_creator().(request))
+          handle_stack_pr_result(state, request, stack_pr_creator().(request))
         end
     end
   end
@@ -583,31 +583,135 @@ defmodule ForemanServer.Workflow.RunExecutor do
   defp worktree_branch_for_stack_pr(record),
     do: {:error, {:stack_pr_worktree_branch_missing, record}}
 
-  defp handle_stack_pr_result(state, {:ok, %StackPR.Created{} = result}) do
-    {:ok, remember_stack_pr(state, result)}
+  defp handle_stack_pr_result(
+         state,
+         %StackPR.Request{} = request,
+         {:ok, %StackPR.Created{} = result}
+       ) do
+    with :ok <- record_stack_pr_result(state, request, result, "created") do
+      {:ok, remember_stack_pr(state, result)}
+    end
   end
 
-  defp handle_stack_pr_result(state, {:ok, %StackPR.Existing{} = result}) do
-    {:ok, remember_stack_pr(state, result)}
+  defp handle_stack_pr_result(
+         state,
+         %StackPR.Request{} = request,
+         {:ok, %StackPR.Existing{} = result}
+       ) do
+    with :ok <- record_stack_pr_result(state, request, result, "existing") do
+      {:ok, remember_stack_pr(state, result)}
+    end
   end
 
-  defp handle_stack_pr_result(state, {:noop, %StackPR.Noop{} = result}) do
-    Logger.info(
-      "RunExecutor #{state.run_id} stack_pr phase #{result.phase_index} noop: #{inspect(result.reason)}"
+  defp handle_stack_pr_result(
+         state,
+         %StackPR.Request{} = request,
+         {:noop, %StackPR.Noop{} = result}
+       ) do
+    with :ok <- record_stack_pr_result(state, request, result, "noop") do
+      Logger.info(
+        "RunExecutor #{state.run_id} stack_pr phase #{result.phase_index} noop: #{inspect(result.reason)}"
+      )
+
+      {:ok, state}
+    end
+  end
+
+  defp handle_stack_pr_result(
+         state,
+         %StackPR.Request{} = request,
+         {:error, %StackPR.Failed{} = failure}
+       ) do
+    case record_stack_pr_result(state, request, failure, "failed") do
+      :ok ->
+        Logger.error(
+          "RunExecutor #{state.run_id} stack_pr phase #{failure.phase_index} failed: #{inspect(failure.reason)}"
+        )
+
+        {:error, {:stack_pr_failed, failure}}
+
+      {:error, reason} ->
+        {:error, {:stack_pr_record_failed, reason, failure}}
+    end
+  end
+
+  defp handle_stack_pr_result(_state, %StackPR.Request{}, other),
+    do: {:error, {:unexpected_stack_pr_result, other}}
+
+  defp record_stack_pr_result(state, %StackPR.Request{} = request, result, status)
+       when status in ["created", "existing", "noop", "failed"] do
+    payload = stack_pr_event_payload(state, request, result, status)
+
+    case stack_pr_record_fun().(payload) do
+      :ok -> :ok
+      {:ok, _event_spec} -> :ok
+      {:error, reason} -> {:error, reason}
+      other -> {:error, {:unexpected_stack_pr_record_result, other}}
+    end
+  end
+
+  defp stack_pr_event_payload(state, %StackPR.Request{} = request, result, status) do
+    prior = request.prior_stack
+
+    %{
+      run_id: state.run_id,
+      phase_id: request.phase_id,
+      phase_index: request.phase_index,
+      phase_name: request.phase_name,
+      status: status,
+      head_branch: Map.get(result, :head_branch),
+      head_sha: Map.get(result, :head_sha),
+      base_branch: Map.get(result, :base_branch) || request.base_branch,
+      pr_url: Map.get(result, :pr_url),
+      pr_number: Map.get(result, :pr_number),
+      prior_phase_id: stack_ancestry_field(prior, :phase_id),
+      prior_pr_url: stack_ancestry_field(prior, :pr_url),
+      reason: stack_pr_reason(result),
+      recorded_at: System.system_time(:millisecond)
+    }
+    |> drop_nil_stack_pr_fields()
+  end
+
+  defp stack_ancestry_field(%StackPR.Ancestry{} = prior, key), do: Map.get(prior, key)
+  defp stack_ancestry_field(nil, _key), do: nil
+
+  defp stack_pr_reason(%{reason: reason}) when not is_nil(reason),
+    do: stringify_stack_pr_reason(reason)
+
+  defp stack_pr_reason(_result), do: nil
+
+  defp stringify_stack_pr_reason(reason) when is_binary(reason), do: reason
+  defp stringify_stack_pr_reason(reason) when is_atom(reason), do: Atom.to_string(reason)
+  defp stringify_stack_pr_reason(reason), do: inspect(reason)
+
+  defp drop_nil_stack_pr_fields(payload) do
+    Map.reject(payload, fn {_key, value} -> is_nil(value) end)
+  end
+
+  defp stack_pr_record_fun do
+    Application.get_env(:foreman_server, :stack_pr_record_fun, &record_stack_pr_event/1)
+  end
+
+  defp record_stack_pr_event(payload) when is_map(payload) do
+    dispatch_system_command(
+      "run.stack_pr.record",
+      stack_pr_record_command_id(payload),
+      "run:#{payload.run_id}",
+      payload
     )
-
-    {:ok, state}
   end
 
-  defp handle_stack_pr_result(state, {:error, %StackPR.Failed{} = failure}) do
-    Logger.error(
-      "RunExecutor #{state.run_id} stack_pr phase #{failure.phase_index} failed: #{inspect(failure.reason)}"
-    )
+  defp stack_pr_record_command_id(payload) when is_map(payload) do
+    fingerprint =
+      payload
+      |> Map.drop([:recorded_at])
+      |> :erlang.term_to_binary()
+      |> then(&:crypto.hash(:sha256, &1))
+      |> Base.encode16(case: :lower)
+      |> binary_part(0, 16)
 
-    {:error, {:stack_pr_failed, failure}}
+    "workflow:#{payload.run_id}:phase:#{payload.phase_index}:stack-pr:#{payload.status}:#{fingerprint}"
   end
-
-  defp handle_stack_pr_result(_state, other), do: {:error, {:unexpected_stack_pr_result, other}}
 
   defp remember_stack_pr(state, result) do
     %{

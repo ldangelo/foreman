@@ -253,9 +253,11 @@ Read endpoints are projection-only:
   records stay inspectable.
 - `GET /api/runs/{id}` returns `{run: ...}` with stringified keys, or
   `{error: "run_not_found", run_id: "..."}` with `404`. Every projected
-  run carries `pr_url` — the URL of the PR the run opened, or `null`
-  when Foreman recorded none. `GET /api/runs` carries the same field on
-  each listed run.
+  run carries `pr_url` — the URL of the final run PR, or `null` when
+  Foreman recorded none — plus `stack_prs`, the ordered phase stack PR
+  records (`status`, phase index/name, head/base branches, URL/number,
+  ancestry, and no-op/failure reason). `GET /api/runs` carries the same
+  fields on each listed run.
 - `GET /api/tasks/{id}`, `GET /api/projects`, `GET /api/projects/{id}`,
   and `GET /api/queue` expose corresponding projections.
 
@@ -731,7 +733,9 @@ when phase 1 started; later stack PRs target the previous successful stack
 branch. If a requested stack phase produces no commit, Foreman opens no phase PR.
 If one or more stack PRs exist, final AutoPR is skipped to avoid a duplicate
 aggregate PR; if all requested stack phases no-op, final AutoPR keeps the normal
-commit-ahead behavior.
+commit-ahead behavior. Stack outcomes are durable `PhaseStackPrRecorded` events,
+not `PrAssociated`; run-level `pr_url` remains only the final run PR while
+`stack_prs` and each phase's `stack_pr` carry the stack status and ancestry.
 
 `stack_pr:` is a phase-level boolean. It is separate from `commit:`, but
 `commit: false` with `stack_pr: true` is rejected at workflow load because a

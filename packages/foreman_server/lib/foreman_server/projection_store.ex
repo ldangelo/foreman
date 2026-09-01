@@ -30,7 +30,7 @@ defmodule ForemanServer.ProjectionStore do
   alias EventStore.{EventData, Page, RecordedEvent}
   alias EventStore.Streams.StreamInfo
   alias ForemanServer.{EventCodec, EventStore}
-  alias ForemanServer.Events.{WorkerStderr, WorkerStdout}
+  alias ForemanServer.Events.{PhaseStackPrRecorded, WorkerStderr, WorkerStdout}
 
   @active_run_statuses ["awaiting_worker", "in_progress"]
 
@@ -981,7 +981,8 @@ defmodule ForemanServer.ProjectionStore do
             started_at_ms: event_at_ms,
             last_event_at_ms: event_at_ms,
             failure_reason: nil,
-            pr_url: nil
+            pr_url: nil,
+            stack_prs: []
           }
 
           put_state(state, state.projects, Map.put(state.runs, run_id, run))
@@ -1045,6 +1046,8 @@ defmodule ForemanServer.ProjectionStore do
     case decode_for_projection("PhaseStarted", payload) do
       %ForemanServer.Events.PhaseStarted{phase_id: phase_id, run_id: run_id} = event
       when not is_nil(phase_id) and phase_id != "" and not is_nil(run_id) and run_id != "" ->
+        existing = Map.get(state.phases, phase_id, %{})
+
         phase = %{
           phase_id: phase_id,
           run_id: run_id,
@@ -1055,6 +1058,7 @@ defmodule ForemanServer.ProjectionStore do
           artifact_template: event.artifact_template,
           artifact: nil,
           failure_reason: nil,
+          stack_pr: Map.get(existing, :stack_pr),
           last_sequence: event.sequence,
           started_at_ms: payload_event_at_ms(payload),
           last_event_at_ms: payload_event_at_ms(payload)
@@ -1135,6 +1139,45 @@ defmodule ForemanServer.ProjectionStore do
 
   defp apply_event_by_type(state, "PhaseTimedOut", payload) do
     touch_run_for_payload(state, payload)
+  end
+
+  defp apply_event_by_type(state, "PhaseStackPrRecorded", payload) do
+    case decode_for_projection("PhaseStackPrRecorded", payload) do
+      %PhaseStackPrRecorded{run_id: run_id, phase_id: phase_id} = event
+      when is_binary(run_id) and run_id != "" and is_binary(phase_id) and phase_id != "" ->
+        stack_pr = phase_stack_pr_projection(event)
+        event_at_ms = payload_event_at_ms(payload)
+
+        state
+        |> update_run_projection(run_id, event_at_ms, fn run ->
+          run
+          |> Map.update(:stack_prs, [stack_pr], fn stack_prs ->
+            [stack_pr | stack_prs]
+            |> Enum.sort_by(&{Map.get(&1, :phase_index, 0), Map.get(&1, :recorded_at, 0)})
+          end)
+        end)
+        |> Map.update!(:phases, fn phases ->
+          Map.update(
+            phases,
+            phase_id,
+            base_phase_projection_from_stack_pr(event, event_at_ms),
+            fn phase ->
+              phase
+              |> Map.put(:run_id, run_id)
+              |> Map.put(:phase_id, phase_id)
+              |> Map.put(:index, event.phase_index)
+              |> Map.put(:name, event.phase_name)
+              |> Map.put(:stack_pr, stack_pr)
+              |> Map.put(:last_event_at_ms, event_at_ms)
+            end
+          )
+        end)
+        |> append_phase_id_to_run(run_id, phase_id)
+
+      %PhaseStackPrRecorded{} = event ->
+        raise ArgumentError,
+              "ProjectionStore: PhaseStackPrRecorded with unusable run_id/phase_id: #{inspect(event)}"
+    end
   end
 
   defp apply_event_by_type(state, "PhaseRetried", payload) do
@@ -1797,6 +1840,44 @@ defmodule ForemanServer.ProjectionStore do
     end
   end
 
+  defp phase_stack_pr_projection(%PhaseStackPrRecorded{} = event) do
+    %{
+      run_id: event.run_id,
+      phase_id: event.phase_id,
+      phase_index: event.phase_index,
+      phase_name: event.phase_name,
+      status: event.status,
+      head_branch: event.head_branch,
+      head_sha: event.head_sha,
+      base_branch: event.base_branch,
+      pr_url: event.pr_url,
+      pr_number: event.pr_number,
+      prior_phase_id: event.prior_phase_id,
+      prior_pr_url: event.prior_pr_url,
+      reason: event.reason,
+      recorded_at: event.recorded_at
+    }
+    |> Map.reject(fn {_key, value} -> is_nil(value) end)
+  end
+
+  defp base_phase_projection_from_stack_pr(%PhaseStackPrRecorded{} = event, event_at_ms) do
+    %{
+      phase_id: event.phase_id,
+      run_id: event.run_id,
+      index: event.phase_index,
+      name: event.phase_name,
+      attempt: nil,
+      status: "unknown",
+      artifact_template: nil,
+      artifact: nil,
+      failure_reason: nil,
+      stack_pr: phase_stack_pr_projection(event),
+      last_sequence: nil,
+      started_at_ms: event_at_ms,
+      last_event_at_ms: event_at_ms
+    }
+  end
+
   defp apply_terminal_run_event(state, payload, status) do
     update_run_projection(state, get(payload, :run_id), payload_event_at_ms(payload), fn run ->
       run
@@ -1844,7 +1925,8 @@ defmodule ForemanServer.ProjectionStore do
       last_event_at_ms: now_ms,
       terminal?: false,
       failure_reason: nil,
-      pr_url: nil
+      pr_url: nil,
+      stack_prs: []
     }
   end
 
