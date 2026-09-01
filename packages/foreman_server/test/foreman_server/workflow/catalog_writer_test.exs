@@ -53,6 +53,26 @@ defmodule ForemanServer.Workflow.CatalogWriterTest do
       assert File.read!(path) =~ "name: test-workflow"
     end
 
+    test "writes explicit stack_pr booleans through the catalog", %{tmp: tmp} do
+      manifest = %{
+        "name" => "stack-pr-workflow",
+        "description" => "A test",
+        "phases" => [
+          %{"name" => "step1", "prompt" => "step1.md", "stack_pr" => true},
+          %{"name" => "step2", "prompt" => "step2.md", "stack_pr" => false},
+          %{"name" => "step3", "prompt" => "step3.md"}
+        ]
+      }
+
+      assert {:ok, path} = CatalogWriter.write_manifest("stack-pr-workflow.yaml", manifest)
+      assert path == Path.join(tmp, "stack-pr-workflow.yaml")
+
+      yaml = File.read!(path)
+      assert yaml =~ "stack_pr: true"
+      assert yaml =~ "stack_pr: false"
+      assert length(Regex.scan(~r/stack_pr:/, yaml)) == 2
+    end
+
     test "name field must match filename stem", %{tmp: tmp} do
       manifest = %{"name" => "wrong-name", "phases" => []}
 

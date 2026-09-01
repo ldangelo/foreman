@@ -482,6 +482,64 @@ defmodule ForemanServer.Workflow.InterpreterTest do
       write_temp_yaml!("name: c\ndescription: d\nphases:\n" <> body)
     end
 
+    test "accepts explicit stack_pr booleans and preserves absence" do
+      path =
+        commit_manifest([
+          {"a", "    stack_pr: true\n"},
+          {"b", "    stack_pr: false\n"},
+          {"c", ""}
+        ])
+
+      assert {:ok, workflow} = Workflow.Interpreter.load!(path)
+      [truthy, falsy, absent] = workflow["phases"]
+
+      assert truthy["stack_pr"] == true
+      assert falsy["stack_pr"] == false
+      refute Map.has_key?(absent, "stack_pr")
+    end
+
+    test "accepts YAML yes/no booleans for stack_pr" do
+      path = commit_manifest([{"a", "    stack_pr: yes\n"}, {"b", "    stack_pr: no\n"}])
+
+      assert {:ok, workflow} = Workflow.Interpreter.load!(path)
+      [truthy, falsy] = workflow["phases"]
+
+      assert truthy["stack_pr"] == true
+      assert falsy["stack_pr"] == false
+    end
+
+    test "rejects a non-boolean stack_pr value with a one-based phase index" do
+      path = commit_manifest([{"a", "    stack_pr: maybe\n"}])
+
+      assert_raise Workflow.MissingRequiredPhaseError,
+                   ~r/phase 1 "stack_pr" must be a boolean/,
+                   fn -> Workflow.Interpreter.load!(path) end
+    end
+
+    test "rejects quoted stack_pr booleans instead of coercing them" do
+      path = commit_manifest([{"a", "    stack_pr: \"true\"\n"}])
+
+      assert_raise Workflow.MissingRequiredPhaseError,
+                   ~r/phase 1 "stack_pr" must be a boolean/,
+                   fn -> Workflow.Interpreter.load!(path) end
+    end
+
+    test "rejects stack_pr true with commit false before dispatch" do
+      path = commit_manifest([{"a", "    commit: false\n    stack_pr: true\n"}])
+
+      assert_raise Workflow.MissingRequiredPhaseError,
+                   ~r/phase 1 declares "stack_pr: true" with "commit: false"/,
+                   fn -> Workflow.Interpreter.load!(path) end
+    end
+
+    test "accepts commit true with stack_pr false" do
+      path = commit_manifest([{"a", "    commit: true\n    stack_pr: false\n"}])
+
+      assert {:ok, workflow} = Workflow.Interpreter.load!(path)
+      assert hd(workflow["phases"])["commit"] == true
+      assert hd(workflow["phases"])["stack_pr"] == false
+    end
+
     test "accepts an explicit commit: true" do
       path = commit_manifest([{"a", "    commit: true\n"}])
 
@@ -546,7 +604,9 @@ defmodule ForemanServer.Workflow.InterpreterTest do
       path = commit_manifest([{"a", "    commit: false\n"}, {"b", "    commit: true\n"}])
 
       assert {:ok, workflow} = Workflow.Interpreter.load!(path)
-      [deferring, committing] = Enum.map(workflow["phases"], &ForemanServer.Workflow.PhaseSpec.normalize/1)
+
+      [deferring, committing] =
+        Enum.map(workflow["phases"], &ForemanServer.Workflow.PhaseSpec.normalize/1)
 
       refute ForemanServer.Workflow.RunExecutor.__phase_commits_for_test__(deferring)
       assert ForemanServer.Workflow.RunExecutor.__phase_commits_for_test__(committing)

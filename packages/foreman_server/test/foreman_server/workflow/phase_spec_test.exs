@@ -27,7 +27,8 @@ defmodule ForemanServer.Workflow.PhaseSpecTest do
     :name,
     :prompt,
     :prompt_path,
-    :required_file
+    :required_file,
+    :stack_pr
   ]
 
   describe "both key conventions converge" do
@@ -38,7 +39,8 @@ defmodule ForemanServer.Workflow.PhaseSpecTest do
         "index" => 1,
         "artifact" => "REPORT.md",
         "requiredFile" => "docs/TRD/x.md",
-        "maxTurns" => 40
+        "maxTurns" => 40,
+        "stack_pr" => true
       }
 
       atom_keyed = %{
@@ -47,7 +49,8 @@ defmodule ForemanServer.Workflow.PhaseSpecTest do
         index: 1,
         artifact_template: "REPORT.md",
         required_file: "docs/TRD/x.md",
-        max_turns: 40
+        max_turns: 40,
+        stack_pr: true
       }
 
       assert PhaseSpec.normalize(string_keyed) == PhaseSpec.normalize(atom_keyed)
@@ -61,11 +64,18 @@ defmodule ForemanServer.Workflow.PhaseSpecTest do
     end
 
     test "camelCase YAML keys map onto their snake_case canonical names" do
-      spec = PhaseSpec.normalize(%{"requiredFile" => "a.md", "maxTurns" => 12, "artifact" => "b"})
+      spec =
+        PhaseSpec.normalize(%{
+          "requiredFile" => "a.md",
+          "maxTurns" => 12,
+          "artifact" => "b",
+          "stackPr" => true
+        })
 
       assert spec[:required_file] == "a.md"
       assert spec[:max_turns] == 12
       assert spec[:artifact_template] == "b"
+      assert spec[:stack_pr] == true
     end
   end
 
@@ -92,7 +102,8 @@ defmodule ForemanServer.Workflow.PhaseSpecTest do
         "maxTurns" => 9,
         "mail" => %{"to" => "x"},
         "context" => %{"k" => "v"},
-        "commit" => false
+        "commit" => false,
+        "stack_pr" => true
       }
 
       spec = PhaseSpec.normalize(declared)
@@ -109,8 +120,16 @@ defmodule ForemanServer.Workflow.PhaseSpecTest do
 
       assert Enum.sort(Map.keys(spec)) == [:action, :name]
       refute Map.has_key?(spec, :commit)
+      refute Map.has_key?(spec, :stack_pr)
       # Map.get/2 readers are unaffected: an omitted key still reads as nil.
       assert Map.get(spec, :commit) == nil
+      assert Map.get(spec, :stack_pr) == nil
+    end
+
+    test "explicit stack_pr booleans are preserved without defaults" do
+      assert PhaseSpec.normalize(%{"stack_pr" => true})[:stack_pr] == true
+      assert PhaseSpec.normalize(%{"stack_pr" => false})[:stack_pr] == false
+      refute Map.has_key?(PhaseSpec.normalize(%{}), :stack_pr)
     end
 
     test "no string keys survive normalization" do

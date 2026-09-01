@@ -45,6 +45,7 @@ defmodule ForemanServer.Workflow.Interpreter do
     validate_required_fields!(workflow, path)
     validate_no_phase_worktree!(workflow, path)
     validate_worktree!(workflow, path)
+    validate_stack_prs!(workflow, path)
     validate_commits!(workflow, path)
     {:ok, workflow}
   end
@@ -167,7 +168,7 @@ defmodule ForemanServer.Workflow.Interpreter do
         parse_phase_properties(remaining, Map.put(acc, key, nested_map), path)
 
       {key, value} ->
-        parse_phase_properties(rest, Map.put(acc, key, parse_scalar(value)), path)
+        parse_phase_properties(rest, Map.put(acc, key, parse_phase_scalar(key, value)), path)
 
       :error ->
         raise ArgumentError,
@@ -403,6 +404,47 @@ defmodule ForemanServer.Workflow.Interpreter do
     end
   end
 
+  defp validate_stack_prs!(workflow, path) do
+    workflow
+    |> Map.get("phases", [])
+    |> Enum.with_index(1)
+    |> Enum.each(fn {phase, index} ->
+      validate_stack_pr_value!(phase, index, path)
+      validate_stack_pr_commit_conflict!(phase, index, path)
+    end)
+
+    :ok
+  end
+
+  defp validate_stack_pr_value!(phase, index, path) when is_map(phase) do
+    case Map.get(phase, "stack_pr") do
+      nil ->
+        :ok
+
+      value when is_boolean(value) ->
+        :ok
+
+      _other ->
+        raise Workflow.MissingRequiredPhaseError,
+          message:
+            "workflow template #{path} phase #{index} \"stack_pr\" must be a boolean (true or false)"
+    end
+  end
+
+  defp validate_stack_pr_value!(_phase, _index, _path), do: :ok
+
+  defp validate_stack_pr_commit_conflict!(phase, index, path) when is_map(phase) do
+    if Map.get(phase, "stack_pr") == true and Map.get(phase, "commit") == false do
+      raise Workflow.MissingRequiredPhaseError,
+        message:
+          "workflow template #{path} phase #{index} declares \"stack_pr: true\" with \"commit: false\"; a stack PR requires committed phase work"
+    end
+
+    :ok
+  end
+
+  defp validate_stack_pr_commit_conflict!(_phase, _index, _path), do: :ok
+
   # `commit:` is PHASE-level, and deliberately the opposite shape from
   # `worktree:`. A run has exactly one worktree, so a phase has nothing to
   # decide there; but each phase produces its own output, so whether that
@@ -593,6 +635,17 @@ defmodule ForemanServer.Workflow.Interpreter do
   # string, not false, and `"8080"` is not the integer. Only a PLAIN scalar is
   # typed, which is what makes `Interpreter.validate_commit_value!/3` able to
   # tell a boolean from a string that looks like one.
+  defp parse_phase_scalar("stack_pr", value) do
+    case classify_scalar(value) do
+      {:quoted, inner} -> inner
+      {:plain, plain} when plain in ["yes", "Yes", "YES"] -> true
+      {:plain, plain} when plain in ["no", "No", "NO"] -> false
+      {:plain, plain} -> cast_scalar(plain)
+    end
+  end
+
+  defp parse_phase_scalar(_key, value), do: parse_scalar(value)
+
   defp parse_scalar(value) do
     case classify_scalar(value) do
       {:quoted, inner} -> inner

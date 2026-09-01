@@ -382,6 +382,13 @@ defmodule ForemanServer.Workflow.Catalog do
             |> Map.put(:max_turns, phase["maxTurns"])
             |> Map.put(:mail, phase["mail"])
 
+          resolved_phase =
+            if Map.has_key?(phase, "stack_pr") do
+              Map.put(resolved_phase, :stack_pr, phase["stack_pr"])
+            else
+              resolved_phase
+            end
+
           action =
             cond do
               is_binary(phase["command"]) and phase["command"] != "" -> :command
