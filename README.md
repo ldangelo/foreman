@@ -127,6 +127,22 @@ the Beads side and splits Foreman's responsibilities by lifecycle:
 Enablement, the per-project `task_provider` block, and doctor output are
 documented in [`docs/user-guide.md`](./docs/user-guide.md) §10.
 
+## Phase stack PRs
+
+Workflow phases may declare `stack_pr: true` to ask Foreman to create a
+GitHub stack layer after that phase commits. The tag is phase-level,
+boolean, and defaults absent/false. `commit: false` with `stack_pr: true`
+is rejected at workflow load because a stack PR requires committed work.
+
+Foreman owns this behavior, including under Ensemble `--foreman` skills:
+the skill writes artifacts at `FOREMAN_ARTIFACT_PATH`, while Foreman
+commits, snapshots HEAD to `foreman/<run_id>-stack/<phase>-<token>`,
+pushes the stack branch, records `PhaseStackPrRecorded`, and only then may
+cleanup remove the run worktree. Created/existing stack PRs suppress the
+final run PR; no-op stack phases do not. Operators see ordered stack state in
+run `stack_prs` and each phase's `stack_pr` projection. See
+[`docs/user-guide.md`](./docs/user-guide.md) for workflow YAML examples.
+
 ## Agent runtime (Jido-harness backed)
 
 The agent runtime is an OTP-supervised, backend-agnostic façade over

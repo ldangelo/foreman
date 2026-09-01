@@ -2403,7 +2403,7 @@ defmodule ForemanServer.Workflow.RunExecutor do
   defp do_clean_run_worktree(state, record) do
     _ = unbind_vfs(state.run_id)
 
-    Worktree.clean(%{
+    worktree_cleaner().(%{
       operation_id: record.operation_id,
       project_id: record.project_id,
       run_id: state.run_id,
@@ -2424,6 +2424,10 @@ defmodule ForemanServer.Workflow.RunExecutor do
 
         :ok
     end
+  end
+
+  defp worktree_cleaner do
+    Application.get_env(:foreman_server, :worktree_clean_fun, &Worktree.clean/1)
   end
 
   # Env injection (TRD Decision 9). Every phase gets the shell-session
@@ -2737,6 +2741,9 @@ defmodule ForemanServer.Workflow.RunExecutor do
   def __worktree_cleanup_for_test__(worktree), do: worktree_cleanup(worktree)
 
   @doc false
+  def __cleanup_run_worktree_for_test__(state, outcome), do: cleanup_run_worktree(state, outcome)
+
+  @doc false
   def __warn_uncommitted_work_for_test__(state), do: warn_uncommitted_work(state)
 
   @doc false
@@ -2758,6 +2765,10 @@ defmodule ForemanServer.Workflow.RunExecutor do
   @doc false
   def __final_auto_pr_skipped_by_stack_pr_for_test__(state),
     do: final_auto_pr_skipped_by_stack_pr?(state)
+
+  @doc false
+  def __foreman_env_for_test__(state, worktree_record, artifact_path, model \\ nil),
+    do: foreman_env(state, worktree_record, artifact_path, model)
 
   # Provider-facing identifier for the task. When the task projection
   # carries an `external_id` (the provider's identifier, e.g. the Beads

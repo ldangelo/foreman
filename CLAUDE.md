@@ -356,11 +356,17 @@ JSON round-trip is lossless.
   `ImplementationContext.build/1` rejects untracked, working-copy,
   directory, symlink, and traversal cases; the frozen relative path
   and SHA persist for idempotent re-approval.
-- **Worktree ownership.** Foreman exclusively creates, pins, and
+- **Worktree and PR ownership.** Foreman exclusively creates, pins, and
   cleans the worktree at `~/.foreman/worktrees/<project_id>/<run_id>/<path>`.
   Skills under `--foreman` must verify the trusted
   cwd/branch/revision markers and must not create, switch, append,
-  or stack branches. There is no skill-owned worktree fallback.
+  or stack branches. A phase-level `stack_pr: true` is Foreman-owned:
+  after a real phase commit, `RunExecutor` snapshots HEAD to
+  `foreman/<run_id>-stack/<phase>-<token>`, pushes it, records
+  `PhaseStackPrRecorded`, then cleanup may run. `commit: false` with
+  `stack_pr: true` is rejected at load. Actual created/existing stack
+  PRs skip final AutoPR; no-op stack phases do not. There is no
+  skill-owned worktree or stacked-PR fallback under `--foreman`.
 - **Same-TRD single-flight.** `implementation_key = SHA256(project_id
   <> "\0" <> normalized_trd_path)` is reserved through
   `ProjectRunReserved`. Concurrent `run.start` for the same key is

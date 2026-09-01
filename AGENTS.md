@@ -223,8 +223,11 @@ Foreman now owns native phase stack PRs when a workflow phase declares
 remains correct that there are no top-level workflow `merge:` or `pr:` fields.
 A stack phase snapshots current HEAD to `foreman/<run_id>-stack/<phase>-<token>`
 because the default run branch `foreman/<run_id>` cannot coexist with a child
-ref. Actual created/existing stack PRs suppress final AutoPR; no-op stack phases
-do not. `AutoPR.maybe_create_pr/1` takes a fixed context (`run_id`,
+ref. Stack creation pushes the branch and records `PhaseStackPrRecorded` before
+`cleanup: always`/`on_success` can remove the run worktree. Actual
+created/existing stack PRs suppress final AutoPR; no-op stack phases do not.
+`commit: false` with `stack_pr: true` is invalid because there is no committed
+phase work to stack. `AutoPR.maybe_create_pr/1` takes a fixed context (`run_id`,
 `base_branch`, `head_branch`, `artifact_path`, `cwd`) and derives title and body
 itself; there is no declarable title, body, draft, reviewer, or label. Foreman
 commits with a fixed message, its own author identity, and `--no-verify`; only

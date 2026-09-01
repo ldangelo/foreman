@@ -62,6 +62,36 @@ defmodule ForemanServer.Workflow.StackPRTest do
            ]
   end
 
+  test "pushed stack branch survives after the local worktree is removed", %{repo: repo} do
+    remote = Path.join(System.tmp_dir!(), "stack-pr-remote-#{System.unique_integer([:positive])}.git")
+    File.rm_rf!(remote)
+    git!(File.cwd!(), ["init", "--bare", remote, "--quiet"])
+    on_exit(fn -> File.rm_rf(remote) end)
+
+    git!(repo, ["remote", "add", "origin", remote])
+    git!(repo, ["push", "-u", "origin", "main", "--quiet"])
+    checkout_run_branch!(repo)
+    write_commit!(repo, "phase.txt", "phase work\n")
+
+    runner =
+      runner(fn
+        "gh", ["pr", "view" | _], _opts -> {"no pull requests found", 1}
+        "gh", ["pr", "create" | _], _opts -> {"https://github.com/acme/repo/pull/12\n", 0}
+        executable, args, opts -> System.cmd(executable, args, opts)
+      end)
+
+    assert {:ok, %StackPR.Created{} = result} = StackPR.create(request(repo, runner))
+
+    File.rm_rf!(repo)
+
+    assert {remote_sha, 0} =
+             System.cmd("git", ["--git-dir", remote, "rev-parse", result.head_branch],
+               stderr_to_stdout: true
+             )
+
+    assert String.trim(remote_sha) == result.head_sha
+  end
+
   test "does not push or invoke gh when the phase produced no new commit", %{repo: repo} do
     runner = runner(fn executable, args, opts -> System.cmd(executable, args, opts) end)
 

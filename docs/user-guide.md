@@ -731,10 +731,13 @@ After that phase commits, Foreman snapshots the run branch's current HEAD into
 or discovers a GitHub PR. The first stack PR targets the run base branch recorded
 when phase 1 started; later stack PRs target the previous successful stack
 branch. If a requested stack phase produces no commit, Foreman opens no phase PR.
-If one or more stack PRs exist, final AutoPR is skipped to avoid a duplicate
-aggregate PR; if all requested stack phases no-op, final AutoPR keeps the normal
-commit-ahead behavior. Stack outcomes are durable `PhaseStackPrRecorded` events,
-not `PrAssociated`; run-level `pr_url` remains only the final run PR while
+Foreman pushes the stack branch and records `PhaseStackPrRecorded` before
+`cleanup: always` or `cleanup: on_success` can remove the run worktree, so the
+remote branch and projected stack metadata survive cleanup. If one or more stack
+PRs exist, final AutoPR is skipped to avoid a duplicate aggregate PR; if all
+requested stack phases no-op, final AutoPR keeps the normal commit-ahead
+behavior. Stack outcomes are durable `PhaseStackPrRecorded` events, not
+`PrAssociated`; run-level `pr_url` remains only the final run PR while
 `stack_prs` and each phase's `stack_pr` carry the stack status and ancestry.
 
 `stack_pr:` is a phase-level boolean. It is separate from `commit:`, but

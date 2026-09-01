@@ -7,12 +7,14 @@ defmodule ForemanServer.Workflow.RunExecutorStackPRTest do
   setup do
     previous_create = Application.get_env(:foreman_server, :stack_pr_create_fun)
     previous_record = Application.get_env(:foreman_server, :stack_pr_record_fun)
+    previous_clean = Application.get_env(:foreman_server, :worktree_clean_fun)
 
     Application.put_env(:foreman_server, :stack_pr_record_fun, fn _payload -> :ok end)
 
     on_exit(fn ->
       restore_env(:stack_pr_create_fun, previous_create)
       restore_env(:stack_pr_record_fun, previous_record)
+      restore_env(:worktree_clean_fun, previous_clean)
     end)
 
     :ok
@@ -323,6 +325,126 @@ defmodule ForemanServer.Workflow.RunExecutorStackPRTest do
            })
   end
 
+  test "successful stack PRs are recorded before destructive success cleanup runs" do
+    test_pid = self()
+
+    Application.put_env(:foreman_server, :stack_pr_record_fun, fn payload ->
+      send(test_pid, {:ordering, :record, payload.status, payload.head_branch})
+      :ok
+    end)
+
+    Application.put_env(:foreman_server, :stack_pr_create_fun, fn %StackPR.Request{} = request ->
+      send(test_pid, {:ordering, :create})
+
+      {:ok,
+       %StackPR.Created{
+         phase_id: request.phase_id,
+         phase_index: request.phase_index,
+         head_branch: "foreman/run-1-stack/001-task-1",
+         head_sha: "sha-1",
+         base_branch: request.base_branch,
+         pr_url: "https://github.com/acme/repo/pull/1"
+       }}
+    end)
+
+    Application.put_env(:foreman_server, :worktree_clean_fun, fn request ->
+      send(test_pid, {:ordering, :cleanup, request.run_id})
+      :ok
+    end)
+
+    assert {:ok, next_state} =
+             RunExecutor.__maybe_create_stack_pr_for_test__(
+               state_with_destructive_cleanup(:always),
+               %{name: "implement", command: "/skill:ensemble-full-implement-trd --foreman", stack_pr: true},
+               1,
+               worktree_record(),
+               :committed
+             )
+
+    assert :ok = RunExecutor.__cleanup_run_worktree_for_test__(next_state, :success)
+
+    assert drain_ordering() == [
+             {:create},
+             {:record, "created", "foreman/run-1-stack/001-task-1"},
+             {:cleanup, "run-1"}
+           ]
+  end
+
+  test "failed stack PRs are recorded before destructive failure cleanup runs" do
+    test_pid = self()
+
+    Application.put_env(:foreman_server, :stack_pr_record_fun, fn payload ->
+      send(test_pid, {:ordering, :record, payload.status, payload.reason})
+      :ok
+    end)
+
+    Application.put_env(:foreman_server, :stack_pr_create_fun, fn %StackPR.Request{} = request ->
+      {:error,
+       %StackPR.Failed{
+         phase_id: request.phase_id,
+         phase_index: request.phase_index,
+         reason: :gh_pr_create_failed,
+         exit_code: 1,
+         output: "boom"
+       }}
+    end)
+
+    Application.put_env(:foreman_server, :worktree_clean_fun, fn request ->
+      send(test_pid, {:ordering, :cleanup, request.run_id})
+      :ok
+    end)
+
+    state = state_with_destructive_cleanup(:always)
+
+    assert {:error, {:stack_pr_failed, %StackPR.Failed{reason: :gh_pr_create_failed}}} =
+             RunExecutor.__maybe_create_stack_pr_for_test__(
+               state,
+               %{name: "implement", stack_pr: true},
+               1,
+               worktree_record(),
+               :committed
+             )
+
+    assert :ok = RunExecutor.__cleanup_run_worktree_for_test__(state, :failure)
+
+    assert drain_ordering() == [
+             {:record, "failed", "gh_pr_create_failed"},
+             {:cleanup, "run-1"}
+           ]
+  end
+
+  test "Foreman stack ownership does not enable ensemble-owned stacked PRs" do
+    env =
+      RunExecutor.__foreman_env_for_test__(
+        state(),
+        Map.merge(worktree_record(), %{base_ref: "base-sha", implementation_key: "impl-key"}),
+        "/tmp/foreman-artifact.md"
+      )
+
+    assert env["FOREMAN_ARTIFACT_PATH"] == "/tmp/foreman-artifact.md"
+    assert env["FOREMAN_WORKTREE"] == "1"
+    assert env["FOREMAN_EXPECTED_BRANCH"] == "foreman/run-1"
+    refute Map.has_key?(env, "ENSEMBLE_USE_STACKED_PRS")
+    refute Map.has_key?(env, "STACKED_PRS")
+  end
+
+  test "on_success cleanup does not run on stack PR failure paths" do
+    test_pid = self()
+
+    Application.put_env(:foreman_server, :worktree_clean_fun, fn _request ->
+      send(test_pid, {:ordering, :cleanup})
+      :ok
+    end)
+
+    assert :ok =
+             RunExecutor.__cleanup_run_worktree_for_test__(
+               state_with_destructive_cleanup(:on_success),
+               :failure
+             )
+
+    assert drain_ordering() == []
+  end
+
   defp restore_env(key, nil), do: Application.delete_env(:foreman_server, key)
   defp restore_env(key, value), do: Application.put_env(:foreman_server, key, value)
 
@@ -331,6 +453,7 @@ defmodule ForemanServer.Workflow.RunExecutorStackPRTest do
       run_id: "run-1",
       task: %{task_id: "task-1", project_id: "project-1", provider_tracked: false},
       source: :task,
+      plan_context: nil,
       run_base_branch: {:ok, "main"},
       stack_pr_ancestry: nil,
       stack_prs_created?: false
@@ -348,6 +471,32 @@ defmodule ForemanServer.Workflow.RunExecutorStackPRTest do
         },
         stack_prs_created?: true
     }
+  end
+
+  defp state_with_destructive_cleanup(cleanup) do
+    Map.merge(state(), %{
+      phase_specs: [],
+      completed: [],
+      run_worktree: %{
+        cleanup: cleanup,
+        operation_id: "wt-run-1",
+        project_id: "project-1",
+        project_root: "/tmp/project-1"
+      }
+    })
+  end
+
+  defp drain_ordering, do: drain_ordering([])
+
+  defp drain_ordering(acc) do
+    receive do
+      {:ordering, :create} -> drain_ordering([{:create} | acc])
+      {:ordering, :record, status, value} -> drain_ordering([{:record, status, value} | acc])
+      {:ordering, :cleanup, run_id} -> drain_ordering([{:cleanup, run_id} | acc])
+      {:ordering, :cleanup} -> drain_ordering([{:cleanup} | acc])
+    after
+      0 -> Enum.reverse(acc)
+    end
   end
 
   defp worktree_record do
