@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-05uw"
+  ],
+  "blocks": [],
+  "closed_at": "2026-08-16T22:57:19.748514Z",
+  "close_reason": "TRD-013-TEST verified: jido_harness_integration_test.exs 5/5 (RunResult end-to-end coverage).",
+  "created": "2026-08-16T18:24:53.197675Z",
+  "description": "TRD-013-TEST: Verify integration test coverage (3h)\nValidates PRD ACs: AC-016-010-1, AC-016-010-2, AC-016-010-3\n[verifies: TRD-013]",
+  "id": "foreman-h7z1",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration:task:TRD-013-TEST] TRD-013-TEST: Verify integration test coverage (3h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

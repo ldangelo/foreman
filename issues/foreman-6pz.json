@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-fal",
+    "foreman-hqp"
+  ],
+  "blocks": [
+    "foreman-exi",
+    "foreman-hzd",
+    "foreman-r5o"
+  ],
+  "closed_at": "2026-08-07T00:34:15.313220Z",
+  "close_reason": "Verified TRD-017 set_priority/3 against checkpoint b774734d: it already satisfies AC-009-5 by consuming the cached database_path from project config, invoking br update --priority \u003clevel\u003e through the runner, validating levels in {0..4} before any br invocation/argv construction, and returning INVALID_PRIORITY as a ProviderError without calling br for out-of-range levels; I added 3 new set_priority tests covering separate low/high invalid priorities, br failure envelope mapping, and cached database_path passthrough without Path.expand re-expansion, and all targeted set_priority/provider tests now pass.",
+  "created": "2026-08-06T19:18:41.722020Z",
+  "description": "## Task: TRD-017\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-017\nPRD Reference: #req-002\nSatisfies: REQ-002\nPRD ACs: AC-002-1, AC-009-5, AC-019-1\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-010, TRD-023",
+  "id": "foreman-6pz",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-017] Implement `ForemanServer.TaskProviders.BeadsAdapter.set_priority/3`: invokes `br update --priority \u003clevel\u003e`; validates `\u003clevel\u003e` is in `{0..4}` before constructing argv. **AC-009-5 — consumed cached path**: the `database_path` for `--db` is consumed from the project registration's cached expanded absolute path established once on `project.register` / `project.update` (TRD-023); per-invocation `Path.expand/1` is NOT repeated. (No...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-nlrv"
+  ],
+  "blocks": [
+    "foreman-36ph",
+    "foreman-7b8b",
+    "foreman-88us",
+    "foreman-i2yk"
+  ],
+  "created": "2026-10-16T00:05:23.419202Z",
+  "description": "## Task: TRD-002\nTRD Reference: docs/TRD/TRD-2026-44b49f94-beads-watcher-model-preflight.md#trd-002\nPRD Reference: docs/PRD/PRD-2026-44b49f94-beads-watcher-model-preflight.md#req-007\n\n--- PRD Context ---\n**Requirement REQ-007**: Catalog unavailability must not read as \"model not found\"\nCatalog unavailability must not read as \"model not found\" Priority: Should A failed, timed-out, or unreadable catalog query is not evidence that a model is absent. Reporting it as absence turns an infrastructure problem into a false statement about the workflow, and pushes debugging toward the wrong artifact.\n\n**Acceptance Criteria:**\n- AC-007-1: Given a catalog query that cannot be completed | When preflight runs | Then the failure names the query as the problem, not the model\n- AC-005-1: Given a preflight failure | When the run is inspected afterward | Then the record contains the phase name, the declared model string exactly as written, the resolved provider, and the failure class\nSatisfies: REQ-007\nPRD ACs: AC-007-1, AC-005-1\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-001",
+  "id": "foreman-l9d3",
+  "labels": [
+    "foreman-exec"
+  ],
+  "priority": 2,
+  "status": "open",
+  "title": "[trd:trd-2026-44b49f94-beads-watcher-model-preflight:task:TRD-002] - [ ] **TRD-002**: Preserve the `catalog_query_failed` vs `model_not_found` split from `pi_model_exists?/1` through `phase_provider_and_model_check/2` into the run's terminal reason, with `{phase_name, provider, model_or_nil, reason}` carried end-to-end. (2h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

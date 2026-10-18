@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-6pz"
+  ],
+  "blocks": [
+    "foreman-r5o"
+  ],
+  "closed_at": "2026-08-07T00:59:29.770418Z",
+  "close_reason": "Added TRD-017-TEST set_priority coverage for happy-path priorities 2/0/4, INVALID_PRIORITY pre-argv validation for -1 and 5, CodeMap-mapped br failure handling, and AC-009-5 cached database_path routing via Registry; verified with targeted beads adapter suite passing 25 tests, 0 failures.",
+  "created": "2026-08-06T19:18:42.442459Z",
+  "description": "## Test Task: TRD-017-TEST\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-017-test\nPRD Reference: #req-002\nVerifies Task: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-017\nVerifies: TRD-017\nSatisfies: REQ-002\nPRD ACs Proven: AC-002-1, AC-009-5, AC-019-1\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-017",
+  "id": "foreman-hzd",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-017-TEST] set_priority tests: `br update --priority \u003clevel\u003e`; rejects out-of-range priorities BEFORE constructing argv; success returns `{:ok, %Issue{priority: \u003clevel\u003e}}`; **AC-009-5 — absolute path consumed**: the `database_path` argv element is the cached absolute path established at registration (TRD-023, TRD-023-TEST); the `--db` argv element matches the absolute path the test pre-registers via `Registry.register_for_project(proj...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

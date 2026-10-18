@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-01T13:23:21.158689Z",
+  "close_reason": "Already deleted per AGENTS.md line 720: InboxThread was unreachable, removed. Fix was shipped with TRD-2026-d306444f PR-3 phase-commit-control.",
+  "created": "2026-08-30T15:54:35.804922Z",
+  "description": "ForemanServer.Aggregates.InboxThread is unreachable: no CommandRouter clause,\nno callers, no projection, no read surface. Any `inbox.send` dispatch raises.\n\nEvidence:\n  * command_router.ex:571-588 -- aggregate_module_for/1 has clauses for project,\n    task, run, worker, phase, recovery, pr_association, beads_db_lease,\n    run_slots, vcs_operation, vcs, scheduler_intent, migration, blocking, work.\n    There is NO \"inbox:\" clause and NO catch-all (line 589 is `end`), so\n    dispatching aggregate_id \"inbox:\u003crun_id\u003e\" raises FunctionClauseError.\n  * Repo-wide grep: zero callers of \"inbox.send\" in lib/ or test/. The aggregate\n    handles inbox.send and inbox.delivery.update (inbox_thread.ex:68,83) and\n    applies InboxMessageAppended / InboxDeliveryUpdated (:25,:36).\n  * projection_store.ex has no InboxMessageAppended handler.\n  * No HTTP route and no MCP tool exposes a per-run inbox.\n\nDo not confuse this with ForemanServer.Inbox.SharedInbox, which is live and does\nsomething different: ingestion of external items (attach bridge, trigger\npoller). InboxThread is a per-run message thread.\n\nThis is the AGENTS.md 5.3 foreman_queue_status pattern -- advertised for its\nentire life with no implementation, where the failure is indistinguishable from\na caller mistake.\n\nDiscovered while implementing TRD-2026-d306444f PR 3, whose REQ-007 assumed this\ninbox was working (\"targets the existing run-scoped operator inbox\"). PR 3 was\ndropped on that basis; see foreman-w9pr-style annotations in the PRD/TRD.\n\nFixing means deciding first: either wire the aggregate (router clause +\nprojection + read surface) or DELETE it. Per AGENTS.md 5.5 a registry and its\nimplementations must not be able to disagree silently -- an aggregate that\ncannot be routed is exactly that disagreement. Leaving it dormant is what let a\nPRD cite it as existing infrastructure.",
+  "id": "foreman-q5bm",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "InboxThread aggregate is unreachable: no router clause, no callers, no read path",
+  "type": "bug",
+  "updated_at": "2026-09-01T13:23:21.158943Z"
+}

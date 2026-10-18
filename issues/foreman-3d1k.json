@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-9q3j"
+  ],
+  "blocks": [],
+  "closed_at": "2026-08-16T19:15:58.920571Z",
+  "close_reason": "TRD-002-TEST complete: 25/25 tests pass in test/foreman_server/agent_runtime/jido_harness/ (run_result_test: 14, error_codes_test: 11). ErrorCodes.map/1 returns {:error, code} per TRD-002 AC; RunResult.normalize/1 delegates without double-wrapping; defensive nil-error returns {:error, :unknown_error}.",
+  "created": "2026-08-16T18:23:24.779685Z",
+  "description": "TRD-002-TEST: Verify RunResult and ErrorCodes normalization (3h)\nTarget: test/foreman_server/agent_runtime/jido_harness/run_result_test.exs (new), test/foreman_server/agent_runtime/jido_harness/error_codes_test.exs (new)\nValidates PRD ACs: AC-016-002-3, AC-016-002-4, AC-016-008-1, AC-016-008-2\n[verifies: TRD-002]",
+  "id": "foreman-3d1k",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration:task:TRD-002-TEST] TRD-002-TEST: Verify RunResult and ErrorCodes normalization (3h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

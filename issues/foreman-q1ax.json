@@ -1,0 +1,24 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-ha5w",
+    "foreman-p6lq"
+  ],
+  "blocks": [
+    "foreman-d358",
+    "foreman-k1ag",
+    "foreman-tqeb",
+    "foreman-zpty"
+  ],
+  "closed_at": "2026-08-16T19:15:58.692514Z",
+  "close_reason": "TRD-003 complete: JidoHarnessAdapter implements BackendAdapter with name(:jido_harness), capabilities, available?/0, and execute/2. Driver.run/3 wraps Jido.Harness.run/3 with telemetry. execute/2 enforces: unknown provider → :unsupported_provider; disabled flag → :backend_unavailable; per-provider readiness via ReadinessCheck.installed?(provider) → :backend_unavailable. 13/13 tests pass including per-provider availability and disabled-flag gating.",
+  "created": "2026-08-16T18:23:24.413827Z",
+  "description": "TRD-003: Implement JidoHarnessAdapter (5h)\nTarget: lib/foreman_server/agent_runtime/adapters/jido_harness_adapter.ex (new)\nValidates PRD ACs: AC-016-002-1, AC-016-002-2, AC-016-002-3, AC-016-002-4, AC-016-004-1, AC-016-004-2\nImplementation AC:\n- Given JidoHarnessAdapter.execute(%{prompt: p, context: %{provider: :pi}}, []) is called, when Jido.Harness.run/3 returns a completed result, then the adapter returns {:ok, text, %{provider: :pi}}.\n- Given :pi is not installed, when JidoHarnessAdapter.execute/2 is called, then the adapter returns {:error, :backend_unavailable} (via available?/0 check).\n- Given the :claude provider is configured but not installed, when JidoHarnessAdapter.execute/2 is called with provider: :claude, then the adapter returns {:error, :backend_unavailable}.\n- Given a run exceeds timeout_ms, when JidoHarnessAdapter.execute/2 is called, then it returns {:error, :timeout} and emits a [:foreman, :dispatch, :run, :stop] event with status: :error.\n[depends: TRD-001]",
+  "id": "foreman-q1ax",
+  "labels": [],
+  "priority": 1,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration:task:TRD-003] TRD-003: Implement JidoHarnessAdapter (5h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-54zt"
+  ],
+  "blocks": [
+    "foreman-btpo"
+  ],
+  "created": "2026-10-16T00:05:26.416574Z",
+  "description": "## Test Task: TRD-010-TEST\nTRD Reference: docs/TRD/TRD-2026-44b49f94-beads-watcher-model-preflight.md#trd-010-test\nPRD Reference: docs/PRD/PRD-2026-44b49f94-beads-watcher-model-preflight.md#req-005\n\n--- PRD Context ---\n**Requirement REQ-005**: Preflight failure evidence is complete without re-running\nPreflight failure evidence is complete without re-running Priority: Must\n\n**Acceptance Criteria:**\n- AC-005-1: Given a preflight failure | When the run is inspected afterward | Then the record contains the phase name, the declared model string exactly as written, the resolved provider, and the failure class\nVerifies Task: docs/TRD/TRD-2026-44b49f94-beads-watcher-model-preflight.md#trd-010\nVerifies: TRD-010\nSatisfies: REQ-005\nPRD ACs Proven: AC-005-1\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-010",
+  "id": "foreman-7bm7",
+  "labels": [
+    "foreman-exec"
+  ],
+  "priority": 2,
+  "status": "open",
+  "title": "[trd:trd-2026-44b49f94-beads-watcher-model-preflight:task:TRD-010-TEST] - [ ] **TRD-010-TEST**: No new code test; the artifact is the reproduction record attached to this document's changelog. (0.5h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

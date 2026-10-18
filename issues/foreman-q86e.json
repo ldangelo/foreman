@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-h1vu",
+    "foreman-qd0o",
+    "foreman-u8m7"
+  ],
+  "closed_at": "2026-08-12T05:20:42.692603Z",
+  "close_reason": "Implemented ForemanServer.TaskProviders.BeadsOrphanJanitor GenServer (commit 167a1693): init/1 resolves JSONL path via BrRunner.cmd({:where, ...}, ...), schedules first scan after grace_ms via Process.send_after(self(), :scan, grace_ms), subsequent scans every scan_interval_ms. Per-entry age gate enforced in age_gate/4 (now_ms - linked_at_ms \u003c grace_ms → retain with reason age_young; missing/malformed linked_at → retain with reason no_linked_at). Three-way classification: no-task → close with transition_comment 'foreman-orphan:no-task'; closed/failed task → close with 'foreman-orphan:terminal-task'; active task → retain with reason active_task. Untagged beads NEVER touched (untagged counter incremented). Telemetry events: :start, :scan_started, :scan_completed, :retained, :closed, :error. Adapter close failures treated as transient retain. PR-3 wiring (per-project supervision via Application.maybe_beads_orphan_janitor_child/0) is dispatched as TRD-014-TASK. 16 passing tests in beads_orphan_janitor_test.exs cover AC-023-1 (grace-window, added in commit 8472d33f) through AC-023-4.",
+  "created": "2026-08-11T14:16:23.109962Z",
+  "description": "## Task: TRD-013-TASK\nTRD Reference: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-013-task\nPRD Reference: docs/PRD/PRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#req-023\nSatisfies: REQ-023\nPRD ACs: AC-023-1, AC-023-2, AC-023-3, AC-023-4\nTarget File: packages/foreman_server/lib/foreman_server/task_providers/beads_orphan_janitor.ex\nActions:\n\nImplementation AC:\n\nDependencies: ",
+  "id": "foreman-q86e",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-81315f37-atomic-beads-task-create-and-watcher:task:TRD-013-TASK] TRD-013-TASK — Implement `ForemanServer.TaskProviders.BeadsOrphanJanitor` — supervised GenServer; one process per registered project. State shape: `%{project_id, jsonl_path, grace_ms, scan_interval_ms}`. On `init/1`: resolve JSONL path; the first scan happens after `@grace_ms` (default 300s) to avoid racing the synchronous hook on first boot; subsequent scans on `@scan_interval_ms` (default 60s). The scan loop: read…",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,25 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-ke8j",
+    "foreman-thjd"
+  ],
+  "blocks": [
+    "foreman-1rd3",
+    "foreman-2ya3",
+    "foreman-j1es",
+    "foreman-mnos",
+    "foreman-qiis"
+  ],
+  "closed_at": "2026-08-30T15:41:09.974463Z",
+  "close_reason": "Landed in f3ab6811 (TRD-2026-d306444f PR 2)",
+  "created": "2026-08-30T15:08:47.774339Z",
+  "description": "Satisfies REQ-006 (AC-006-1/2/3). Replaces the raise at interpreter.ex:419-422 with a durable warning emitted from RunExecutor reading CommitDeferral.pending_phase/1. Warning fires on the manifest-shape path AND when a run defers then fails before any committing phase; NO warning when every deferral was absorbed. REQ-006 is durability; REQ-007 is run-scoped visibility — keep them separate. (3h)",
+  "id": "foreman-rpyx",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "TRD-009: Replace the never-committed raise with a run-terminal durable warning",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

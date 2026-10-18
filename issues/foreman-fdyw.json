@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-ha5w"
+  ],
+  "blocks": [
+    "foreman-5ob2"
+  ],
+  "closed_at": "2026-08-16T18:40:48.802991Z",
+  "close_reason": "TRD-001 complete: vendored jido_harness (SHA 8bf0d52f, Apache-2.0), wired into foreman_server, 107 upstream tests pass, smoke test passes against Application.put_env stub",
+  "created": "2026-08-16T18:23:23.106723Z",
+  "description": "TRD-001: Fork and vendor jido_harness as packages/jido_harness (4h)\nTarget: packages/jido_harness/{mix.exs,lib/,config/,test/,deps/} (new directory tree)\nValidates PRD ACs: AC-016-001-1, AC-016-001-2, AC-016-001-3\nImplementation AC:\n- Given packages/jido_harness/ is populated, when mix deps.get runs in packages/jido_harness, then all dependencies resolve without network access to hex.pm (vendored deps directory is committed).\n- Given the upstream upstream git ref is pinned, when git diff --stat is run against the pin, then only intentional changes are visible.\n- Given a new upstream release, when the team runs mix jido_harness.sync, then the local archive is updated and mix test reports green.\n[depends: none]",
+  "id": "foreman-fdyw",
+  "labels": [],
+  "priority": 1,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration:task:TRD-001] TRD-001: Fork and vendor jido_harness as packages/jido_harness (4h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

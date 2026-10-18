@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-ku3"
+  ],
+  "blocks": [
+    "foreman-cid",
+    "foreman-hqp"
+  ],
+  "closed_at": "2026-08-06T21:05:07.027477Z",
+  "close_reason": "config/test.exs: br_runner resolves to BrRunnerMock in test env",
+  "created": "2026-08-06T19:17:50.023667Z",
+  "description": "## Test Task: TRD-030-TEST\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-030-test\nPRD Reference: #req-006\nVerifies Task: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-030\nVerifies: TRD-030\nSatisfies: REQ-006\nPRD ACs Proven: AC-006-1\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-030",
+  "id": "foreman-pr7",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-030-TEST] config/test.exs tests: `Application.get_env(:foreman_server, :br_runner)` resolves to `ForemanServer.TaskProviders.BrRunnerMock` in test env",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

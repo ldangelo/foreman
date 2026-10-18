@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-mnos"
+  ],
+  "blocks": [
+    "foreman-1rd3"
+  ],
+  "closed_at": "2026-08-30T15:41:10.524773Z",
+  "close_reason": "Landed in f3ab6811 (TRD-2026-d306444f PR 2)",
+  "created": "2026-08-30T15:08:48.146486Z",
+  "description": "Verifies TRD-010. Refusal ONLY for the unsatisfiable combinations. (2h)",
+  "id": "foreman-8ddt",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "TRD-010-TEST: Tests crossing all four cleanup modes with absorbed and never-absorbed deferrals",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

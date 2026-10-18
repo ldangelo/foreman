@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-2ya3"
+  ],
+  "blocks": [
+    "foreman-1rd3"
+  ],
+  "closed_at": "2026-08-30T15:55:15.339510Z",
+  "close_reason": "Dropped: rests on inbox.send, which cannot be dispatched or read. InboxThread has no CommandRouter clause (command_router.ex:571-588, no catch-all), zero callers, no InboxMessageAppended projection, no per-run read surface. Tracked as foreman-q5bm. REQ-007 is Should/value-3; REQ-006's durable warning shipped in PR 2 (f3ab6811) and does not depend on the inbox. See the DROPPED note in docs/TRD/TRD-2026-d306444f-phase-commit-control.md PR 3.",
+  "created": "2026-08-30T15:08:48.377532Z",
+  "description": "Verifies TRD-011. (1.5h)",
+  "id": "foreman-hka9",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "TRD-011-TEST: Tests: notice present for deferral, absent for commit, dispatch failure is non-fatal",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

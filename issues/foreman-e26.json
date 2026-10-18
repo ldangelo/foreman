@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-ri0"
+  ],
+  "blocks": [
+    "foreman-cid"
+  ],
+  "closed_at": "2026-08-06T21:36:54.313931Z",
+  "close_reason": "SystemBrRunner tests: async false; shell quoting + absolute db path round-trip; real timeout escalation drives SIGTERM(143)/SIGKILL(137) via slow fake br; temp files removed; leaked-temp telemetry fires",
+  "created": "2026-08-06T19:17:49.693149Z",
+  "description": "## Test Task: TRD-004-TEST\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-004-test\nPRD Reference: #req-009\nVerifies Task: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-004\nVerifies: TRD-004\nSatisfies: REQ-009\nPRD ACs Proven: AC-006-1, AC-009-1, AC-009-2, AC-009-3, AC-009-4\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-004",
+  "id": "foreman-e26",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-004-TEST] SystemBrRunner tests: shell_quote with whitespace, single-quote, double-quote, `;`, `\u0026`, `|`; absolute path with spaces passes through unchanged; SIGTERM after timeout, SIGKILL after 5s; `Port.info/2` returns the OS PID; temp file removed in `try/after`; leaked-temp telemetry event fires when leak is forced",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

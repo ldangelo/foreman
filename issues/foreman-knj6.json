@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-10T02:44:14.234531Z",
+  "close_reason": "done",
+  "created": "2026-09-01T20:56:49.761011Z",
+  "description": "Test v11 - verify no timeout on TRD phases",
+  "id": "foreman-knj6",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-01T21:01:36Z"
+    }
+  ],
+  "priority": 0,
+  "status": "closed",
+  "title": "Add stack_pr phase tag v11",
+  "type": "feature",
+  "updated_at": "2026-09-10T02:44:14.234662Z"
+}

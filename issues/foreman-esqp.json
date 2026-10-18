@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-10T02:44:06.517872Z",
+  "close_reason": "done",
+  "created": "2026-09-01T21:46:24.382686Z",
+  "description": "",
+  "id": "foreman-esqp",
+  "labels": [],
+  "priority": 1,
+  "status": "closed",
+  "title": "Implement stacked PR phase tag",
+  "type": "feature",
+  "updated_at": "2026-09-10T02:44:06.518015Z"
+}

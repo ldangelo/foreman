@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-08-17T17:24:36.815830Z",
+  "description": "Verify --foreman flag: after phase 1 of any curated workflow, git log shows exactly one commit per phase checkpoint, pushed to origin.",
+  "id": "foreman-k0e5.4.2",
+  "labels": [],
+  "parent": "foreman-k0e5.4",
+  "priority": 2,
+  "status": "deferred",
+  "title": "TRD-006-TEST: Skill-Based Phase Checkpointing test",
+  "type": "task",
+  "updated_at": "2026-09-16T19:24:41.184750Z"
+}

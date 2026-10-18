@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-67i"
+  ],
+  "blocks": [
+    "foreman-cid"
+  ],
+  "closed_at": "2026-08-06T20:59:22.138706Z",
+  "close_reason": "ConcurrencyLimiter: 4 concurrent acquires succeed; 5th times out to BR_TIMEOUT_QUEUE; release frees slot",
+  "created": "2026-08-06T19:17:49.869444Z",
+  "description": "## Test Task: TRD-008-TEST\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-008-test\nPRD Reference: #req-010\nVerifies Task: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-008\nVerifies: TRD-008\nSatisfies: REQ-010\nPRD ACs Proven: AC-010-1, AC-010-2\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-008",
+  "id": "foreman-mnr",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-008-TEST] ConcurrencyLimiter tests: 4 concurrent acquires succeed; 5th acquires with timeout_ms triggers `BR_TIMEOUT_QUEUE`; `release/1` frees a slot; per-call timeout is independent of acquire timeout",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

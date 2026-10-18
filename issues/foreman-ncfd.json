@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-10-09T02:17:47.761330Z",
+  "close_reason": "Fixed: aggregate widens max_iterations on sandbox provision (resume)",
+  "created": "2026-10-08T17:00:42.957627Z",
+  "description": "Found while testing push+resume. Aggregates.Jobsite.require_within_iteration_limit/2 compares the dispatched iteration index to state.max_iterations (set once from JobsiteStarted). Executor.resume_from_state computes max(agg_state.max_iterations, resume_index) for its own loop, but the aggregate still rejects iteration.start for index \u003e max, so a jobsite paused after its last iteration (iteration_index == max) fails on resume with {:iteration_limit_exceeded, N}. NOT yet shown reachable by a real operator: a pause only takes effect between steps, so it needs a pause landing after the final iteration completes and before the commit step. Repro: run_async with max_iterations 3, no sleeping agent, pause quickly, resume. Decide: resume should skip straight to commit/release when iteration_index \u003e= max_iterations.",
+  "id": "foreman-ncfd",
+  "labels": [],
+  "priority": 3,
+  "status": "closed",
+  "title": "Jobsite resume: resuming a jobsite paused at/after max_iterations is rejected with iteration_limit_exceeded",
+  "type": "bug",
+  "updated_at": "2026-10-09T02:17:47.761500Z"
+}

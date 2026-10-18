@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-m73",
+    "foreman-ri0"
+  ],
+  "blocks": [
+    "foreman-mt4"
+  ],
+  "closed_at": "2026-08-07T06:41:06.514484Z",
+  "close_reason": "TRD-031 architecture test: AST scan of lib/foreman_server/ for System.cmd('br', ...) calls; only SystemBrRunner uses Port.open (no System.cmd); the moduledoc reference is a comment / scanner pattern-matches {:__aliases__, _, [:System]} AST node; fixture test verifies the collector detects a System.cmd('br', ...) call; 218 tests pass",
+  "created": "2026-08-06T19:17:50.944788Z",
+  "description": "## Task: TRD-031\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-031\nPRD Reference: #req-013\nSatisfies: REQ-013\nPRD ACs: AC-013-1, AC-013-3\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-004",
+  "id": "foreman-foi",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-031] Architecture test (REQ-013-1): AST scan of `lib/foreman_server/` for `System.cmd(\"br\"` / `System.cmd(\"br \",` / `\\\"br \\\"` text patterns (via `ripgrep` AST or `:syntactic_search` if AST-aware; otherwise ripgrep with explicit allow-list exclusion for `system_br_runner.ex`); allows exactly one match — the `ForemanServer.TaskProviders.SystemBrRunner.cmd/3` body; fails on any other match with offending file/line",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

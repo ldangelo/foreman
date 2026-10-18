@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-6pmz"
+  ],
+  "blocks": [
+    "foreman-w9us"
+  ],
+  "closed_at": "2026-09-13T15:59:53.446731Z",
+  "close_reason": "Added dedicated auto-approval coverage: verifies the create+approve command pair (matching aggregate_id, task_id, command_id derived with :auto-approve suffix) with zero operator-path calls, and that [:watcher, :dispatch_and_approve] telemetry carries bead_id+task_id.",
+  "created": "2026-09-12T21:23:58.444898Z",
+  "description": "## Test Task: TRD-007-TEST\nTRD Reference: docs/TRD/TRD-2026-d99cd90d-beads-primary-task-interface.md#trd-007-test\nPRD Reference: docs/PRD/PRD-2026-d99cd90d-beads-primary-task-interface.md#req-003\n\n--- PRD Context ---\n**Requirement REQ-003**: Status-Gated Import and Auto-Approval\nStatus-Gated Import and Auto-Approval Priority: Must | Complexity: High | Depends on: REQ-001 `BeadsWatcher` creates and immediately approves a Foreman task only when a bead's status is, or transitions to, `open`. `draft` (backlog) produces no Foreman task or side effect of any kind. processes that line, then no Foreman task is created and no entry is recorded that would block a later transition from being treated as new. line), when the watcher processes it, then a Foreman task is created and approved as a single effective step from the operator's perspective. `draft`), when the watcher processes that line, then the same create-and-approve happens immediately — `open` is unconditionally the trigger regardless of path.\n\n**Acceptance Criteria:**\n- AC-003-2: Given a bead later transitions `draft -\u003e open` (a new JSONL\nVerifies Task: docs/TRD/TRD-2026-d99cd90d-beads-primary-task-interface.md#trd-007\nVerifies: TRD-007\nSatisfies: REQ-003\nPRD ACs Proven: AC-003-2\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-007",
+  "id": "foreman-cvf5",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-d99cd90d-beads-primary-task-interface:task:TRD-007-TEST] - [ ] **TRD-007-TEST**: Test a bead transitioning to `open` results in a created-and-approved task with no separate operator action Validates PRD ACs: AC-003-2 (1h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

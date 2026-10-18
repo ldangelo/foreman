@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-08-31T02:14:28.046510Z",
+  "description": "Found while rejecting a review claim on PR #424 (which alleged cleanup: always DESTROYS uncommitted deferred work -- it does not).\n\nVcsAdapter.Default.clean_worktree/2 runs `git worktree remove` WITHOUT --force (default.ex:193), unlike default.ex:115 which does pass it. Verified against real git: unforced removal of a dirty worktree exits 128 with 'contains modified or untracked files' and the files are preserved.\n\nSo the work is safe -- that part is correct and deliberate. The residual: clean_worktree returns {:error, {:git_worktree_clean_failed, code, output}} and the only trace is a VcsOperationFailed event. The worktree stays on disk indefinitely and the run does not report that cleanup did not happen. An operator running `cleanup: always` with a phase that deferred work, whose later phase failed, accumulates worktrees with no signal beyond an event nobody reads.\n\nPre-existing and independent of the commit: tag -- deliberately NOT widened into PR #424.\n\nQuestion to settle first: is preserving the work and failing quietly the intended posture, or should the run surface a warning naming the retained path? RunExecutor.warn_uncommitted_work/1 already warns about uncommitted work at run end; the retained-worktree path is arguably the same operator-facing fact and could ride the same channel.\n\nEvidence: default.ex:171-214 (clean_worktree), default.ex:115 (the --force contrast), run_executor.ex:2046 (cleanup_run_worktree/2).\n\n---\nRECOVERED 2026-08-30 after SQLite b-tree corruption in .beads/beads.db (pages 3383-3385 multiply-referenced). This issue's row sat on a destroyed page and did not survive `sqlite3 .recover`; body restored verbatim from the git-tracked issues.jsonl at 45ff4d78. Issue ID differs from the original.",
+  "id": "foreman-gr27",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-15T22:11:17Z"
+    }
+  ],
+  "priority": 3,
+  "status": "deferred",
+  "title": "A dirty worktree survives cleanup but leaks: clean_worktree failure is not surfaced to the run",
+  "type": "bug",
+  "updated_at": "2026-09-16T19:24:53.916896Z"
+}

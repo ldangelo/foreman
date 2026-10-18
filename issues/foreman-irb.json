@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-sg8"
+  ],
+  "blocks": [
+    "foreman-r5o"
+  ],
+  "closed_at": "2026-08-07T02:23:38.596301Z",
+  "close_reason": "reopen/3 now consumes transition_comment, argv includes --transition-comment, tests cover success ISSUE_NOT_FOUND validation ALREADY_OPEN blank comment cached path and zero direct callers, targeted mix test passed 34 tests",
+  "created": "2026-08-06T19:18:42.391568Z",
+  "description": "## Test Task: TRD-016-TEST\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-016-test\nPRD Reference: #req-017\nVerifies Task: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-016\nVerifies: TRD-016\nSatisfies: REQ-017\nPRD ACs Proven: AC-017-2, AC-009-5, AC-019-1\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-016",
+  "id": "foreman-irb",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-016-TEST] reopen tests: success returns `{:ok, %Issue{status: \"open\"}}`; uses the transition-comment supplied by the caller (BootReconciliation supplies `\"foreman-run-reconciled\"`); non-already_closed errors route through CodeMap; test asserts reopen/3 has only ONE in-tree caller (`Workflow.BootReconciliation`); **AC-009-5 — absolute path consumed**: the `database_path` argv element is the cached absolute path established at registra...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

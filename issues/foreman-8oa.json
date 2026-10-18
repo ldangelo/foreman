@@ -1,0 +1,27 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-rfr"
+  ],
+  "blocks": [
+    "foreman-vxc"
+  ],
+  "closed_at": "2026-08-17T00:11:50.625167Z",
+  "close_reason": "TRD-007-TEST-TEST-S1 verified: project_controller_test.exs covers wrong_expected_version -\u003e 409 version_conflict mapping on the actual mutation surface.",
+  "created": "2026-08-07T18:19:27.375673Z",
+  "description": "## Synthesized Test Task: TRD-007-TEST-TEST-S1\nDerived from a nested test sub-item of TRD-007-TEST (no explicit TRD-NNN-TEST task existed).\nVerifies Task: TRD-007-TEST\nVerifies: TRD-007-TEST\nSatisfies: REQ-002\nTest objective: Assert: HTTP 409 `version_conflict` mapping when the actor's bounded retry path exhausts on `wrong_expected_version` (AC-003-4; controller-rendering only — the actor contract is verified by TRD-024-TEST). The controller rendering test stubs the gateway to return `{:error, {:wrong_expected_version, current_version}}` (matching the actor contract from TRD-024) and asserts the controller renders `409 Conflict` with body containing `code: \"version_conflict\"` and `current_version: \u003cpropagated\u003e` (per PRD AC-003-4 — field name `code`, not `error`) — explicitly NOT a projection lookup (the test does not call `ProjectionStore.get_project/1` and the controller does not take a projection read for the version).\nTarget Files: \nParent impl task: TRD-007-TEST",
+  "id": "foreman-8oa",
+  "labels": [],
+  "comments": [
+    {
+      "text": "Added CommandController gateway module injection via Application.get_env with ForemanServer.CommandGateway default; added controller test stub returning wrong_expected_version 7. Verified with mix test test/foreman_server_web/controllers/command_controller_test.exs in packages/foreman_server: 10 tests, 0 failures; response asserted HTTP 409 with code version_conflict and current_version 7.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-08T00:23:27Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-002184c6-projects-crud:task:TRD-007-TEST-TEST-S1] Assert: HTTP 409 `version_conflict` mapping when the actor's bounded retry path exhausts on `wrong_expected_version` (AC-003-4; controller-rendering only — the actor contract is verified by TRD-024-TEST). The controller rendering test stubs the gateway to return `{:error, {:wrong_expected_version, current_version}}` (matching the actor contract from TRD-024) and asserts the controller renders `409 Conflict` with body containing `...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

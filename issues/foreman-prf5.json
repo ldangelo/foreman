@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-15T15:50:38.763587Z",
+  "close_reason": "done",
+  "created": "2026-09-03T04:12:58.518639Z",
+  "description": "When a run is cancelled via 'foreman run cancel', the task's status remains 'in_progress' even though the run is now 'cancelled'. The task can't be re-approved because it expects 'open' or 'ready' status, requiring a 'foreman task retry' instead of just re-approving. Expected: cancelling a run should transition the task back to 'ready' so it can be re-approved directly.",
+  "id": "foreman-prf5",
+  "labels": [],
+  "priority": 1,
+  "status": "closed",
+  "title": "Cancelled runs leave task status as in_progress",
+  "type": "bug",
+  "updated_at": "2026-09-15T15:50:38.763755Z"
+}

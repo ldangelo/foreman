@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-95pt"
+  ],
+  "blocks": [
+    "foreman-btpo"
+  ],
+  "created": "2026-10-16T00:05:26.068705Z",
+  "description": "## Test Task: TRD-009-TEST\nTRD Reference: docs/TRD/TRD-2026-44b49f94-beads-watcher-model-preflight.md#trd-009-test\nPRD Reference: docs/PRD/PRD-2026-44b49f94-beads-watcher-model-preflight.md#req-008\n\n--- PRD Context ---\n**Requirement REQ-008**: Bead types outside the dispatch-gated set are explicitly triaged\nBead types outside the dispatch-gated set are explicitly triaged Priority: Should\n\n**Acceptance Criteria:**\n- AC-008-2: Given an operator adds a new workflow | When eligibility is evaluated | Then the mapping is complete by construction rather than by a hand-maintained list that can go stale\nVerifies Task: docs/TRD/TRD-2026-44b49f94-beads-watcher-model-preflight.md#trd-009\nVerifies: TRD-009\nSatisfies: REQ-008\nPRD ACs Proven: AC-008-2\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-009",
+  "id": "foreman-03wi",
+  "labels": [
+    "foreman-exec"
+  ],
+  "priority": 2,
+  "status": "open",
+  "title": "[trd:trd-2026-44b49f94-beads-watcher-model-preflight:task:TRD-009-TEST] - [ ] **TRD-009-TEST**: Assert the report is complete over the bundled set and that adding a manifest with a new `task_types:` entry appears without touching the reporter. (1h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

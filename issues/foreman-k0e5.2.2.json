@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-08-17T17:23:59.643089Z",
+  "description": "Smoke test foreman run submit: submit a run, verify 200 response with run_id, verify run appears in foreman run list.",
+  "id": "foreman-k0e5.2.2",
+  "labels": [],
+  "parent": "foreman-k0e5.2",
+  "priority": 2,
+  "status": "deferred",
+  "title": "TRD-002-TEST: foreman run submit smoke test",
+  "type": "task",
+  "updated_at": "2026-09-16T19:24:43.727166Z"
+}

@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-1rd3"
+  ],
+  "closed_at": "2026-08-30T15:20:18.087742Z",
+  "close_reason": "Landed in e7f89e82 (TRD-2026-d306444f PR 1)",
+  "created": "2026-08-30T15:08:47.657498Z",
+  "description": "Satisfies REQ-001/REQ-002 (AC-001-1/2, AC-002-1/2). A present tag is boolean, not string. An absent tag leaves NO :commit key in the normalized spec — it is neither synthesized as true nor treated as false — yet that phase still commits. This is the distinction the whole feature rests on. (1.5h)",
+  "id": "foreman-r7nz",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "TRD-013: Test declaration and default semantics: boolean typing, and absent is not backfilled",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

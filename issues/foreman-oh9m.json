@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-15T15:07:23.130589Z",
+  "close_reason": "scaffold corrupted, recreating",
+  "created": "2026-08-15T15:06:16.267606Z",
+  "description": "PR 2 of TRD: TRD: Foreman MCP Work Ingress and Global Run-Slot Queue. Contains 8 tasks. Shippable state: A run's frozen  may carry an  block.  surfaces it to prompt-type phases as ; 's existing freeze-time strict renderer surfaces it to command-type phases as . That renderer now fires for snapshots carrying an  block even with no  block, closing the gap where -shaped manifests received no command rendering at all. A pinned fixture proves every existing  manifest freezes a byte-identical command string before and after the change. Task-sourced runs with no  block render  as the empty string. 's command path is not modified.",
+  "id": "foreman-oh9m",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-0eac69b3-foreman-mcp-work-ingress-and-global-run-slot-queue:pr:2] PR 2: Caller-Supplied Prompt Channel",
+  "type": "feature",
+  "updated_at": "2026-08-15T15:07:23.130710Z"
+}

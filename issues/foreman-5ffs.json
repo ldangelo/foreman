@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-armo"
+  ],
+  "blocks": [
+    "foreman-btpo"
+  ],
+  "created": "2026-10-16T00:05:26.762421Z",
+  "description": "## Test Task: TRD-011-TEST\nTRD Reference: docs/TRD/TRD-2026-44b49f94-beads-watcher-model-preflight.md#trd-011-test\nPRD Reference: docs/PRD/PRD-2026-44b49f94-beads-watcher-model-preflight.md#req-009\n\n--- PRD Context ---\n**Requirement REQ-009**: Recovery from a preflight failure is documented and non-destructive\nRecovery from a preflight failure is documented and non-destructive Priority: Should\n\n**Acceptance Criteria:**\n- AC-009-1: Given a run that failed preflight | When the operator corrects the cause | Then the documented recovery does not require discarding the bead or the run's recorded history, and states what re-dispatch costs\nVerifies Task: docs/TRD/TRD-2026-44b49f94-beads-watcher-model-preflight.md#trd-011\nVerifies: TRD-011\nSatisfies: REQ-009\nPRD ACs Proven: AC-009-1\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-011",
+  "id": "foreman-5ffs",
+  "labels": [
+    "foreman-exec"
+  ],
+  "priority": 2,
+  "status": "open",
+  "title": "[trd:trd-2026-44b49f94-beads-watcher-model-preflight:task:TRD-011-TEST] - [ ] **TRD-011-TEST**: Grep-based check that every renamed or added identifier in this change appears in the five doc files and that no removed identifier survives as a live instruction. (1h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

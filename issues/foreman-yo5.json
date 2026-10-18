@@ -1,0 +1,22 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-d86"
+  ],
+  "blocks": [
+    "foreman-043",
+    "foreman-cid",
+    "foreman-ku3"
+  ],
+  "closed_at": "2026-08-06T20:39:42.055843Z",
+  "close_reason": "Added :br_runner and :task_provider config keys with default values",
+  "created": "2026-08-06T19:17:49.436131Z",
+  "description": "## Task: TRD-029\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-029\nPRD Reference: #req-006\nSatisfies: REQ-006\nPRD ACs: AC-006-1, AC-014-2\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-028",
+  "id": "foreman-yo5",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-029] Add `config :foreman_server, :br_runner, ForemanServer.TaskProviders.SystemBrRunner` and `config :foreman_server, :task_provider, [actor: nil, accepted_contract_versions: [\"br.capabilities.v1\"], providers: [ForemanServer.TaskProviders.BeadsAdapter]]` to `config/config.exs`",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

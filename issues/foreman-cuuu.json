@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-18T21:31:34.353172Z",
+  "close_reason": "done",
+  "created": "2026-09-18T20:44:51.404502Z",
+  "description": "Implement AutoPR.maybe_create_pr/1 to compose title/body from state.task.title and state.task.description; fall back to current feat(run):#{run_id} shape when title is nil; preserve existing findings_section. See PRD-2026-81f29bf4-autopr-task-title-body.md and open PR #519 for the design spec.",
+  "id": "foreman-cuuu",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Include bead/task title and description in AutoPR-generated PR summary",
+  "type": "feature",
+  "updated_at": "2026-09-18T21:31:34.353354Z"
+}

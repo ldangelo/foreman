@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-20T15:08:17.774595Z",
+  "close_reason": "done",
+  "created": "2026-09-03T18:37:17.515144Z",
+  "description": "Refactor BeadsAdapter to use per-worktree .beads/ databases instead of a shared singleton path, eliminating BEAM-level locking contention. Each worktree provisions its own .beads/ (br auto-discovers), Foreman resolves DB path via br where --json, merge-time sync uses br sync --reconcile. Includes TRD and implementation.",
+  "id": "foreman-3coc",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-03T19:08:11Z"
+    }
+  ],
+  "priority": 0,
+  "status": "closed",
+  "title": "Per-worktree Beads isolation (eliminate DB locking)",
+  "type": "feature",
+  "updated_at": "2026-09-20T15:08:17.774764Z"
+}

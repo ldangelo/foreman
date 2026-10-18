@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-mkv"
+  ],
+  "blocks": [
+    "foreman-fll",
+    "foreman-foi"
+  ],
+  "closed_at": "2026-08-07T06:24:41.316079Z",
+  "close_reason": "Doctor task_provider tests cover healthy/unhealthy/missing-provider JSON and stderr sanitization.",
+  "created": "2026-08-06T19:17:50.888217Z",
+  "description": "## Test Task: TRD-026-TEST\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-026-test\nPRD Reference: #req-018\nVerifies Task: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-026\nVerifies: TRD-026\nSatisfies: REQ-018\nPRD ACs Proven: AC-018-1, AC-018-2\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-026",
+  "id": "foreman-m73",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-026-TEST] doctor tests: healthy project reports clean snapshot; unhealthy project reports `DATABASE_NOT_FOUND` + `stderr_byte_count` + `redacted_fields`; never prints raw stderr; provider-missing case reports `br not installed`",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

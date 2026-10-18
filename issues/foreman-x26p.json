@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-av51"
+  ],
+  "blocks": [],
+  "closed_at": "2026-08-16T22:57:19.192814Z",
+  "close_reason": "TRD-010-TEST verified: detached_run_test.exs + invocation_supervisor_test.exs green in full suite.",
+  "created": "2026-08-16T18:24:50.221292Z",
+  "description": "TRD-010-TEST: Verify detached run lifecycle (2h)\nValidates PRD ACs: AC-016-004-1, AC-016-004-2, AC-016-004-3\n[verifies: TRD-010]",
+  "id": "foreman-x26p",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration:task:TRD-010-TEST] TRD-010-TEST: Verify detached run lifecycle (2h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-sx5a"
+  ],
+  "blocks": [
+    "foreman-37x1",
+    "foreman-6gk4"
+  ],
+  "created": "2026-10-05T13:56:01.617199Z",
+  "description": "[Satisfies REQ-005, REQ-006, REQ-007, REQ-010] [Depends: TRD-003] Regression-test only, no expected code change. Est: 3h.",
+  "id": "foreman-jvpp",
+  "labels": [],
+  "parent": "foreman-p94n",
+  "priority": 1,
+  "status": "open",
+  "title": "TRD-005: Confirm existing BeadsWatcher validation/label gate/resume already satisfy REQ-005,006,007,010",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

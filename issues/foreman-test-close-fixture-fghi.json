@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-09T21:35:39.630550Z",
+  "close_reason": "done",
+  "created": "2026-08-09T21:35:32.560049Z",
+  "description": "",
+  "id": "foreman-test-close-fixture-fghi",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Test close payload fixture",
+  "type": "task",
+  "updated_at": "2026-08-09T21:35:39.630668Z"
+}

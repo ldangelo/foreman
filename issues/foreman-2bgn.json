@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-h1vu"
+  ],
+  "closed_at": "2026-08-12T04:27:10.253991Z",
+  "close_reason": "foreman-2bgn (TRD-012-TEST): BeadsWatcherPipelineTest file created (437 LOC) with 12 tests, 0 failures covering TRD-012-TEST spec items (1)-(6): foreman-tag suppression + skipped telemetry bead_id; dedupe hit + reconciled telemetry bead_id; new operator bead + imported telemetry bead_id + deterministic envelope; boundary invariant (FakeCommandGateway.dispatch_operator/2 never invoked); transient classification with command_id reuse across retries for ProviderError{retryable?: true}, wrong_expected_version, and :exit :killed; terminal classification advancing read_offset for :ok, already_exists, invalid_task_status, project_archived, and project_id_required. Commit a77e2fc8 on trd-011-watcher branch.",
+  "created": "2026-08-11T14:16:23.030066Z",
+  "description": "## Test Task: TRD-012-TEST\nTRD Reference: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-012-test\nPRD Reference: docs/PRD/PRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#req-022\nVerifies Task: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-012\nVerifies: TRD-012\nSatisfies: REQ-022\nPRD ACs Proven: AC-022-2, AC-022-3\nProof of requirement: \nTarget Files: packages/foreman_server/test/foreman_server/task_providers/beads_watcher_pipeline_test.exs\nActions:\n\nTest AC:\n\nDependencies: ",
+  "id": "foreman-2bgn",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-81315f37-atomic-beads-task-create-and-watcher:task:TRD-012-TEST] TRD-012-TEST — Watcher pipeline tests: (1) foreman-tagged bead is suppressed; `[:watcher, :skipped]` telemetry carries the bead ID; (2) already-imported bead (ProjectionStore hit) is a no-op; `[:watcher, :reconciled]` telemetry; (3) new operator-originated bead triggers `dispatch_system/2` with the deterministic envelope (`command_id`, `aggregate_id`, `task_id`, `external_id`); `[:watcher, :imported]` telemetry; (4)…",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

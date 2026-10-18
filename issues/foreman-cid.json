@@ -1,0 +1,41 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-043",
+    "foreman-37n",
+    "foreman-5ra",
+    "foreman-67i",
+    "foreman-7i7",
+    "foreman-9gg",
+    "foreman-b1v",
+    "foreman-cps",
+    "foreman-d86",
+    "foreman-di4",
+    "foreman-e26",
+    "foreman-gca",
+    "foreman-ku3",
+    "foreman-ml9",
+    "foreman-mnr",
+    "foreman-pr7",
+    "foreman-ri0",
+    "foreman-rky",
+    "foreman-t9b",
+    "foreman-up8",
+    "foreman-yo5",
+    "foreman-zfa"
+  ],
+  "blocks": [
+    "foreman-eve"
+  ],
+  "closed_at": "2026-08-07T06:43:48.946771Z",
+  "close_reason": "PR-1a Foundation: 22 tasks closed. TaskProvider behaviour (11 callbacks), BrRunner boundary (SystemBrRunner sole System.cmd site replaced via Port.open), ProviderError (7 allowlisted context keys), JsonSchemaCache (24h TTL + capabilities refresh), ConcurrencyLimiter (4 in-flight + 30s timeout), 3 surgical config updates (boot child, providers config, telemetry). All commit records durable on slices/go-elixir-cqrs.",
+  "created": "2026-08-06T19:13:29.735Z",
+  "description": "PR 1 of TRD: TRD: Foreman × Beads Rust — Task-Provider Integration. Contains 22 tasks. Shippable state: Operators can register providers via `Application.put_env(:foreman_server, :task_provider, providers: [...])`. The `ForemanServer.TaskProvider` behaviour declares 11 callbacks (`name/0`, `capabilities/0`, `available?/0`, `list_ready/2`, `get/2`, `claim/3`, `complete/3`, `fail/3`, `reopen/3`, `set_priority/3`, `add_dependency/3`). The `ForemanServer.TaskProviders.BrRunner` behaviour defines `cmd/3` (arity 3) — the contract implemented by `SystemBrRunner` (sole `System.cmd(\"br\", ...)` site) and `BrRunnerMock` (compile-time bound via `Application.compile_env`). The `ForemanServer.TaskProviders.JsonSchemaCache` GenServer fetches and caches `br schema` JSON outputs at boot, exposes `validate(:ready_issue, payload)` and `validate(:issue_details, payload)`, refreshes every 24h, and emits `[:foreman_server, :task_provider, :beads, :capabilities, :refreshed]` on contract-version change (REQ-002-3). The `ForemanServer.TaskProviders.ConcurrencyLimiter` GenServer enforces `max_in_flight: 4` + per-call `timeout_ms: 30_000` and emits `BR_TIMEOUT_QUEUE` envelopes on queue timeout. The `ForemanServer.TaskProviders.ProviderError` typed struct carries 7 allowlisted context keys. The `ForemanServer.TaskProviders.BeadsAdapter.CodeMap` data-only 12-row mapping mediates between `br.code` envelopes and Foreman closed-vocab codes via `CodeMap.ProviderErrorInput` (a two-layer API: Layer 1 `ProviderErrorInput` struct + `from_br_envelope/1`/`from_local/5` constructors; Layer 2 `translate/3`/`translate_unknown/3`/`build_provider_error/3` all share `(input, command, stderr_byte_count) :: %ProviderError{}`). v1 has no `SensitiveFieldScrubber` — REQ-019 redaction is emission-only: argv passed to `br` is unscrubbed (original). `scrub_argv/1` (defined in PR 1b's TRD-023) produces a verbatim-copy with sentinels replaced for telemetry/log/ProviderError.context only. PR 1a is foundation only — the 8 operational callback impls + per-project registry state + post-execution lifecycle wire-up land in PR 1b.",
+  "id": "foreman-cid",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:pr:1a] PR 1: Foundation (TaskProvider behaviour + BrRunner boundary + ProviderError + JsonSchemaCache + ConcurrencyLimiter + 3 surgical config updates)",
+  "type": "feature",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

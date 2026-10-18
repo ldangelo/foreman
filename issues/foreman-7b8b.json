@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-20cw",
+    "foreman-36ph",
+    "foreman-c34b",
+    "foreman-i2yk",
+    "foreman-l9d3",
+    "foreman-nlrv"
+  ],
+  "blocks": [
+    "foreman-pfta"
+  ],
+  "created": "2026-10-16T00:05:22.444006Z",
+  "description": "PR 1 of TRD: TRD: Fix BeadsWatcher Preflight `:model_not_found` for `minimax/MiniMax-M2.7`. Contains 6 tasks. Shippable state: `ModelCatalog.parse_result/2` decides a match from one total decomposition of the searched value instead of a string-shape coincidence; a catalog that could not answer is never reported as a model that is absent; the preflight failure tuple names phase, provider, model, and cause end-to-end. No workflow that loads today stops loading under this PR, and no dispatch that succeeds today fails. Guarded by tests, including the zero-phase proof.",
+  "id": "foreman-7b8b",
+  "labels": [],
+  "priority": 2,
+  "status": "open",
+  "title": "[trd:trd-2026-44b49f94-beads-watcher-model-preflight:pr:1] PR 1: Correct the catalog matcher without changing what preflight refuses",
+  "type": "feature",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

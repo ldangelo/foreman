@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-thjd"
+  ],
+  "blocks": [
+    "foreman-1rd3"
+  ],
+  "closed_at": "2026-08-30T15:20:16.313373Z",
+  "close_reason": "Landed in e7f89e82 (TRD-2026-d306444f PR 1)",
+  "created": "2026-08-30T15:08:46.590857Z",
+  "description": "Cover no-deferral, trailing deferral, consecutive deferrals (earliest index), malformed entries. Verifies TRD-001. (1h)",
+  "id": "foreman-l51n",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "TRD-001-TEST: Unit tests for CommitDeferral.pending_phase/1",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

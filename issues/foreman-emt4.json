@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-14T17:09:04.955185Z",
+  "close_reason": "OTP agent runtime TRD implementation present and targeted agent_runtime tests pass",
+  "created": "2026-08-14T17:06:25.441502Z",
+  "description": "",
+  "id": "foreman-emt4",
+  "labels": [],
+  "comments": [
+    {
+      "text": "Validation: cd packages/foreman_server \u0026\u0026 mix deps.get \u0026\u0026 mix test test/foreman_server/agent_runtime =\u003e 206 tests, 0 failures. Worktree clean; no new product changes needed in this slice because AgentRuntime implementation and tests are already present at HEAD f72600ca.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-14T17:09:04Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "pareto iso 2",
+  "type": "chore",
+  "updated_at": "2026-08-14T17:09:04.955953Z"
+}

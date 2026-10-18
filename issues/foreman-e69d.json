@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-yzcu"
+  ],
+  "blocks": [
+    "foreman-aj2b",
+    "foreman-k9zf"
+  ],
+  "created": "2026-10-16T00:05:24.859279Z",
+  "description": "## Task: TRD-006\nTRD Reference: docs/TRD/TRD-2026-44b49f94-beads-watcher-model-preflight.md#trd-006\nPRD Reference: docs/PRD/PRD-2026-44b49f94-beads-watcher-model-preflight.md#req-010\n\n--- PRD Context ---\n**Requirement REQ-010**: Preflight remains a hard gate\nPreflight remains a hard gate Priority: Could Non-Functional Requirements\n\n**Acceptance Criteria:**\n- AC-010-1: Given a model that cannot be validated | When a run is created | Then no phase executes and no worktree or branch is produced\nSatisfies: REQ-010\nPRD ACs: AC-010-1\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-005",
+  "id": "foreman-e69d",
+  "labels": [
+    "foreman-exec"
+  ],
+  "priority": 2,
+  "status": "open",
+  "title": "[trd:trd-2026-44b49f94-beads-watcher-model-preflight:task:TRD-006] - [ ] **TRD-006**: Guard test that an unloadable manifest and a loadable-but-invalid-model run both stop before any phase, proving the gate was not downgraded to a warning. (1h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

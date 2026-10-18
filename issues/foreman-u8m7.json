@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-q86e"
+  ],
+  "blocks": [],
+  "closed_at": "2026-08-12T15:10:37.814987Z",
+  "close_reason": "Cached counters (state.last_counters), get_counters/0,1; supervisor.snapshot/1 (CQRS read boundary); doctor orphan_backlog field on both branches. impl+tests @ abd437a8",
+  "created": "2026-08-12T14:40:33.320161Z",
+  "description": "Surface the orphan-backlog counters from BeadsOrphanJanitor in the doctor without mutating provider state. The doctor MUST NOT call BeadsOrphanJanitor.run_scan/2 (that mutates BeadsAdapter.complete/3 and violates the CQRS read boundary); it reads a cached snapshot maintained by the janitor's own scheduled scan loop. Concrete changes: (1) packages/foreman_server/lib/foreman_server/task_providers/beads_orphan_janitor.ex — add last_counters :: Counters.t() | nil to the @type t and defstruct, set it in handle_info(:scan, state) after run_scan returns, and add a handle_call(:get_counters, _from, state) reply path that returns the cached value with no I/O. (2) packages/foreman_server/lib/foreman_server/task_providers/beads_orphan_janitor.ex — add a public get_counters/1 (1-arity, takes pid or registered name, returns the counters) and get_counters/0 convenience that uses BeadsOrphanJanitorSupervisor.lookup/1 then get_counters/1. (3) packages/foreman_server/lib/foreman_server/task_providers/beads_orphan_janitor_supervisor.ex — add snapshot/1 (project_id → {:ok, counters} | {:error, :not_running}); wraps the Registry lookup + get_counters call with a short timeout (e.g. 1000ms) so the doctor is never blocked on a wedged janitor. (4) packages/foreman_server/lib/foreman_server/cli/doctor_task_provider.ex — for each project, call BeadsOrphanJanitorSupervisor.snapshot/1 and add to the report: :janitor_enabled (boolean, derived from Application.get_env(:foreman_server, :start_beads_orphan_janitor?, false)), :janitor_running (boolean, true iff snapshot/1 returns {:ok, _}), and :orphan_backlog (%{lines_retained: N, lines_closed: M, lines_tagged: T, last_scan_at: timestamp_ms_or_null} or nil when no scan has completed). Architectural invariant: doctor is a pure read; no run_scan/2, no BeadsAdapter.complete/3, no CommandRouter dispatch, no ProjectProviderProjector side effects. Dependencies: TRD-013-TASK (foreman-q86e, CLOSED).",
+  "id": "foreman-u8m7",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "TRD-013a-TASK — Surface janitor orphan-backlog in foreman doctor task_provider (cached snapshot)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

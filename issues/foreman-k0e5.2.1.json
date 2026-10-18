@@ -1,0 +1,17 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-17T17:49:25.774597Z",
+  "close_reason": "TRD-001-TEST: Added regression tests for backend field — struct path with backend in WorkRequest.handle_command, nil-state map-type, State map-type, idempotency, and CommandGateway passthrough. Compiled successfully.",
+  "created": "2026-08-17T17:23:59.495475Z",
+  "description": "Test backend field in foreman_work_submit MCP tool: send with backend=pi, verify field arrives in work_request.ex.",
+  "id": "foreman-k0e5.2.1",
+  "labels": [],
+  "parent": "foreman-k0e5.2",
+  "priority": 2,
+  "status": "closed",
+  "title": "TRD-001-TEST: Backend field test",
+  "type": "task",
+  "updated_at": "2026-08-17T17:49:25.774716Z"
+}

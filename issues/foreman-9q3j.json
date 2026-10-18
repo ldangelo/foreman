@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-ha5w",
+    "foreman-p6lq"
+  ],
+  "blocks": [
+    "foreman-3d1k"
+  ],
+  "closed_at": "2026-08-16T19:01:48.022064Z",
+  "close_reason": "TRD-002 complete: ForemanServer.AgentRuntime.JidoHarness.RunResult and ErrorCodes modules implemented. ErrorCodes.map/1 returns {:error, code} (not bare atom) per TRD-002 AC. RunResult.normalize/1 delegates to ErrorCodes.map/1 without double-wrapping. Defensive fallback for nil error on non-completed run returns {:error, :unknown_error}. 25/25 tests pass (run_result_test: 14, error_codes_test: 11). Zero new compile warnings.",
+  "created": "2026-08-16T18:23:24.230135Z",
+  "description": "TRD-002: Define RunResult normalization and error code mapping (3h)\nTarget: lib/foreman_server/agent_runtime/jido_harness/run_result.ex (new), lib/foreman_server/agent_runtime/jido_harness/error_codes.ex (new)\nValidates PRD ACs: AC-016-002-1, AC-016-002-3, AC-016-002-4, AC-016-008-1, AC-016-008-2\nImplementation AC:\n- Given Jido.Harness.RunResult{status: :completed, text: \"x\", error: nil}, when RunResult.normalize/1 runs, then it returns {:ok, \"x\", %{provider: :pi}}.\n- Given Jido.Harness.RunResult{status: :error, error: %{code: :timeout}}, when ErrorCodes.map/1 runs, then it returns {:error, :timeout}.\n- Given Jido.Harness.RunResult{status: :error, error: %{code: :tool_error}}, when ErrorCodes.map/1 runs, then it returns {:error, :tool_error}.\n- Given Jido.Harness.RunResult{status: :error, error: %{code: :process_terminated}}, when ErrorCodes.map/1 runs, then it returns {:error, :process_terminated}.\n[depends: TRD-001]",
+  "id": "foreman-9q3j",
+  "labels": [],
+  "priority": 1,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration:task:TRD-002] TRD-002: Define RunResult normalization and error code mapping (3h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

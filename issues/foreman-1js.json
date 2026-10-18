@@ -1,0 +1,35 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-5o1",
+    "foreman-f49",
+    "foreman-g4s6",
+    "foreman-jmij",
+    "foreman-vxc",
+    "foreman-z8xz"
+  ],
+  "closed_at": "2026-09-20T15:09:03.426550Z",
+  "close_reason": "done",
+  "created": "2026-09-03T04:10:11Z",
+  "description": "",
+  "id": "foreman-1js",
+  "labels": [],
+  "comments": [
+    {
+      "text": "Blocked by immutable track dependency: TRD-009 requires ProjectController to exist so the scan can include it, but ProjectController work belongs to later beads foreman-28e/foreman-t9o. Leaving in_progress and continuing to ready prerequisites per parent guidance.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-07T18:53:20Z"
+    },
+    {
+      "text": "Added packages/foreman_server/test/foreman_server_web/event_store_web_enforcement_test.exs to scan every controller under lib/foreman_server_web/controllers for forbidden CQRS bypasses (EventStore.append_to_stream, CommandRouter.append_*, EventStore.Adapter calls, RunLifecycleReconciler.retry_run_start/imports), prove ProjectController is in the scan set, and preserve CommandGateway.dispatch_operator/2 as the allowed web write path. Verified with: mix test test/foreman_server_web/event_store_web_enforcement_test.exs (8 tests, 0 failures).",
+      "author": "ldangelo",
+      "timestamp": "2026-08-07T22:17:56Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "2026-09-03T04:08:50.160114+00:00",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,19 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-10-16T14:52:44.751872Z",
+  "close_reason": "probe complete: verified --labels replaces, --add-label appends",
+  "created": "2026-10-16T14:52:30.168299Z",
+  "description": "throwaway probe for bead foreman-cpis; verify br 0.6.0 labels alias replaces all labels; close immediately",
+  "id": "foreman-fiem",
+  "labels": [
+    "foreman-exec",
+    "gamma"
+  ],
+  "priority": 4,
+  "status": "closed",
+  "title": "PROBE-cpis-label-semantics",
+  "type": "task",
+  "updated_at": "2026-10-16T14:52:44.752038Z"
+}

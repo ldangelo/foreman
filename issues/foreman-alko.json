@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-camq",
+    "foreman-ibdg",
+    "foreman-qeq9"
+  ],
+  "closed_at": "2026-09-13T14:57:04.506793Z",
+  "close_reason": "done",
+  "created": "2026-09-12T21:23:56.570084Z",
+  "description": "## Task: TRD-001\nTRD Reference: docs/TRD/TRD-2026-d99cd90d-beads-primary-task-interface.md#trd-001\nPRD Reference: docs/PRD/PRD-2026-d99cd90d-beads-primary-task-interface.md#req-001\n\n--- PRD Context ---\n**Requirement REQ-001**: Workflow-Declared Beads-Type Mapping\nWorkflow-Declared Beads-Type Mapping Priority: Must | Complexity: Medium Each workflow manifest declares the beads `issue_type` value(s) that trigger it via a new field, e.g. `task_types: [foreman_prd]`. `ForemanServer.Workflow.Catalog` builds the reverse type→workflow lookup from all loaded manifests at load and hot-reload time. A workflow may omit `task_types:` entirely (never auto-triggered by beads — the current behavior of `assess`/`fix`/`review` is unaffected unless explicitly opted in). Field format: `task_types:` is an array of strings, e.g. `task_types: [\"foreman_prd\", \"foreman_implement\"]`. A workflow may declare zero, one, or multiple types; multiple types may map to the same workflow (fan-in). Two workflows must not share a type (enforced by REQ-002). the catalog loads, then loading fails closed with an error naming both workflows and the colliding type. then it loads successfully and is never auto-triggered by a beads status transition. when beads issues with either type transition to `open`, then both are routed to that single workflow.\nSatisfies: REQ-001\nPRD ACs: \nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: ",
+  "id": "foreman-alko",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-d99cd90d-beads-primary-task-interface:task:TRD-001] - [ ] **TRD-001**: Add `task_types:` field to workflow YAML parser; fail closed on collision between two workflows declaring the same type (2h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

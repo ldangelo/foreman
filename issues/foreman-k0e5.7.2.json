@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-08-17T17:25:17.273386Z",
+  "description": "Verify concurrent runs respect global run slot ceiling. Document current limit and queue behavior in CLAUDE.md.",
+  "id": "foreman-k0e5.7.2",
+  "labels": [],
+  "parent": "foreman-k0e5.7",
+  "priority": 2,
+  "status": "deferred",
+  "title": "TRD-012: Concurrency Queue Verification",
+  "type": "task",
+  "updated_at": "2026-09-16T19:24:37.035632Z"
+}

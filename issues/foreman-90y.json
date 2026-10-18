@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-1uh"
+  ],
+  "blocks": [
+    "foreman-r5o"
+  ],
+  "closed_at": "2026-08-06T22:12:39.255846Z",
+  "close_reason": "Registry: concurrent registration visible; available?/0 filtering at register; restart reloads config providers; :restarted telemetry fires",
+  "created": "2026-08-06T19:17:50.588234Z",
+  "description": "## Test Task: TRD-020-TEST\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-020-test\nPRD Reference: #req-002\nVerifies Task: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-020\nVerifies: TRD-020\nSatisfies: REQ-002\nPRD ACs Proven: AC-004-1, AC-004-2, AC-004-3, AC-002-3\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-020",
+  "id": "foreman-90y",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-020-TEST] Registry tests: concurrent registration reflects both registrations in `routing_snapshot/0`; `available?/0` filtering removes unavailable providers; restart-redundancy re-registers; `[:foreman_server, :task_provider, :registry, :restarted]` emitted on restart",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

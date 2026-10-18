@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-31T02:16:30.310160Z",
+  "close_reason": "probe complete",
+  "created": "2026-08-31T02:16:30.060191Z",
+  "description": "",
+  "id": "foreman-n324",
+  "labels": [],
+  "priority": 4,
+  "status": "closed",
+  "title": "probe: post-recovery write test",
+  "type": "task",
+  "updated_at": "2026-08-31T02:16:30.310291Z"
+}

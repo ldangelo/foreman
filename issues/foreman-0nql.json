@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-20T15:10:14.210871Z",
+  "close_reason": "done",
+  "created": "2026-09-03T04:10:11Z",
+  "description": "",
+  "id": "foreman-0nql",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run:run-d6cdefe69706087e6bce5b1a10b95384:/Users/ldangelo/.foreman/runs/run-d6cdefe69706087e6bce5b1a10b95384/phase-1.md",
+      "author": "ldangelo",
+      "timestamp": "2026-08-27T18:17:14Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "2026-09-03T04:08:50.160114+00:00",
+  "type": "task",
+  "updated_at": "2026-09-20T15:10:14.211047Z"
+}

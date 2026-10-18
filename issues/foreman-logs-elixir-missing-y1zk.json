@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-08-10T13:42:26.627517Z",
+  "description": "## Problem\n\nThe Elixir/Phoenix `foreman_server` writes its operational log only to `/tmp/foreman-server-stopgated.log` (the path passed via the manual `hub start … tee` invocation). It does not write to `~/.foreman/logs/`. That directory is inherited from the legacy Node.js `foreman` daemon; its last write was 2026-07-26 12:57.\n\n## Why this matters\n\n1. Operators tail `~/.foreman/logs/` by convention; absence of new entries looks like a hung server, not a path mismatch.\n2. `~/.foreman/logs/\u003cuuid\u003e.err/.log/.out` triples give per-run isolation. Tmp-log single files interleave boot, supervisor crashes, request logs, and tee stderr.\n3. `~/.foreman/logs` survives broker teardown; `/tmp/foreman-server-stopgated.log` does not (tmp rotates).\n\n## Evidence\n\n- `ls -la ~/.foreman/logs/` shows 2094 files, newest `Jul 26 12:57` — no entries from today's Phoenix run.\n- `ls -la /tmp/foreman-server-stopgated.log` shows `Aug 10 08:37` (latest request log entry).\n- The Phoenix server boots cleanly with `mix phx.server`; `Logger` writes to stdout, which the `hub start … tee` captures. No Logger backend config currently targets `~/.foreman/logs`.\n\n## Suggested fix (not in scope)\n\n- Configure a `LoggerFileBackend`-style backend in `config/runtime.exs` (or `config/dev.exs`) that mirrors each request log line to `~/.foreman/logs/\u003cyyyy-mm-dd\u003e.log`, rotating daily.\n- For per-run isolation, scope writes by `run_id` once available in the Plug pipeline.\n- Keep `/tmp/foreman-server-stopgated.log` as the boot supervisor mirror; primary operational log moves to `~/.foreman/logs/`.\n\n## Scope\n\nOut of scope for any current TRD. Capture and revisit when next touching the Phoenix logging layer.\n",
+  "id": "foreman-logs-elixir-missing-y1zk",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-15T22:11:18Z"
+    }
+  ],
+  "priority": 3,
+  "status": "deferred",
+  "title": "ForemanServer logs do not write to ~/.foreman/logs/",
+  "type": "bug",
+  "updated_at": "2026-09-16T19:24:54.964424Z"
+}

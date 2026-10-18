@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-fal"
+  ],
+  "blocks": [
+    "foreman-kwk",
+    "foreman-r5o"
+  ],
+  "closed_at": "2026-08-07T04:18:41.175865Z",
+  "close_reason": "Implemented RunExecutor post-execution lifecycle: claim before execution, complete/fail provider transitions after phase outcomes, artifact metadata emission, one-based phase numbering, and workflow regression coverage under --no-start.",
+  "created": "2026-08-06T19:18:41.980561Z",
+  "description": "## Task: TRD-024\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-024\nPRD Reference: #req-014\nSatisfies: REQ-014\nPRD ACs: AC-005-3, AC-014-3, AC-015-1, AC-015-2, AC-015-3, AC-015-4, AC-016-1, AC-016-2\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-023",
+  "id": "foreman-drp",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-024] Extend `ForemanServer.Workflow.RunExecutor` to drive the **post-execution** task lifecycle: `claim(project_id, task_id, actor)` before dispatch; `complete(project_id, task_id, run_id, artifact_path)` on `TaskExecutionCompleted`; `fail(project_id, task_id, run_id, reason)` on `TaskExecutionFailed`; `:already_terminal` idempotency on double-`complete`. Queries `TaskProvider.Registry.route/2` for the project's provider (NEVER alias...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-08-17T17:25:29.081951Z",
+  "description": "Remove legacy implement.yaml (or rename to implement.yaml.legacy) with interactive confirmation. Preserve implement.yaml as reference until operator approves.",
+  "id": "foreman-k0e5.9.1",
+  "labels": [],
+  "parent": "foreman-k0e5.9",
+  "priority": 2,
+  "status": "deferred",
+  "title": "TRD-014: Legacy Workflow Removal",
+  "type": "task",
+  "updated_at": "2026-09-16T19:24:35.467638Z"
+}

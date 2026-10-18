@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-0mj2",
+    "foreman-75p0"
+  ],
+  "blocks": [
+    "foreman-g02a"
+  ],
+  "closed_at": "2026-08-16T22:59:04.869142Z",
+  "close_reason": "TRD-014 complete: PRD-2026-016 changelog 1.2.0 documents the JidoHarnessAdapter-over-ForemanDispatch decision + implementation-complete status. New docs/guides/adding-a-jido-harness-provider.md documents the one-entry (@supported_providers) + one-test onboarding flow. Satisfies AC-016-012-1/2.",
+  "created": "2026-08-16T18:24:52.622610Z",
+  "description": "TRD-014: Update PRD-2026-016 and add provider onboarding doc (2h)\nTarget: docs/PRD/PRD-2026-016-jido-harness-integration.md (changelog), docs/guides/adding-a-jido-harness-provider.md (new)\nValidates PRD ACs: AC-016-012-1, AC-016-012-2\nImplementation AC:\n- Given the PRD is updated, when an engineer reads PRD-2026-016, then they understand the architecture and why JidoHarnessAdapter was selected over a separate ForemanDispatch facade.\n- Given the onboarding doc, when an engineer adds a new provider (e.g., Gemini CLI), they can add the provider with one new entry in JidoHarness.provider/1 and one integration test.\n[depends: TRD-008]",
+  "id": "foreman-trsl",
+  "labels": [],
+  "priority": 3,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration:task:TRD-014] TRD-014: Update PRD-2026-016 and add provider onboarding doc (2h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

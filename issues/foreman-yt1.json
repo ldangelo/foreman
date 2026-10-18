@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-fal",
+    "foreman-hqp"
+  ],
+  "blocks": [
+    "foreman-exi",
+    "foreman-r5o",
+    "foreman-syi"
+  ],
+  "closed_at": "2026-08-07T02:04:48.376267Z",
+  "close_reason": "Implemented BeadsAdapter.add_dependency/4 with cached database_path argv, id_format dependency validation, updated_issue validation, CodeMap/SystemBrRunner support, and dedicated tests; targeted mix test passed (32 tests, 0 failures).",
+  "created": "2026-08-06T19:18:41.775608Z",
+  "description": "## Task: TRD-018\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-018\nPRD Reference: #req-002\nSatisfies: REQ-002\nPRD ACs: AC-002-1, AC-009-5, AC-019-1\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-010, TRD-023",
+  "id": "foreman-yt1",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-018] Implement `ForemanServer.TaskProviders.BeadsAdapter.add_dependency/3`: invokes `br dep add \u003cissue_id\u003e \u003cdepends_on_id\u003e`; validates `depends_on_id` matches the provider's `id_format` regex before constructing argv. **AC-009-5 — consumed cached path**: the `database_path` for `--db` is consumed from the project registration's cached expanded absolute path established once on `project.register` / `project.update` (TRD-023); per-invo...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

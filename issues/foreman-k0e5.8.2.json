@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-08-17T17:25:25.071934Z",
+  "description": "Test backend unavailability: stop backend, attempt run submit, verify error surfaced without starting run.",
+  "id": "foreman-k0e5.8.2",
+  "labels": [],
+  "parent": "foreman-k0e5.8",
+  "priority": 2,
+  "status": "deferred",
+  "title": "TRD-013-TEST: Backend availability check test",
+  "type": "task",
+  "updated_at": "2026-09-16T19:24:35.958820Z"
+}

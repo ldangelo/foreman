@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-88us"
+  ],
+  "blocks": [
+    "foreman-7bm7",
+    "foreman-btpo"
+  ],
+  "created": "2026-10-16T00:05:26.249341Z",
+  "description": "## Task: TRD-010\nTRD Reference: docs/TRD/TRD-2026-44b49f94-beads-watcher-model-preflight.md#trd-010\nPRD Reference: docs/PRD/PRD-2026-44b49f94-beads-watcher-model-preflight.md#req-005\n\n--- PRD Context ---\n**Requirement REQ-005**: Preflight failure evidence is complete without re-running\nPreflight failure evidence is complete without re-running Priority: Must\n\n**Acceptance Criteria:**\n- AC-005-1: Given a preflight failure | When the run is inspected afterward | Then the record contains the phase name, the declared model string exactly as written, the resolved provider, and the failure class\nSatisfies: REQ-005\nPRD ACs: AC-005-1\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-007",
+  "id": "foreman-54zt",
+  "labels": [
+    "foreman-exec"
+  ],
+  "priority": 2,
+  "status": "open",
+  "title": "[trd:trd-2026-44b49f94-beads-watcher-model-preflight:task:TRD-010] - [ ] **TRD-010**: Reproduce the reported failure on a controlled bead with TRD-007's evidence in place, and confirm the recorded model string matches the report — or correct this TRD's Root Cause section in the same change. (1.5h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

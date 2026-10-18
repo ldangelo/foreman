@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-10T19:56:12.292889Z",
+  "close_reason": "Implemented gateway-attested task.retry operator path on slices/go-elixir-cqrs (commits 7676b48c, 66f4b4d2, 264c8d41). Aggregate handle_command enforces state.run_id == payload.acknowledged_run_id. Smoke verified end-to-end: orphan run run-f971378012da4da2fec3ec74dbac325d (status: stuck, terminal?: true) → foreman task retry --id foreman-vcs-worktree-support → TaskRetried (v4) → status reset to open → task.approve + dispatcher task.run_terminated + retry round-trip verified. mix test command_gateway_test.exs: 32 tests pass; focused aggregate/codec/projection: 81 tests pass; full mix test: 1067 tests (5 pre-existing failures unrelated). mix format --check-formatted: clean. Go CLI: vet/build/test all pass.",
+  "created": "2026-08-10T17:47:51.455545Z",
+  "description": "",
+  "id": "foreman-ybkd",
+  "labels": [],
+  "priority": 1,
+  "status": "closed",
+  "title": "foreman-task-retry-operator-path",
+  "type": "task",
+  "updated_at": "2026-08-10T19:56:12.293017Z"
+}

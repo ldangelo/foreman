@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-01T23:23:29.486812Z",
+  "close_reason": "done",
+  "created": "2026-09-01T22:48:52.632107Z",
+  "description": "Design and implement stack_pr phase tag. When a phase has stack_pr: true, after completion Foreman creates a PR targeting the run base branch.",
+  "id": "foreman-rajf",
+  "labels": [],
+  "priority": 0,
+  "status": "closed",
+  "title": "Implement stacked PR phase tag",
+  "type": "feature",
+  "updated_at": "2026-09-01T23:23:29.487031Z"
+}

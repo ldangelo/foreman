@@ -1,0 +1,27 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-rx0"
+  ],
+  "blocks": [
+    "foreman-qe1"
+  ],
+  "closed_at": "2026-08-17T00:11:50.383885Z",
+  "close_reason": "TRD-006-TEST-TEST-S4 verified: admission_facade_bypass_test.exs includes positive-control allowlist for the single RunAdmission -\u003e CommandRouter.dispatch_run_start seam.",
+  "created": "2026-08-07T18:19:27.313216Z",
+  "description": "## Synthesized Test Task: TRD-006-TEST-TEST-S4\nDerived from a nested test sub-item of TRD-006-TEST (no explicit TRD-NNN-TEST task existed).\nVerifies Task: TRD-006-TEST\nVerifies: TRD-006-TEST\nSatisfies: REQ-004\nTest objective: Assert: bypass test passes when `RunAdmission.start/2` calls `CommandRouter.dispatch_run_start/2` (the allowlisted single seam).\nTarget Files: \nParent impl task: TRD-006-TEST",
+  "id": "foreman-wbp",
+  "labels": [],
+  "comments": [
+    {
+      "text": "Added an explicit allowlist proof in admission_facade_enforcement_test.exs for run_admission.ex as the sole CommandRouter.dispatch_run_start seam. Verified with mix test test/foreman_server/admission_facade_enforcement_test.exs in packages/foreman_server: 6 tests, 0 failures.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-08T00:25:00Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-002184c6-projects-crud:task:TRD-006-TEST-TEST-S4] Assert: bypass test passes when `RunAdmission.start/2` calls `CommandRouter.dispatch_run_start/2` (the allowlisted single seam).",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

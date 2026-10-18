@@ -1,0 +1,37 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-37n",
+    "foreman-5ra",
+    "foreman-67i",
+    "foreman-pr7",
+    "foreman-t9b",
+    "foreman-up8"
+  ],
+  "blocks": [
+    "foreman-1uh",
+    "foreman-6pz",
+    "foreman-afk",
+    "foreman-etk",
+    "foreman-krc",
+    "foreman-nbj",
+    "foreman-r5o",
+    "foreman-sg8",
+    "foreman-v55",
+    "foreman-wll",
+    "foreman-y42",
+    "foreman-yt1",
+    "foreman-z0v"
+  ],
+  "closed_at": "2026-08-06T21:12:47.460494Z",
+  "close_reason": "BeadsAdapter skeleton: name/capabilities/available? implemented; 8 callbacks stubbed as :not_implemented",
+  "created": "2026-08-06T19:18:41.312381Z",
+  "description": "## Task: TRD-010\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-010\nPRD Reference: #req-001\nSatisfies: REQ-001\nPRD ACs: AC-001-1, AC-001-2, AC-002-1, AC-006-1, AC-006-2\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-001, TRD-002, TRD-006, TRD-007, TRD-008",
+  "id": "foreman-hqp",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-010] Implement `ForemanServer.TaskProviders.BeadsAdapter` skeleton: declares `@runner Application.compile_env(:foreman_server, :br_runner, ForemanServer.TaskProviders.SystemBrRunner)`; implements `name/0`, `capabilities/0` (returns capability map: `provider_id: :beads`, `contract_version: \"br.capabilities.v1\"`, `supports: [:claim, :close, :reopen, :annotate, :set_priority, :set_assignee, :list_dependencies, :add_dependency, :remove_d...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

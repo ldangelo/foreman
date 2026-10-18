@@ -1,0 +1,43 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-20T15:08:06.358837Z",
+  "close_reason": "done",
+  "created": "2026-09-03T03:49:49.831901Z",
+  "description": "Add new CLI commands and MCP prompts for creating tasks and querying run status. Provide operators with improved visibility into task creation workflow and run state without requiring direct database queries.",
+  "id": "foreman-m46p",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-03T04:47:20Z"
+    },
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-03T05:30:39Z"
+    },
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-03T15:41:55Z"
+    },
+    {
+      "text": "foreman-run:run-0e5c894c0d5edb8516cb68c4f01ebcb3:/Users/ldangelo/.foreman/runs/run-0e5c894c0d5edb8516cb68c4f01ebcb3/phase-1.md",
+      "author": "ldangelo",
+      "timestamp": "2026-09-03T15:43:02Z"
+    },
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-03T17:38:55Z"
+    }
+  ],
+  "priority": 0,
+  "status": "closed",
+  "title": "Create foreman commands and prompts for task creation and run status",
+  "type": "task",
+  "updated_at": "2026-09-20T15:08:06.359022Z"
+}

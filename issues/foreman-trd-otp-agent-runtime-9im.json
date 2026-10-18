@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-otp-agent-runtime-pr-1-pa2",
+    "foreman-otp-agent-runtime-pr-2-wkq",
+    "foreman-otp-agent-runtime-pr-3-mgb"
+  ],
+  "blocks": [],
+  "closed_at": "2026-08-05T15:21:42.912849Z",
+  "close_reason": "done",
+  "created": "2026-08-04T17:24:05.774207Z",
+  "description": "",
+  "id": "foreman-trd-otp-agent-runtime-9im",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-6af02293-otp-agent-runtime] Implement TRD: TRD: OTP Agent Runtime — Swappable Backend Adapters",
+  "type": "epic",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-rg5q"
+  ],
+  "closed_at": "2026-08-12T01:44:12.893596Z",
+  "close_reason": "done",
+  "created": "2026-08-11T14:16:22.360091Z",
+  "description": "## Test Task: TRD-008-TEST\nTRD Reference: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-008-test\nPRD Reference: docs/PRD/PRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#req-020\nVerifies Task: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-008\nVerifies: TRD-008\nSatisfies: REQ-020\nPRD ACs Proven: AC-020-3\nProof of requirement: \nTarget Files: packages/foreman_server/test/foreman_server/aggregate/actor_compensation_test.exs\nActions:\n\nTest AC:\n\nDependencies: ",
+  "id": "foreman-u6xd",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-81315f37-atomic-beads-task-create-and-watcher:task:TRD-008-TEST] TRD-008-TEST — Compensation path test: (1) append-conflict on first attempt — CommandRouter stub sends back `{:error, ^ref, :wrong_expected_version, latency_ms}` once, then `{:append_ok, ^ref, count, latency_ms}`; verify the Actor consults the cache, reloads state via `reload_after_conflict/1`, re-runs `handle_command/2` with the cached `external_id`, re-sends the enriched event spec to CommandRouter; verify NO `Bead…",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

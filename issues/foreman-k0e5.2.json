@@ -1,0 +1,17 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-k0e5.3"
+  ],
+  "created": "2026-08-17T17:23:35.630101Z",
+  "description": "Add foreman run submit command and backend field to work_submit MCP tool per TRD-2026-54236004 Phase 1.",
+  "id": "foreman-k0e5.2",
+  "labels": [],
+  "parent": "foreman-k0e5",
+  "priority": 2,
+  "status": "deferred",
+  "title": "TRD-001/002: Run Submit CLI + Backend Field",
+  "type": "story",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

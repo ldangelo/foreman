@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-09T21:04:42.176445Z",
+  "close_reason": "done",
+  "created": "2026-08-09T21:00:52.783351Z",
+  "description": "",
+  "id": "foreman-foreman-smoke-logfix-2-0bve",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Smoke run with plan workflow task_type",
+  "type": "task",
+  "updated_at": "2026-08-09T21:04:42.176571Z"
+}

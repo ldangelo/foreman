@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-rylw",
+    "foreman-u0se",
+    "foreman-wy1g"
+  ],
+  "closed_at": "2026-09-13T15:20:51.645207Z",
+  "close_reason": "done",
+  "created": "2026-09-12T21:24:00.171578Z",
+  "description": "## Task: TRD-014\nTRD Reference: docs/TRD/TRD-2026-d99cd90d-beads-primary-task-interface.md#trd-014\nPRD Reference: docs/PRD/PRD-2026-d99cd90d-beads-primary-task-interface.md#req-005\n\n--- PRD Context ---\n**Requirement REQ-005**: Bidirectional Status Sync and Failure Classification\nBidirectional Status Sync and Failure Classification Priority: Must | Complexity: High [RISK: new failure-cause classifier; no such mechanism exists today] | Depends on: REQ-003 Foreman writes the run's lifecycle back to the bound bead's status. Failures classify as transient (infrastructure-caused: model unreachable, database unreachable, network error — retried automatically with exponential backoff, up to 3 attempts) or permanent (anything else, e.g. a workflow-definition or validation error — no retry). Failure handling mechanism: `RunExecutor` internally retries transient failures *before* invoking the `TaskProvider` (e.g. `BeadsAdapter`) boundary. `fail/3` is invoked only on a terminal outcome: success (→ `br close`), permanent failure (→ `--status blocked`), or transient failure exhausted (→ `--status blocked`). Transient retries are Foreman-internal; the bound bead's status remains at `in_progress` throughout. bead's status becomes `in_progress`. it, then the bead is closed via `br close` (not `br update --status`, which refuses terminal states). than 3 attempts have been made, when the failure occurs, then `RunExecutor` retries internally without invoking `BeadsAdapter.fail/3`; the bead's status remains unchanged at `in_progress`. transient failure has exhausted 3 attempts, when `RunExecutor` determines the outcome is terminal, then `BeadsAdapter.fail/3` is invoked with `--status blocked`.\nSatisfies: REQ-005\nPRD ACs: \nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: ",
+  "id": "foreman-2lam",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-d99cd90d-beads-primary-task-interface:task:TRD-014] - [ ] **TRD-014**: Create `ForemanServer.Workflow.FailureClassifier.classify/1`: pattern-match transient (`:model_unreachable`, `:provider_unavailable`, `:database_unavailable`, `:network_error`, `:worker_dispatch_error`) vs. permanent (`:validation_error`, `:workflow_definition_error`, `:agent_error`, `:phase_terminal`); default permanent (2h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

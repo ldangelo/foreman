@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-21T17:30:06.508497Z",
+  "close_reason": "Fixed ValidationMiddleware nil-drop: NimbleOptions output now passed to next as a map with missing optional schema keys pre-filled to nil. Added normalize_params/2 helper to reject non-map/non-list inputs with :invalid_params instead of crashing NimbleOptions. All 10 tests pass.",
+  "created": "2026-08-21T17:11:27.303115Z",
+  "description": "## Gap\n**REQ-002 (JAF-T002/003)** marked ⚠️ PARTIAL in both verification reports due to a real defect in `actions/validation_middleware.ex:36-64`.\n\n**Defect:** `Enum.into(validated, %{})` converts NimbleOptions validated keyword list to a map. NimbleOptions strips `nil` values from optional fields. Optional action params not provided by the caller are absent from the resulting map. `SampleAction.run/2` does `params.age` which raises `KeyError: key :age not found` when age is absent.\n\n## Verification References\n- `docs/TRD/VERIFICATION/CODE-VERIFICATION-FINAL-2026-08-20.md` — REQ-002 Gap 1 + D1 row in Defect Summary (severity: Medium)\n- `docs/TRD/VERIFICATION/code-vs-document-2026-08-20.md` — REQ-002 row (3 test failures) + Priority 1 item #3\n- Failing test file: `test/foreman_server/actions/validation_middleware_test.exs`\n\n## TRD Section References\n- `docs/TRD/TRD-2026-4212be7e-jido-migration.md` Section 3 row REQ-002 (JAF-T001–T005)\n- Master Task List TRD-012 (JAF-T002): \"Migrate existing TypeScript tool factories to Jido.Action modules\"\n- Master Task List TRD-013 (JAF-T003): \"Add action validation middleware (parameter checking before execution)\" — marked [ ] in master task list but verified infrastructure present; the [x] in Section 3 acceptance table predates this defect discovery\n\n## How to close\nTwo acceptable fixes — pick one and verify with the failing tests:\n\n**Option A — preserve nil at the middleware layer (preferred):**\nIn `lib/foreman_server/actions/validation_middleware.ex` line 36-64, replace `Enum.into(validated, %{})` with explicit per-key map construction that fills defaults from the NimbleOptions schema. Pseudocode:\n```elixir\ndefaults = NimbleOptions.defaults_for(schema)  # or equivalent introspection\ndefaults |\u003e Map.merge(Map.new(validated))  # nils preserved via defaults; absent keys not overwritten\n```\nVerify: `assert {:ok, %{greeting: \"Hello, World\", age: nil}} = SomeAction.run([], %{})` passes.\n\n**Option B — fix at the action layer:**\nChange `SampleAction.run/2` to `Map.get(params, :age)` for all optional fields. This is a wider surface (every optional action param must use `Map.get`) and is the inferior fix because it doesn't address the root cause.\n\n## Acceptance\n- All tests in `test/foreman_server/actions/validation_middleware_test.exs` pass\n- All migrated actions (`GitStatusAction`, `ReadPromptAction`) continue to pass\n- `mix test test/foreman_server/actions/` returns 0 failures\n\n## Closure\nAfter merge, run `br sync --flush-only` and `br close foreman-XXX` with reason=\"Fixed ValidationMiddleware nil-drop per CODE-VERIFICATION-FINAL D1\".",
+  "id": "foreman-ccj",
+  "labels": [],
+  "priority": 1,
+  "status": "closed",
+  "title": "Fix ValidationMiddleware nil-drop bug breaking JAF-T002 actions",
+  "type": "bug",
+  "updated_at": "2026-08-21T17:30:06.508622Z"
+}

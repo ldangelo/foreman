@@ -1,0 +1,25 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-6pz",
+    "foreman-etk",
+    "foreman-nbj",
+    "foreman-sg8",
+    "foreman-v55",
+    "foreman-yt1"
+  ],
+  "blocks": [
+    "foreman-mt4"
+  ],
+  "closed_at": "2026-08-07T03:27:04.016566Z",
+  "close_reason": "Added side-channel capture tests for all BeadsAdapter callbacks to prove runner argv keeps raw secrets while ProviderError, logs, stdout/stderr, and telemetry stay scrubbed.",
+  "created": "2026-08-06T19:18:42.803090Z",
+  "description": "## Task: TRD-034\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-034\nPRD Reference: #req-019\nSatisfies: REQ-019\nPRD ACs: AC-008-6, AC-019-1, AC-019-2, AC-019-3, AC-019-4, AC-019-5\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-013, TRD-014, TRD-015, TRD-016, TRD-017, TRD-018",
+  "id": "foreman-exi",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-034] Side-channel capture tests (REQ-019-1, -2, -3, -4, -5 AND AC-008-5(b) behavioral sentinel): wraps every callback in `ExUnit.CaptureLog.capture_log/1`, `ExUnit.CaptureIO.capture_io/2`, and `telemetry_test.attach_event_handlers/2`; feeds sentinels `SENTINEL_ASSIGNEE_12345` / `SENTINEL_DESC_67890` / `SENTINEL_NOTES_11111` / `SENTINEL_DESIGN_22222`; asserts negative on captured side-channels, positive on returned struct fields; per ...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,24 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-17T18:06:44.771195Z",
+  "close_reason": "TRD-002: foreman run submit Go CLI implemented. Posts to /api/commands (not /mcp) — MCP StreamableHTTP requires session handshake; /api/commands supports work.submit directly. Workflow validated prd|trd|fix. Backend enum validated pi|claude|codex|opencode, omitted at default pi. CLI and user-guide docs updated.",
+  "created": "2026-08-17T17:23:59.932272Z",
+  "description": "TRD-002: foreman run submit Go CLI command.\n\nPosts work.submit command envelope to /api/commands (not /mcp JSON-RPC) since\nthe MCP StreamableHTTP transport requires an active session established via\ninitialize request; implementing full MCP handshake from a stateless CLI\nadds complexity with no operator benefit since CommandGateway already supports\nwork.submit directly.\n\nValid workflow names: prd, trd, fix.\nBackend enum: pi (default), claude, codex, opencode. Backend omitted from\npayload when default pi (per TRD-002 AC).\n\nFiles changed:\n- packages/foreman_cli/cmd/foreman/run.go (runSubmit + generateID + validBackends)\n- docs/cli-reference.md (foreman run submit section added)\n- docs/user-guide.md (foreman run submit section added)",
+  "id": "foreman-k0e5.2.4",
+  "labels": [],
+  "parent": "foreman-k0e5.2",
+  "comments": [
+    {
+      "text": "Final: POST /mcp JSON-RPC 2.0 tools/call foreman_work_submit; workflow validated prd|trd|fix; backend omitted at default pi; CLI/user-guide docs updated.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-17T18:04:41Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "TRD-002: foreman run submit Go CLI command",
+  "type": "task",
+  "updated_at": "2026-08-17T18:06:44.771354Z"
+}

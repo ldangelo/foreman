@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-31T02:15:13.319385Z",
+  "close_reason": "Fixed. Floats are now refused with a named error {:unsupported_construct, {:float_value, key}} rather than crashing in scalar/1. Rejected rather than serialized on purpose: the read path cannot produce a float (Interpreter.cast_scalar/1 yields only bool/int/binary), so a written 1.5 reads back as the STRING \"1.5\" -- accepting one would silently change a value's type across a round-trip (AGENTS.md 5.2). Three layers: both validators narrowed to is_integer with explicit float clauses; validate_nested_map/1 fixed, which was the real hole -- its bare `_ -\u003e false` accepted every non-map value so a float ONE LEVEL DOWN passed validation and reached scalar/1 from the unguarded nested-map writers, meaning guard narrowing alone would NOT have fixed this; and both writer guards narrowed so a float arriving there is now a genuine programming error (FunctionClauseError, per 5.2). Five tests pin it including both nested cases; :float_value did not exist before the change, so none could have passed previously. 42 ManifestWriter tests green. Duplicate of foreman-ubwe (same defect, same day, near-identical text); both closed by the one fix.",
+  "created": "2026-08-30T11:52:27.386529Z",
+  "description": "build_top_level/3 and build_property/3 guard with is_number/1, but scalar/1 has clauses only for true, false, binary, and integer. A float therefore raises FunctionClauseError from inside the serializer.\n\nUnreachable from the parse path: Interpreter.cast_scalar/1 yields only booleans, integers, and binaries (Integer.parse(\"1.5\") leaves a non-empty remainder and falls through to the string). REACHABLE via foreman_workflow_put's manifest-object form (mcp/tools.ex:507), where JSON decoding produces floats.\n\nPre-existing: is_number appears 3x at b1c3a920. Declined from PR #423 review as out of scope.\n\nFix per AGENTS.md 5.3: reject a float at the boundary with a typed error naming the offending key, rather than letting it surface as FunctionClauseError. No manifest key is float-typed, so serializing floats is not wanted.",
+  "id": "foreman-7f9e",
+  "labels": [],
+  "priority": 3,
+  "status": "closed",
+  "title": "ManifestWriter is_number/1 guard admits floats scalar/1 cannot serialize",
+  "type": "bug",
+  "updated_at": "2026-08-31T02:15:13.319519Z"
+}

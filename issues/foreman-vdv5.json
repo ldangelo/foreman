@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-10T02:44:22.407055Z",
+  "close_reason": "done",
+  "created": "2026-09-01T21:43:41.778412Z",
+  "description": "Implement the stack_pr phase tag from TRD-2026-aa1a81da-stack-pr-phase-tag.md. When a phase has stack_pr: true, after completion Foreman should create a PR targeting the run base branch. This enables stacked PR workflows where each phase produces its own PR.",
+  "id": "foreman-vdv5",
+  "labels": [],
+  "priority": 0,
+  "status": "closed",
+  "title": "Implement stacked PR phase tag",
+  "type": "feature",
+  "updated_at": "2026-09-10T02:44:22.407181Z"
+}

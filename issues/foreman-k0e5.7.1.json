@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-08-17T17:25:10.884248Z",
+  "description": "After run completion, preserve worktree for operator review. Worktree remains on disk; cleanup only on explicit operator command or next run to same worktree.",
+  "id": "foreman-k0e5.7.1",
+  "labels": [],
+  "parent": "foreman-k0e5.7",
+  "priority": 2,
+  "status": "deferred",
+  "title": "TRD-011: Worktree Preservation",
+  "type": "task",
+  "updated_at": "2026-09-16T19:24:37.534927Z"
+}

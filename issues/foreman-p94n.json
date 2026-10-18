@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-10-05T13:55:44.257371Z",
+  "description": "TRD-2026-72f477ca PR 2. Shippable State: a tagged, labeled root epic bead transitioning to open is auto-dispatched by Foreman to /ensemble-beads-build \u003cepic-id\u003e --foreman in a single worktree with no timeout; run failure propagates correctly; resume re-invokes beads-build against the same epic.",
+  "id": "foreman-p94n",
+  "labels": [],
+  "parent": "foreman-alzf",
+  "priority": 2,
+  "status": "open",
+  "title": "PR 2: Foreman dispatch target, bead_id context field, failure propagation",
+  "type": "feature",
+  "updated_at": "2026-10-05T13:55:44.439074Z"
+}

@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-30T16:09:50.434595Z",
+  "close_reason": "Fixed in d1771d80, PR #426. Guard at task.approve reading ProjectionStore; projection now carries the field. Guard only -- no DAG. TaskDependencyAdded dead applier documented, not deleted.",
+  "created": "2026-08-30T15:09:14.631539Z",
+  "description": "SILENT NO-OP IN AN OPERATOR-FACING COMMAND. Verified against code 2026-08-30:\n\n  - task.create accepts a dependencies list -\u003e aggregates/task.ex:93\n  - CommandGateway defaults the key in           -\u003e command_gateway.ex:680\n  - require_dispatchable/1 reads ONLY status, run_id, approval_id -\u003e task.ex:461-470\n\nSo a task declaring an unfinished blocker DISPATCHES ANYWAY. The operator's declaration is accepted, persisted, and silently ignored — exactly the shape AGENTS.md 5.2 forbids (a permissive path turning a defect into a plausible-looking success).\n\nFIX NOW (hours, not weeks): fail loudly per AGENTS.md 5.3 — reject task.create / task.approve carrying a non-empty dependencies list until a real graph exists, with a distinct error naming the unsupported field. Do NOT build the DAG here; that is PRD-2026-d3051d4b (cycle detection, ready-set projection, fair scheduling) and is weeks of work.\n\nRelated dead half-boundary found in the same read: the dependency-append applier at task.ex:154 can never fire — only 8 task.* commands are handled (task.ex:183,221,252,269,285,304,324,348) and none is add_dependency. Either wire a command or delete the applier; a registry and its implementations must not drift (AGENTS.md 5.5).",
+  "id": "foreman-2yyr",
+  "labels": [],
+  "priority": 1,
+  "status": "closed",
+  "title": "task.dependencies is accepted from operators but never enforced at dispatch",
+  "type": "bug",
+  "updated_at": "2026-08-30T16:09:50.434812Z"
+}

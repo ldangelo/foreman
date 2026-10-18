@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-27T14:57:43.945470Z",
+  "close_reason": "Disposable dispatch-verification sentinel; validation evidence captured in docs/reports/foreman-foreman-dispatch-fix-verify-rdrq/IMPLEMENT_REPORT.md. Stuck in_progress since 2026-08-10.",
+  "created": "2026-08-10T13:51:36.820130Z",
+  "description": "Throwaway task used to validate foreman ServerTaskProvider registry resolver fix end-to-end. Claims a real bead via BeadsAdapter; do not act on this work.",
+  "id": "foreman-dispatch-fix-verify-rdrq",
+  "labels": [],
+  "comments": [
+    {
+      "text": "## Throwaway — resolver fix verification only\n\nThis bead was created solely to validate the foreman ServerTaskProvider registry resolver fix end-to-end (the same fix tested at `foreman-u8vm`). It is intentionally non-terminal (`IN_PROGRESS`) because the server was TERM'd before phase execution could complete.\n\n**Do not action this work.** It is a fixture. Close it during any future bead-hygiene pass.\n\nSee `foreman-l3kd` comments for the full dispatch verification trace.",
+      "author": "assistant",
+      "timestamp": "2026-08-10T13:56:20Z"
+    }
+  ],
+  "priority": 3,
+  "status": "closed",
+  "title": "Disposable dispatch verification (resolver fix test)",
+  "type": "task",
+  "updated_at": "2026-08-27T14:57:43.945661Z"
+}

@@ -1,0 +1,17 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-17T17:29:04.034731Z",
+  "close_reason": "Skipped: --use-current-branch",
+  "created": "2026-08-17T17:23:59.328438Z",
+  "description": "Create ~/SunStone/ensemble worktree. Clone ensemble repo, create worktree from main branch, verify at ~/SunStone/ensemble.",
+  "id": "foreman-k0e5.1.1",
+  "labels": [],
+  "parent": "foreman-k0e5.1",
+  "priority": 2,
+  "status": "closed",
+  "title": "TRD-016: Ensemble Worktree Setup",
+  "type": "task",
+  "updated_at": "2026-08-17T17:29:04.034834Z"
+}

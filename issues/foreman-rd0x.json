@@ -1,0 +1,19 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-7eju",
+    "foreman-rg5q"
+  ],
+  "closed_at": "2026-08-12T01:50:47.416845Z",
+  "close_reason": "done",
+  "created": "2026-08-11T14:16:22.533554Z",
+  "description": "## Test Task: TRD-009-TEST\nTRD Reference: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-009-test\nPRD Reference: docs/PRD/PRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#req-020\nVerifies Task: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-009\nVerifies: TRD-009\nSatisfies: REQ-020\nPRD ACs Proven: AC-020-7\nProof of requirement: \nTarget Files: packages/foreman_server/test/foreman_server/command_gateway_external_id_guard_test.exs\nActions:\n\nTest AC:\n\nDependencies: ",
+  "id": "foreman-rd0x",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-81315f37-atomic-beads-task-create-and-watcher:task:TRD-009-TEST] TRD-009-TEST — CommandGateway boundary invariant test: (1) `dispatch_operator/2` with `task.create` and `payload.external_id: nil` is accepted (reaches `CommandRouter`); (2) `dispatch_operator/2` with `task.create` and `payload.external_id: \"foreman-abc\"` returns `{:error, :external_id_not_allowed_via_operator}` BEFORE reaching the Actor; (3) `dispatch_system/2` with `task.create` and `payload.external_id: \"foreman-a…",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

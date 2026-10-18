@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-cid",
+    "foreman-fll",
+    "foreman-mt4",
+    "foreman-r5o"
+  ],
+  "blocks": [],
+  "closed_at": "2026-08-07T06:43:49.377417Z",
+  "close_reason": "TRD Foreman x Beads Rust Task-Provider Integration: 63/63 tasks closed. PR-1a Foundation (22), PR-1b Adapter (30), PR-2 Boot Reconciliation + Doctor + Docs (5), PR-3 Architecture Gate + Side-Channel + Isolation (6). Branch slices/go-elixir-cqrs ready for review/PR creation.",
+  "created": "2026-08-06T19:13:18.249976Z",
+  "description": "Root epic for the TRD-2026-48f7b420-foreman-beads-task-provider implementation. 4 phases (PR 1a, PR 1b, PR 2, PR 3), 63 tasks, 152 dep edges, 164h, single-PR mode on slices/go-elixir-cqrs.",
+  "id": "foreman-eve",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider] Implement TRD: TRD: Foreman × Beads Rust — Task-Provider Integration",
+  "type": "epic",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

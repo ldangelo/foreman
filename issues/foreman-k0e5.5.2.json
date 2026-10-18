@@ -1,0 +1,17 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-k0e5.5.3"
+  ],
+  "created": "2026-08-17T17:24:47.225599Z",
+  "description": "When PR merged event received, close the corresponding Beads issue. Store artifact_path from run in Beads issue before closing.",
+  "id": "foreman-k0e5.5.2",
+  "labels": [],
+  "parent": "foreman-k0e5.5",
+  "priority": 2,
+  "status": "deferred",
+  "title": "TRD-009: Beads Issue Close on PR Merge",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

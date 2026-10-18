@@ -1,0 +1,25 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-5ra",
+    "foreman-b1v",
+    "foreman-hqp",
+    "foreman-ri0"
+  ],
+  "blocks": [
+    "foreman-1v4",
+    "foreman-fal",
+    "foreman-r5o"
+  ],
+  "closed_at": "2026-08-06T21:45:24.670595Z",
+  "close_reason": "BeadsAdapter.preflight_database: br where --json; DATABASE_NOT_FOUND maps to non-retryable ProviderError via CodeMap.build_provider_error/3; telemetry on ok/error",
+  "created": "2026-08-06T19:18:41.362712Z",
+  "description": "## Task: TRD-007a\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-007a\nPRD Reference: #req-006\nSatisfies: REQ-006\nPRD ACs: AC-006-3\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-004, TRD-005, TRD-006, TRD-010",
+  "id": "foreman-krc",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-007a] Implement `ForemanServer.TaskProviders.BeadsAdapter.preflight_database/2`: invoked by the per-project projector (TRD-023) before provider registration. Calls `br where --db \u003cabsolute_path\u003e --json` (exact argv). On `br.code == \"DATABASE_NOT_FOUND\"` returns `{:error, %ProviderError{code: \"DATABASE_NOT_FOUND\", retryable?: false, ...}}` via `CodeMap.build_provider_error/3`; emits `[:foreman_server, :task_provider, :beads_adapter, :...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

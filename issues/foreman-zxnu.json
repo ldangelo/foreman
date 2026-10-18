@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-14T18:10:33.567411Z",
+  "close_reason": "§5 verification terminal: 3 distinct worktrees materialized, .beads/ absent + clean git status in each. Per-run outcomes: nv16 + zxnu = failed {:non_zero_exit,1} (smoke artifact, not §5 fix), h59j = closed (workflow completed). §5 contract test pass: bef93684",
+  "created": "2026-08-14T18:01:17.275807Z",
+  "description": "isolated worktree 3",
+  "id": "foreman-zxnu",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run:run-e5f96f58164d69d8bce4ca05b9fa8bea:/Users/ldangelo/.foreman/runs/run-e5f96f58164d69d8bce4ca05b9fa8bea/phase-1.md",
+      "author": "ldangelo",
+      "timestamp": "2026-08-14T18:05:56Z"
+    }
+  ],
+  "priority": 3,
+  "status": "closed",
+  "title": "§5 iso 1786730476-3",
+  "type": "task",
+  "updated_at": "2026-08-14T18:10:33.568585Z"
+}

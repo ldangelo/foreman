@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-20T15:11:31.740984Z",
+  "close_reason": "done",
+  "created": "2026-08-09T01:00:15.074409Z",
+  "description": "Pre-existing gap surfaced by plan-workflow smoke (2026-08-08). NOT\nintroduced by plan-workflow delivery (ea30b487).\n\nAfter a smoke crash left the dev server unable to boot, the temp\nproject's persisted event/projection records had to be cleaned by hand:\n\n    SET eventstore.enable_hard_deletes = 'on';\n    SET session_replication_role = 'replica';\n    BEGIN;\n    DELETE FROM stream_events WHERE stream_id IN (SELECT stream_id FROM streams WHERE stream_uuid IN (...));\n    DELETE FROM streams WHERE stream_uuid IN (...);\n    COMMIT;\n\nThere is no operator-facing `foreman project delete --cascade-events`\npath that cleans the event store. Future fix: add an admin command to\ndelete a project and its stream events atomically, OR document the\nmanual cleanup recipe in docs/cli-reference.md and docs/user-guide.md.\n\nTracking bead so the plan-workflow PR doesn't claim cleanup is\noperator-friendly when it isn't.\n",
+  "id": "foreman-mzhu",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-15T22:11:18Z"
+    }
+  ],
+  "priority": 3,
+  "status": "closed",
+  "title": "foreman-smoke-plan-workflow-fix-verify-cleanup-recipe",
+  "type": "bug",
+  "updated_at": "2026-09-20T15:11:31.741126Z"
+}

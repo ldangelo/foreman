@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-h1vu"
+  ],
+  "closed_at": "2026-08-12T05:20:42.542777Z",
+  "close_reason": "beads_orphan_janitor_test.exs has 16 passing tests (commits 167a1693 + 8472d33f) covering all 5 TRD-013-TEST scenarios: (1) grace-window — no scan before grace_ms (sleep 50ms with grace_ms 200ms; refute_received scan_started telemetry); grace-window — scan fires after grace_ms (sleep 250ms with grace_ms 100ms; assert_received scan_started telemetry); (2) case (a) — foreman-tagged with no task → close with 'foreman-orphan:no-task' (lines_closed == 1, complete_called assertion); (3) case (b) — foreman-tagged with terminal task (closed/failed) → close with 'foreman-orphan:terminal-task'; (4) non-foreman-tagged → skip with [:retained] reason untagged (lines_untagged incremented, no complete_called); (5) architectural invariant — BeadsAdapter.complete/3 is NOT called for non-foreman-tagged beads across 3 untagged lines (untagged=3, tagged=0, closed=0). Plus: telemetry event validation (closed and retained carry bead_id/project_id/transition_comment/elapsed_ms and reason), malformed JSON line counted, end-to-end six-line fixture, close failure path retains bead. AC-023-1..AC-023-4 all exercised.",
+  "created": "2026-08-11T14:16:23.189386Z",
+  "description": "## Test Task: TRD-013-TEST\nTRD Reference: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-013-test\nPRD Reference: docs/PRD/PRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#req-023\nVerifies Task: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-013\nVerifies: TRD-013\nSatisfies: REQ-023\nPRD ACs Proven: AC-023-1, AC-023-2, AC-023-3, AC-023-4\nProof of requirement: \nTarget Files: packages/foreman_server/test/foreman_server/task_providers/beads_orphan_janitor_test.exs\nActions:\n\nTest AC:\n\nDependencies: ",
+  "id": "foreman-vr7l",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-81315f37-atomic-beads-task-create-and-watcher:task:TRD-013-TEST] TRD-013-TEST — `beads_orphan_janitor_test.exs`: (1) grace-window semantics — no scan before `@grace_ms`; (2) case (a) — foreman-tagged bead with NO corresponding Foreman task → close with `transition_comment: \"foreman-orphan:no-task\"`; `[:orphan, :janitor, :closed]` telemetry with `bead_id`, `project_id`, elapsed ms; (3) case (b) — foreman-tagged bead with corresponding Foreman task in `closed` / `failed` state → clo…",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

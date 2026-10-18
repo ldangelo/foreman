@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-15T15:07:23.408539Z",
+  "close_reason": "scaffold corrupted, recreating",
+  "created": "2026-08-15T15:06:15.813520Z",
+  "description": "",
+  "id": "foreman-5sma",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-0eac69b3-foreman-mcp-work-ingress-and-global-run-slot-queue] Implement TRD: TRD: Foreman MCP Work Ingress and Global Run-Slot Queue",
+  "type": "epic",
+  "updated_at": "2026-08-15T15:07:23.408655Z"
+}

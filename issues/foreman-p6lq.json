@@ -1,0 +1,22 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-giis"
+  ],
+  "blocks": [
+    "foreman-9q3j",
+    "foreman-d358",
+    "foreman-q1ax"
+  ],
+  "closed_at": "2026-08-16T22:59:24.827540Z",
+  "close_reason": "PR 2 epic complete: TRD-002/002-TEST (RunResult+ErrorCodes) + TRD-003/003-TEST (JidoHarnessAdapter :pi) closed.",
+  "created": "2026-08-16T18:23:24.043777Z",
+  "description": "PR 2: JidoHarnessAdapter for :pi Provider\n\nShippable State: ForemanServer.AgentRuntime.execute(\"ping\", %{}, strategy: :manual, backend: :jido_harness) can route through JidoHarnessAdapter (via FOREMAN_USE_JIDO_HARNESS=true); the :pi provider is registrable via AgentRuntime.register/1; existing PiAdapter continues to work unchanged; AC-016-002-1 and AC-016-002-4 are exercisable.\n\nTasks in this PR: TRD-002, TRD-003, TRD-004, TRD-002-TEST, TRD-003-TEST",
+  "id": "foreman-p6lq",
+  "labels": [],
+  "priority": 1,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration:pr:2] PR 2: JidoHarnessAdapter for :pi Provider",
+  "type": "story",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-s4kk"
+  ],
+  "blocks": [
+    "foreman-btpo"
+  ],
+  "created": "2026-10-16T00:05:25.718511Z",
+  "description": "## Test Task: TRD-008-TEST\nTRD Reference: docs/TRD/TRD-2026-44b49f94-beads-watcher-model-preflight.md#trd-008-test\nPRD Reference: docs/PRD/PRD-2026-44b49f94-beads-watcher-model-preflight.md#req-002\n\n--- PRD Context ---\n**Requirement REQ-002**: Refusal to dispatch is attributable to a named cause\nRefusal to dispatch is attributable to a named cause Priority: Must An absent state and a malformed state must not share one outcome. \"This bead carries no type\" and \"this bead carries a type nothing maps to\" and \"this bead's type field is not a string\" are three different operator actions.\n\n**Acceptance Criteria:**\n- AC-002-1: Given each distinct cause of non-dispatch | When the bead is processed | Then the recorded reason is unique to that cause and no two causes produce identical text\n- AC-002-2: Given a bead whose type field is present but unusable | When processed | Then the outcome states the field is unusable rather than that no workflow exists\nVerifies Task: docs/TRD/TRD-2026-44b49f94-beads-watcher-model-preflight.md#trd-008\nVerifies: TRD-008\nSatisfies: REQ-002\nPRD ACs Proven: AC-002-1, AC-002-2\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-008",
+  "id": "foreman-ihe2",
+  "labels": [
+    "foreman-exec"
+  ],
+  "priority": 2,
+  "status": "open",
+  "title": "[trd:trd-2026-44b49f94-beads-watcher-model-preflight:task:TRD-008-TEST] - [ ] **TRD-008-TEST**: Pipeline test asserting absent-type / unmapped-type / malformed-type yield three distinct recorded outcomes. (1.5h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

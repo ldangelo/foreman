@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-t9b"
+  ],
+  "blocks": [
+    "foreman-cid"
+  ],
+  "closed_at": "2026-08-06T21:17:39.489647Z",
+  "close_reason": "JsonSchemaCache: boot fetch populates 4 schemas; cache hit on second call; 24h refresh scheduled; contract-version change emits capabilities:refreshed telemetry; validate/2 returns errors list",
+  "created": "2026-08-06T19:17:49.813708Z",
+  "description": "## Test Task: TRD-007-TEST\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-007-test\nPRD Reference: #req-007\nVerifies Task: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-007\nVerifies: TRD-007\nSatisfies: REQ-007\nPRD ACs Proven: AC-007-1, AC-007-2, AC-007-3\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-007",
+  "id": "foreman-zfa",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-007-TEST] JsonSchemaCache tests: fetch at boot; cache hit on second call; 24h refresh advances on `Process.send_after`; contract-version change emits `[:foreman_server, :task_provider, :beads, :capabilities, :refreshed]` and unregisters the affected provider",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

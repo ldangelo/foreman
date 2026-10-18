@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-0mj2"
+  ],
+  "blocks": [],
+  "closed_at": "2026-08-16T22:57:18.815239Z",
+  "close_reason": "TRD-008-TEST verified: :claude adapter path green in full suite (jido_harness_test + adapter tests).",
+  "created": "2026-08-16T18:24:49.844085Z",
+  "description": "TRD-008-TEST: Verify :claude adapter executes (3h)\nValidates PRD ACs: AC-016-006-1, AC-016-006-2, AC-016-006-3\n[verifies: TRD-008]",
+  "id": "foreman-ycpa",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration:task:TRD-008-TEST] TRD-008-TEST: Verify :claude adapter executes (3h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

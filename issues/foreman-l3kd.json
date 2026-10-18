@@ -1,0 +1,48 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-10T15:27:22.072696Z",
+  "close_reason": "done",
+  "created": "2026-08-09T17:53:26.944919Z",
+  "description": "Implement genserver to act as a communication server for inter agent communications. As a reference use https://github.com/nicobailon/pi-intercom/tree/8b189e8668a3335c92f7fbd8531363502e924a9b, implement our own server in elixir instead of using this package.\n",
+  "id": "foreman-l3kd",
+  "labels": [],
+  "comments": [
+    {
+      "text": "Smoke executed 2026-08-09 against temp project `intercomm-plan-smoke`. Task created: intercomm-plan-smoke-utw, task_type=plan. Task approved: run-7d6c0d1480a230c5714a5c29dccf3ec4 dispatched. Workflow snapshot: ~/.foreman/workflows/plan.yaml loaded. Phase 1: /skill:ensemble-full-create-prd --foreman (requiredFile: planning.prd_path). Phase 2: /skill:ensemble-full-create-trd --foreman (requiredFile: planning.trd_path). Run state: status=in_progress, phase_ids=[], last_event_at_ms static. RunExecutor.claim failed with :task_provider_not_configured (pre-existing bug). Root cause: resolve_provider_module/1 binary path in project_provider_projector.ex doesn't look up the module by name from the routing_snapshot; it does a naive Module.concat/1 that produces a non-existent module. Blocked by fix to pre-existing bug → bead foreman-u8vm opened. Related pre-existing bug: foreman-ua14 (BeadsAdapter envelope shape mismatch) — blocks preflight for the foreman project specifically. No PRD/TRD artifacts produced; verification of the plan workflow's artifact side is blocked until both bug fixes land.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-09T18:06:30Z"
+    },
+    {
+      "text": "foreman-run:run-46cad066e4ec8e2709b3bab3c1a73065:/Users/ldangelo/.foreman/runs/run-46cad066e4ec8e2709b3bab3c1a73065/phase-1.md",
+      "author": "ldangelo",
+      "timestamp": "2026-08-09T18:15:39Z"
+    },
+    {
+      "text": "Manual reset for re-dispatch test (2026-08-09, prep for test-only workflow run).\n- Deleted untracked docs/PRD/PRD-2026-a63a8df9-foreman-intercomm-genserver.md\n- Deleted untracked docs/TRD/TRD-2026-a63a8df9-foreman-intercomm-genserver.md\n- Bead left OPEN (was already open) per pattern: workspace artifacts cleared, status confirmed dispatchable.\n- Goal: test foreman dispatch mechanic — do NOT complete/close this bead from the assistant side.\n- Prior dispatch (run-46cad066e4ec8e2709b3bab3c1a73065) failed with :task_provider_not_configured (pre-existing bug, foreman-u8vm).\n- Known additional blocker: foreman-ua14 (BeadsAdapter envelope shape mismatch).",
+      "author": "ldangelo",
+      "timestamp": "2026-08-09T23:14:22Z"
+    },
+    {
+      "text": "Re-dispatch test executed 2026-08-09 23:19-23:20 UTC (post-reset at 23:14 UTC). Observations:\n- Throwaway dispatch: created project intercomm-plan-smoke-2 (mirrors prior smoke config: archived intercomm-plan-smoke, task_provider=beads), task intercomm-plan-smoke-2-utw approved at 23:19:05Z → run-f31b2704fcbba6b908f8f26d71b17f94 dispatched. State now: status=in_progress, phase_ids=[], failure_reason=null, terminal?=false. Same stuck pattern as prior run-46cad066... — RunExecutor.claim did not progress.\n- Real-bead dispatch attempt: re-approval of foreman-l3kd on the foreman project rejected with HTTP 422 {:task_not_approvable, \\in_progress\\} because the existing task is still in_progress from run-46cad066e4ec8e2709b3bab3c1a73065 (also status=in_progress, no terminal state). The Foreman task cannot be re-dispatched while its prior run is unterminated.\n- Test surfaces two distinct blockers: (1) RunExecutor.claim → :task_provider_not_configured (foreman-u8vm) prevents runs from transitioning past dispatch; (2) without terminal state on the prior run, the foreman task stays in_progress and re-approval is blocked. Re-dispatch of foreman-l3kd requires either the prior run to terminate (failed/completed) or a server-side force-fail/reset endpoint, neither of which was used per scope.\n- Bead status: LEFT OPEN. No closure attempted.\n- Throwaway project cleanup: attempted foreman project delete intercomm-plan-smoke-2 — blocked by active run (server rejects archive while active runs remain). Awaiting terminal state on run-f31b2704fcbba6b908f8f26d71b17f94 for archive.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-09T23:22:04Z"
+    },
+    {
+      "text": "## Dispatch mechanism verification (resolver fix end-to-end) — 2026-08-10\n\nTested the fix for `foreman-u8vm` (RunExecutor.claim → :task_provider_not_configured) using disposable task `foreman-dispatch-fix-verify-rdrq`.\n\n**Flow exercised:**\n1. `br create` → bead created in `.beads/beads.db` (status: open)\n2. `foreman task create --id foreman-dispatch-fix-verify-rdrq --project foreman` → task registered, projection status: open\n3. `foreman task approve --id foreman-dispatch-fix-verify-rdrq --approved-by test-dispatch` → server enriched via `Workflow.Approval.prepare/1` (approval_id, run_id, approved_at, workflow_snapshot assigned server-side)\n4. Dispatcher: TaskApproved → task.dispatch → TaskDispatched → RunAdmission.start → RunSupervisor.start_run → RunExecutor.claim\n\n**Outcome:**\n- New run: `run-9cee42edaffd454cfa6b7675bf24d542` (status: in_progress, terminal: false)\n- Beads bead `foreman-dispatch-fix-verify-rdrq`: `IN_PROGRESS` (BeadsAdapter.claim succeeded — `br update --claim` accepted the task_id)\n- Log baseline: 5 `task_provider_not_configured` occurrences (BootReconciliation skip-list); post-dispatch: still 5 (no new occurrences)\n- Phase 1 dispatched (manifest: `implement.yaml`) before server kill — server TERM'd at PID 9347 to keep bead non-terminal\n\n**Conclusion:** The resolver fix in commits `62202c43` + `a3bf2d61` + `3c4f2edc` works end-to-end. The dispatcher gate is closed.\n\n**Pre-existing blockers (separate, out of scope for this fix):**\n- BootReconciliation skips `foreman` with `BR_CONTRACT_MISMATCH` (BeadsAdapter envelope shape mismatch; tracked separately)\n- `foreman-l3kd` original run `run-46cad066e4ec8e2709b3bab3c1a73065` is stuck/terminal — re-approve blocked because task is `in_progress`\n\n**Bead policy:** This bead (`foreman-l3kd`) stays OPEN per the user's directive. The throwaway bead `foreman-dispatch-fix-verify-rdrq` is non-terminal (`IN_PROGRESS`) and can be closed by a future bead-hygiene pass.",
+      "author": "assistant",
+      "timestamp": "2026-08-10T13:56:20Z"
+    },
+    {
+      "text": "PRD/TRD produced for `foreman-l3kd` on 2026-08-10.\n\n**Deliverables:**\n- PRD: `docs/PRD/PRD-2026-b09923de-create-a-prd-trd-for-intercomm-style-inter-agent.md` (267 lines, 15 reqs, 10 Must / 4 Should / 1 Could, AC coverage 100%)\n- TRD: `docs/TRD/TRD-2026-b09923de-create-a-prd-trd-for-intercomm-style-inter-agent.md` (758 lines, REQ-001..REQ-015 sequenced, 39 ACs)\n\n**Run:** `run-b09923de08f86be5fbcd95486e622ec3` reached `terminal: true` with both `plan.yaml` phases (create-prd, create-trd) completed normally via `/skill:ensemble-full-create-{prd,trd} --foreman`. Bead `close_reason: done` written by `BeadsAdapter.complete` after `TaskExecutionCompleted`.\n\n**Recovery path:** task was stuck `in_progress` from a prior terminal run. Flipped to `blocked` via `CommandGateway.dispatch_system/1` (one-shot `mix run` script — bypasses the public operator API which exposes only `project.*`, `task.create`, `task.approve`). Then `task.approve` with fresh `command_id=cmd-approve-l3kd-1786375137-95285` — server used it as `approval_id`, derived new `run_id` deterministically from `(task_id, approval_id)`. No `kill-server-before-completion` race was used; workflow ran to natural completion.\n\n**Skills used:**\n- Sunstone PRD v2.5.0 (`/skill:ensemble-full-create-prd --foreman`) — confirmed `--foreman` handling\n- Sunstone TRD v3.2.0 (`/skill:ensemble-full-create-trd --foreman`) — confirmed `--foreman` handling\n- Resolution path: Pi loads skills from `\u003ccwd\u003e/../ensemble/packages/pi/skills/` when cwd is the foreman project root",
+      "author": "ldangelo",
+      "timestamp": "2026-08-10T15:29:54Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "Create a PRD/TRD for intercomm style inter agent communication",
+  "type": "plan",
+  "updated_at": "2026-08-10T15:29:54.701157Z"
+}

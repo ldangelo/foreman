@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-08-17T17:25:05.796146Z",
+  "description": "Kill and restart foreman server mid-run, verify run resumes from last checkpoint, verify no duplicate events, verify worktree state intact.",
+  "id": "foreman-k0e5.6.3",
+  "labels": [],
+  "parent": "foreman-k0e5.6",
+  "priority": 2,
+  "status": "deferred",
+  "title": "TRD-010-TEST: Run Recovery test",
+  "type": "task",
+  "updated_at": "2026-09-16T19:24:38.052331Z"
+}

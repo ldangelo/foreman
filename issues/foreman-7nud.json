@@ -1,0 +1,27 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-qd0o"
+  ],
+  "blocks": [
+    "foreman-h1vu"
+  ],
+  "closed_at": "2026-08-12T15:32:38.577103Z",
+  "close_reason": "TRD-015-TASK docs shipped across 4 surfaces in c40d5b64 (impl+tests at abd437a8). Surfaces: CLAUDE.md (external_id response-shape contract + honest doctor field list), README.md (orphan_backlog 8-field shape + CQRS read boundary), docs/cli-reference.md (janitor doctor fields, no --format flag on task create, task get section, pre-append bead-creation timing, scoped compensation guarantee), docs/user-guide.md (:create capability four-stage actor hook + janitor_enabled/janitor_running/orphan_backlog doctor fields + restored dropped bullets).",
+  "created": "2026-08-11T14:16:23.439413Z",
+  "description": "## Task: TRD-015-TASK\nTRD Reference: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-015-task\nSatisfies: \nPRD ACs: \nTarget File: docs/user-guide.md, docs/cli-reference.md, README.md, CLAUDE.md\nActions:\n\nImplementation AC:\n\nDependencies: TRD-014-TASK",
+  "id": "foreman-7nud",
+  "labels": [],
+  "comments": [
+    {
+      "text": "Reopened: Reopened: close reason admitted that two required doc-gate items remain — (1) foreman doctor task_provider orphan backlog lines and (2) foreman task create output shape (bead ID print path). The user-guide section I added covers only the supervisor opt-in surface, not the doctor orphan backlog aggregation or the CLI output shape. The bead requires docs/user-guide.md, docs/cli-reference.md, README.md, and CLAUDE.md updates covering all four: per-project task_provider registration extension (:create capability), watcher / janitor opt-in semantics, doctor orphan backlog lines, task create output shape. Leaving for its slice so the remaining doc-gate items get implemented in full and verified before closure.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-12T13:34:25Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-81315f37-atomic-beads-task-create-and-watcher:task:TRD-015-TASK] TRD-015-TASK — Update documentation per the `foreman-doc-gate` skill: (1) `docs/user-guide.md` — per-project `task_provider` registration extension (`:create` capability), watcher / janitor opt-in semantics, `foreman doctor task_provider` orphan backlog lines, `foreman task create` output shape (bead ID printed when present); (2) `docs/cli-reference.md` — `foreman task create` output shape, `foreman doctor task_provi…",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

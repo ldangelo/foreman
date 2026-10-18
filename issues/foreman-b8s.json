@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-19T13:16:50.179941Z",
+  "close_reason": "Completed",
+  "created": "2026-08-19T12:33:52.603208Z",
+  "description": "",
+  "id": "foreman-b8s",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Wire OperatorTimeout supervision + schedule/3 call site",
+  "type": "task",
+  "updated_at": "2026-08-19T13:16:50.180094Z"
+}

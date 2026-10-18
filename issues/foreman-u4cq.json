@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-09-15T20:00:39.980285Z",
+  "description": "Catalog.type_to_workflow/1 in packages/foreman_server/lib/foreman_server/workflow/catalog.ex silently returns {:error, :unmapped_type} for any issue_type with no matching manifest task_types: declaration (see AGENTS.md's 'Beads Workflow Integration' section, 'Workflow-selection (TRD-005) coverage is currently narrow' paragraph, added in PR #497). Add a short @doc/comment note directly above type_to_workflow/1 pointing future readers at that AGENTS.md section, so the fail-closed :unmapped_type behavior isn't a surprise. Small, low-risk, comment-only change -- no behavior change, no tests needed beyond confirming the file still compiles.",
+  "id": "foreman-u4cq",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-15T22:11:18Z"
+    }
+  ],
+  "priority": 3,
+  "status": "deferred",
+  "title": "Add code comment cross-referencing AGENTS.md's task_types coverage note",
+  "type": "bug",
+  "updated_at": "2026-09-16T19:24:52.938242Z"
+}

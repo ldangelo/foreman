@@ -1,0 +1,22 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-08-17T17:24:21.227177Z",
+  "description": "Create priv/defaults/workflows/trd.yaml. Phases: discover (ensemble:discover), plan (ensemble:plan), author (ensemble:create-trd --foreman), review (human review).",
+  "id": "foreman-k0e5.3.2",
+  "labels": [],
+  "parent": "foreman-k0e5.3",
+  "comments": [
+    {
+      "text": "BLOCKED: Same as TRD-003 — PlanContext.build returns {:not_applicable} for work-submit projections. {{context.planning.trd_path}} not a supported render variable. Fix manifests require resolving TRD-003 first.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-17T18:12:14Z"
+    }
+  ],
+  "priority": 2,
+  "status": "deferred",
+  "title": "TRD-004: Create trd.yaml curated manifest",
+  "type": "task",
+  "updated_at": "2026-09-16T19:24:42.711420Z"
+}

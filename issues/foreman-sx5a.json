@@ -1,0 +1,22 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-n82f"
+  ],
+  "blocks": [
+    "foreman-1zms",
+    "foreman-bq34",
+    "foreman-jvpp",
+    "foreman-ne11"
+  ],
+  "created": "2026-10-05T13:55:59.648781Z",
+  "description": "[Satisfies REQ-003, REQ-004] [Depends: TRD-002] Est: 1h.",
+  "id": "foreman-sx5a",
+  "labels": [],
+  "parent": "foreman-p94n",
+  "priority": 1,
+  "status": "open",
+  "title": "TRD-003: Update implement-trd-beads.yaml command to dispatch beads-build; confirm no timeout_minutes",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-14T17:39:05.732396Z",
+  "close_reason": "smoke task type wrong; redeploy with implement-trd-beads",
+  "created": "2026-08-14T17:38:22.843445Z",
+  "description": "validates .beads/ exclusion in fresh phase worktree",
+  "id": "foreman-xps4",
+  "labels": [],
+  "priority": 3,
+  "status": "closed",
+  "title": "smoke §5 contract re-verify 1786729102-2",
+  "type": "task",
+  "updated_at": "2026-08-14T17:39:05.732523Z"
+}

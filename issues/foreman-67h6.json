@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-20T15:11:41.356322Z",
+  "close_reason": "done",
+  "created": "2026-09-16T13:44:39.076861Z",
+  "description": "6 run_projection entries (task_id: null, project_id: null, workflow_name: null, status: \"in_progress\") are permanently stuck in `foreman run list` on this dev server: run-89443390607433bbb5df66b355b96268, run-2412a5bb7973ce5354c4d9a8aa2bcc58, run-27ea209481bc6cab5cc7088281bdfb01, run-b81ea91a7663e37085cd9d949b40cf24, run-c101e8801532b4f16a82cdbf147037d6, run-f6e89a12e6c2f154425a604eca09f213.\n\nRoot cause (fixed in PR #500): a missing {:ok, :slot_queued} match arm in\nForemanServer.Workflow.Dispatcher caused RunSupervisor.start_run/2 to fire\nfor runs the run-slot gate had queued -- before RunAdmission.start ever\nreached CommandRouter.dispatch_run_start. Confirmed via raw event-store\ninspection: worker:/phase:/vcs_operation: streams exist for all 6 run_ids,\nbut no run:\u003crun_id\u003e stream (no RunStarted event) exists for any of them.\nAlso confirmed no ProjectRunReserved event exists in the project:foreman\nstream for these run_ids -- the reservation step itself was never reached,\nconsistent with the slot gate queuing before dispatch.\n\nThis bead is the LEFTOVER cleanup problem, separate from the dispatcher fix:\n\n1. Every normal cleanup command (run.cancel, run.remove, run.reset,\n   run.delete) requires Run.require_exists/2, which needs exists?: true --\n   only set by a prior RunStarted. None of these 6 have one, so all four\n   commands reject with {:error, {:not_found, :run, run_id}}. There is\n   currently NO API path to terminate/remove these phantom projections.\n\n2. ProjectionStore rebuilds entirely from the durable event log on every\n   boot. The real worker:/phase:/vcs_operation: event streams for these\n   6 run_ids still exist and are immutable, so a server restart does NOT\n   clear the phantom entries -- they will be resynthesized forever.\n\nNo live resource is at risk: all 6 corresponding worktrees were verified\nclean (no uncommitted or extra committed work) and have been deleted; no\nagent process is running for any of them.\n\nTwo possible fixes, not yet designed or attempted:\n- One-time event-store data repair: retroactively append a synthetic\n  RunStarted + RunDeleted pair for each of the 6 run_ids so the normal\n  cleanup path becomes available, then run.remove them. Risky: bypasses\n  Run aggregate command validation and requires care around run-slot/\n  Beads-lease invariants that assume RunStarted implies a real reservation.\n- Read-model fix: make ProjectionStore's PhaseStarted/WorkerHeartbeat\n  handlers refuse to synthesize a run_projection entry for a run_id with\n  no prior RunStarted (or flag it explicitly as an anomaly rather than a\n  normal in_progress run), so this class of event-ordering violation is\n  visible rather than presenting as a stuck real run.\n\nEither fix needs its own design decision; do not attempt live event-store\nsurgery without confirming project-slot/Beads-lease accounting isn't\naffected by a run appearing to have started when it didn't.",
+  "id": "foreman-67h6",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-16T18:32:54Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "ProjectionStore synthesizes permanent phantom run entries with no RunStarted",
+  "type": "bug",
+  "updated_at": "2026-09-20T15:11:41.356459Z"
+}

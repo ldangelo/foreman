@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-20T15:10:29.019910Z",
+  "close_reason": "done",
+  "created": "2026-08-21T23:06:20.606614Z",
+  "description": "Update docs/user-guide.md (and any other related docs under docs/) to match the current code in this foreman repo. Specifically cross-check: 'Starting the Phoenix Server' against devbox run server (replaces raw mix phx.server); 'Stopping the Server'; 'Task Lifecycle' steps against foreman task create + task approve + task get + run get JSON shapes; 'Go CLI Commands' list against the actual foreman --help output; 'Workflows' table against priv/defaults/workflows/ (must include the 'fix' workflow and any others present).",
+  "id": "foreman-589",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Update docs/user-guide.md to match current code in foreman.jido-migration",
+  "type": "task",
+  "updated_at": "2026-09-20T15:10:29.020089Z"
+}

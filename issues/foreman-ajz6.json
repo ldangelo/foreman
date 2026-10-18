@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-holp"
+  ],
+  "blocks": [
+    "foreman-rg5q"
+  ],
+  "closed_at": "2026-08-12T00:39:30.018867Z",
+  "close_reason": "done",
+  "created": "2026-08-11T14:16:22.281275Z",
+  "description": "## Task: TRD-008-TASK\nTRD Reference: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-008-task\nPRD Reference: docs/PRD/PRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#req-020\nSatisfies: REQ-020\nPRD ACs: AC-020-3\nTarget File: packages/foreman_server/lib/foreman_server/aggregate/actor.ex\nActions:\n\nImplementation AC:\n\nDependencies: TRD-007-TASK",
+  "id": "foreman-ajz6",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-81315f37-atomic-beads-task-create-and-watcher:task:TRD-008-TASK] TRD-008-TASK — Append-conflict compensation path. On `receive {:error, ^ref, :wrong_expected_version, _}` from CommandRouter (after `BeadsAdapter.create/2` has populated the cache) with bounded retries remaining: the recursive `do_dispatch` reloads state via `reload_after_conflict/1` (which preserves `state.in_flight_beads` via `%{state | module_state: …, version: …}`), re-runs `aggregate.handle_command/2` with the c…",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

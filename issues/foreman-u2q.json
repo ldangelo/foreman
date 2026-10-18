@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-2oz"
+  ],
+  "blocks": [
+    "foreman-fll"
+  ],
+  "closed_at": "2026-08-07T05:30:19.290301Z",
+  "close_reason": "TRD-025-TEST coverage shipped in 2oz commit (0eb31271): boot_reconciliation_test.exs covers orphan-reopen + matching_in_progress + already_closed + healthy paths with Mox + Registry.route/2 dispatch telemetry + idempotency; 204 tests pass",
+  "created": "2026-08-06T19:17:50.833964Z",
+  "description": "## Test Task: TRD-025-TEST\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-025-test\nPRD Reference: #req-017\nVerifies Task: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-025\nVerifies: TRD-025\nSatisfies: REQ-017\nPRD ACs Proven: AC-017-1, AC-017-2, AC-017-3, AC-017-4\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-025",
+  "id": "foreman-u2q",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-025-TEST] BootReconciliation tests: 4 paths (orphan-reopen, matching-in_progress-no-op, already_closed-no-op, healthy) with explicit `Mox` expectations; orphan-reopen path asserts `BeadsAdapter.reopen/3` is called via `Registry.route(:reopen, ...)` (NOT a direct `@runner.cmd`); telemetry assertions for all 4 paths",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

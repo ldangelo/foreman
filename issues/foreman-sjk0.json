@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-22T13:12:50.320968Z",
+  "close_reason": "cleanup: label investigation",
+  "created": "2026-09-22T13:08:39.035604Z",
+  "description": "",
+  "id": "foreman-sjk0",
+  "labels": [
+    "foreman-exec"
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "test-label",
+  "type": "task",
+  "updated_at": "2026-09-22T13:12:50.321147Z"
+}

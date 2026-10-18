@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-16T02:19:21.372469Z",
+  "close_reason": "Verified via direct dispatch to a synthetic aggregate id instead; live fs-watch pickup was too slow to observe in this session (separate known issue).",
+  "created": "2026-09-16T02:17:40.118091Z",
+  "description": "Synthetic verification bead for the BeadsWatcher prompt-population fix (session 2026-09-15). Safe to close once confirmed.",
+  "id": "foreman-1dws",
+  "labels": [],
+  "priority": 4,
+  "status": "closed",
+  "title": "Live verify: prompt fix reaches BeadsWatcher task.create",
+  "type": "bug",
+  "updated_at": "2026-09-16T02:19:21.372627Z"
+}

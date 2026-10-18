@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-73ds",
+    "foreman-aj2b",
+    "foreman-e69d",
+    "foreman-n1bc",
+    "foreman-x0ky",
+    "foreman-yzcu"
+  ],
+  "blocks": [
+    "foreman-pfta"
+  ],
+  "created": "2026-10-16T00:05:22.632365Z",
+  "description": "PR 2 of TRD: TRD: Fix BeadsWatcher Preflight `:model_not_found` for `minimax/MiniMax-M2.7`. Contains 6 tasks. Shippable state: a phase declaring both `provider:` and `models.default` is refused at manifest load unless the value is `\"\u003cprovider\u003e/\u003cmodel-id\u003e\"`, the refusal names phase index, offending value, and expected shape, and every installed runtime manifest the refusal will break has been enumerated with its one-line fix. This is the breaking PR and must not land before TRD-004's inventory is written.",
+  "id": "foreman-k9zf",
+  "labels": [],
+  "priority": 2,
+  "status": "open",
+  "title": "[trd:trd-2026-44b49f94-beads-watcher-model-preflight:pr:2] PR 2: Refuse an unqualified model declaration at load time, with the operator inventory that makes the refusal fair",
+  "type": "feature",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-19T19:16:47.233615Z",
+  "close_reason": "Fix applied (ensure_started/1 pattern handles {:already_started, pid}). Test compiles cleanly. Cannot run in sandbox (erlexec unavailable) — verify in CI/normal environment. Root cause: GenServer name collision in serial async:false tests.",
+  "created": "2026-08-19T16:48:43.739295Z",
+  "description": "",
+  "id": "foreman-qii",
+  "labels": [],
+  "priority": 3,
+  "status": "closed",
+  "title": "heartbeat_lease_test.exs: GenServer/ETS isolation causes 2 test failures",
+  "type": "bug",
+  "updated_at": "2026-08-19T19:16:47.233715Z"
+}

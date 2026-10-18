@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-k1ag"
+  ],
+  "blocks": [],
+  "closed_at": "2026-08-16T22:57:18.634588Z",
+  "close_reason": "TRD-007-TEST verified: jido_harness_adapter_parity_test.exs 4/4 green in full suite.",
+  "created": "2026-08-16T18:23:28.112900Z",
+  "description": "TRD-007-TEST: Verify parity diff test (3h)\nValidates PRD ACs: AC-016-005-1, AC-016-005-2, AC-016-005-3\n[verifies: TRD-007]",
+  "id": "foreman-eh9g",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration:task:TRD-007-TEST] TRD-007-TEST: Verify parity diff test (3h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

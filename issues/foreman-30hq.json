@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-1rd3"
+  ],
+  "closed_at": "2026-08-30T15:20:17.719387Z",
+  "close_reason": "Landed in e7f89e82 (TRD-2026-d306444f PR 1)",
+  "created": "2026-08-30T15:08:47.411804Z",
+  "description": "Satisfies REQ-005 (AC-005-1/2). Both commit: \"false\" and commit: maybe must raise, naming the phase and stating commit must be a boolean, with no run dispatched. This is AGENTS.md 5.3: malformed is never silently mapped onto a default. (1h)",
+  "id": "foreman-30hq",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "TRD-007: Test that a quoted commit: \"false\" is refused at load, not coerced",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

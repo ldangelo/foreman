@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-zpt"
+  ],
+  "blocks": [
+    "foreman-qe1"
+  ],
+  "closed_at": "2026-08-17T00:05:11Z",
+  "close_reason": "TRD-004 verified: CommandRouter.do_dispatch/2 is not exported and raises UndefinedFunctionError when a sibling module remote-calls it",
+  "created": "2026-08-07T18:16:24.931218Z",
+  "description": "## Synthesized Test Task: TRD-004-TEST-TEST-S1\nDerived from a nested test sub-item of TRD-004-TEST (no explicit TRD-NNN-TEST task existed).\nVerifies Task: TRD-004-TEST\nVerifies: TRD-004-TEST\nSatisfies: REQ-004\nTest objective: Assert: `defp do_dispatch/2` is NOT callable from outside the module (compile-time guard test).\nTarget Files: \nParent impl task: TRD-004-TEST",
+  "id": "foreman-d04",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-002184c6-projects-crud:task:TRD-004-TEST-TEST-S1] Assert: `defp do_dispatch/2` is NOT callable from outside the module (compile-time guard test).",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

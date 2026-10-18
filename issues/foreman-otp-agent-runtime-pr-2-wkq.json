@@ -1,0 +1,32 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-trd-004-t10",
+    "foreman-trd-004-test-goi",
+    "foreman-trd-005-test-3qk",
+    "foreman-trd-005-zwy",
+    "foreman-trd-006-qe9",
+    "foreman-trd-006-test-ovj"
+  ],
+  "blocks": [
+    "foreman-trd-otp-agent-runtime-9im"
+  ],
+  "closed_at": "2026-08-05T15:21:42.912848Z",
+  "close_reason": "done",
+  "created": "2026-08-04T17:24:05.910199Z",
+  "description": "PR 2 of TRD: TRD: OTP Agent Runtime — Swappable Backend Adapters. Contains 6 tasks. Shippable state: Callers can execute tasks with the local Pi backend and select registered backends automatically by capability or through a configured routing policy.",
+  "id": "foreman-otp-agent-runtime-pr-2-wkq",
+  "labels": [],
+  "comments": [
+    {
+      "text": "Reopened: Reopening: PR delivery is not waived by --use-current-branch; awaiting user direction on PR shape.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-05T07:29:22Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-6af02293-otp-agent-runtime:pr:2] PR 2: Pi Execution and Deterministic Routing",
+  "type": "feature",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

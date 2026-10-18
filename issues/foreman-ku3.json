@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-yo5"
+  ],
+  "blocks": [
+    "foreman-cid",
+    "foreman-pr7"
+  ],
+  "closed_at": "2026-08-06T20:54:33.989285Z",
+  "close_reason": "br_runner test override to BrRunnerMock",
+  "created": "2026-08-06T19:17:49.489019Z",
+  "description": "## Task: TRD-030\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-030\nPRD Reference: #req-006\nSatisfies: REQ-006\nPRD ACs: AC-006-1\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-029",
+  "id": "foreman-ku3",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-030] Add `config :foreman_server, :br_runner, ForemanServer.TaskProviders.BrRunnerMock` to `config/test.exs`",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

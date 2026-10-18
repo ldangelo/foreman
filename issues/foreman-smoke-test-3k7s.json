@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-08T21:27:56.291051Z",
+  "close_reason": "done",
+  "created": "2026-08-08T21:27:45.752904Z",
+  "description": "verify slug form",
+  "id": "foreman-smoke-test-3k7s",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "with slug",
+  "type": "plan",
+  "updated_at": "2026-08-08T21:27:56.291177Z"
+}

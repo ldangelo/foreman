@@ -1,0 +1,19 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-d358",
+    "foreman-q1ax"
+  ],
+  "blocks": [],
+  "closed_at": "2026-08-16T22:57:18.254836Z",
+  "close_reason": "TRD-003-TEST verified: jido_harness_adapter_test.exs 13/13 (stale $PATH assumptions updated to stub-based ReadinessCheck).",
+  "created": "2026-08-16T18:23:24.964580Z",
+  "description": "TRD-003-TEST: Verify JidoHarnessAdapter executes and registers (4h)\nTarget: test/foreman_server/agent_runtime/adapters/jido_harness_adapter_test.exs (new)\nValidates PRD ACs: AC-016-002-1, AC-016-002-3, AC-016-002-4, AC-016-004-1, AC-016-004-2\n[verifies: TRD-003, TRD-004]",
+  "id": "foreman-tqeb",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration:task:TRD-003-TEST] TRD-003-TEST: Verify JidoHarnessAdapter executes and registers (4h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-x0ky"
+  ],
+  "blocks": [
+    "foreman-armo",
+    "foreman-e69d",
+    "foreman-k9zf",
+    "foreman-n1bc"
+  ],
+  "created": "2026-10-16T00:05:24.464345Z",
+  "description": "## Task: TRD-005\nTRD Reference: docs/TRD/TRD-2026-44b49f94-beads-watcher-model-preflight.md#trd-005\nPRD Reference: docs/PRD/PRD-2026-44b49f94-beads-watcher-model-preflight.md#req-001\n\n--- PRD Context ---\n**Requirement REQ-001**: Every dispatch-gated bead resolves to a workflow that can run\nEvery dispatch-gated bead resolves to a workflow that can run Priority: Must A bead carrying the Foreman execution label must resolve to exactly one workflow, and that workflow must be one whose phases can execute in the environment where the server is running. If no workflow resolves, the bead must not be left in a state that reads as \"queued and pending\".\n\n**Acceptance Criteria:**\n- AC-001-1: Given a labeled bead whose type maps to a bundled workflow | When BeadsWatcher processes it | Then a run is created for that workflow and the bead's outcome is tied to that run\n- AC-006-1: Given a phase declaring no model | When it runs | Then the model used comes from a precedence with one named winner, and that winner is recorded on the run\nSatisfies: REQ-001\nPRD ACs: AC-001-1, AC-006-1\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-004",
+  "id": "foreman-yzcu",
+  "labels": [
+    "foreman-exec"
+  ],
+  "priority": 2,
+  "status": "open",
+  "title": "[trd:trd-2026-44b49f94-beads-watcher-model-preflight:task:TRD-005] - [ ] **TRD-005**: Extend `Interpreter.validate_phase_models_value!/3` to require a qualified `models.default` when the same phase map also declares `provider` (read via `Map.get(phase, \"provider\")`, as `interpreter.ex:448` already does); leave a provider-less unqualified value legal. (2h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

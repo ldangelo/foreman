@@ -1,0 +1,27 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-03wi",
+    "foreman-54zt",
+    "foreman-5ffs",
+    "foreman-7bm7",
+    "foreman-7uxo",
+    "foreman-88us",
+    "foreman-95pt",
+    "foreman-armo",
+    "foreman-ihe2",
+    "foreman-s4kk"
+  ],
+  "blocks": [
+    "foreman-pfta"
+  ],
+  "created": "2026-10-16T00:05:22.814005Z",
+  "description": "PR 3 of TRD: TRD: Fix BeadsWatcher Preflight `:model_not_found` for `minimax/MiniMax-M2.7`. Contains 10 tasks. Shippable state: a run's record names the workflow it ran, the source root its manifest came from, and the model each phase was given; a labelled bead that cannot be dispatched produces one of three distinct recorded outcomes instead of an infinite silent retry; the type-to-workflow report is derived from the manifests themselves; and the documented recovery path is real.",
+  "id": "foreman-btpo",
+  "labels": [],
+  "priority": 2,
+  "status": "open",
+  "title": "[trd:trd-2026-44b49f94-beads-watcher-model-preflight:pr:3] PR 3: Make the next occurrence self-explaining, and make bead eligibility loud",
+  "type": "feature",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-31T14:46:27.537328Z",
+  "close_reason": "Deleted: task.block handler unreachable (no operator path), TaskBlocked event has no projection handler, and blocked_reason aggregate field is written but never read. OperatorTimeout also removed task.block dispatch. PR #432.",
+  "created": "2026-08-30T15:09:14.766233Z",
+  "description": "aggregates/task.ex:348 handles task.block, but task.block is NOT in @allowed_operator_types (command_gateway.ex:48), so no operator path can reach it.\n\nThis is the last open item of the 0eac69b3 pruning slice. Closing it lets BOTH PRD-2026-0eac69b3 and TRD-2026-0eac69b3 move to docs/{PRD,TRD}/completed/ — their run-slot-queue half is fully implemented and their work.submit ingress half was superseded by task.create.\n\nDecide which: delete the handler, or keep it and document it as system-dispatch-only. Do not leave it ambiguous.",
+  "id": "foreman-leoo",
+  "labels": [],
+  "priority": 3,
+  "status": "closed",
+  "title": "task.block handler is operator-unreachable — delete or document as system-only",
+  "type": "chore",
+  "updated_at": "2026-08-31T14:46:27.537508Z"
+}

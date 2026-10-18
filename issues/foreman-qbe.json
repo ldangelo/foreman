@@ -1,0 +1,27 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-e30"
+  ],
+  "blocks": [
+    "foreman-qe1"
+  ],
+  "closed_at": "2026-08-07T22:58:31.890900Z",
+  "close_reason": "Implemented and verified",
+  "created": "2026-08-07T18:16:24.751433Z",
+  "description": "## Synthesized Test Task: TRD-003-TEST-S1\nDerived from a nested test sub-item of TRD-003 (no explicit TRD-NNN-TEST task existed).\nVerifies Task: TRD-003\nVerifies: TRD-003\nSatisfies: REQ-004\nTest objective: Given `Run.State`, when inspecting the struct, then a new field `project_id: String.t() | nil` is declared.\nTarget Files: \nParent impl task: TRD-003",
+  "id": "foreman-qbe",
+  "labels": [],
+  "comments": [
+    {
+      "text": "Verified Run.State carries project_id on the aggregate path. packages/foreman_server/lib/foreman_server/aggregates/run.ex declares State.project_id and initial_state.project_id, and focused verification passed with mix test test/foreman_server/aggregates/run_test.exs:13 (run.start apply_event preserves project_id on state).",
+      "author": "ldangelo",
+      "timestamp": "2026-08-07T22:58:31Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-002184c6-projects-crud:task:TRD-003-TEST-S1] Given `Run.State`, when inspecting the struct, then a new field `project_id: String.t() | nil` is declared.",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

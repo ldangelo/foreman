@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-v55"
+  ],
+  "blocks": [
+    "foreman-r5o"
+  ],
+  "closed_at": "2026-08-07T03:13:14.614020Z",
+  "close_reason": "claim coverage: NOT_CLAIMABLE non-retryable, CLAIMED_BY_OTHER current_assignee_present redaction, success assignee actor, exact update --db path --claim id --json argv, registry cached absolute path",
+  "created": "2026-08-06T19:18:42.237792Z",
+  "description": "## Test Task: TRD-013-TEST\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-013-test\nPRD Reference: #req-014\nVerifies Task: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-013\nVerifies: TRD-013\nSatisfies: REQ-014\nPRD ACs Proven: AC-014-1, AC-014-2, AC-014-3, AC-016-2, AC-009-5, AC-019-1\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-013",
+  "id": "foreman-8qv",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-013-TEST] claim tests: `NOT_CLAIMABLE` is non-retryable; `CLAIMED_BY_OTHER` returns ProviderError with `current_assignee_present?: true`; success returns Issue with `assignee: actor`; `Mox` expectations assert exact argv shape; **AC-009-5 — absolute path consumed**: the `database_path` argv element is the cached absolute path established at registration (TRD-023, TRD-023-TEST); the `--db` argv element matches the absolute path the te...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

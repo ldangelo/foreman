@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-27T21:57:40.783967Z",
+  "close_reason": "done",
+  "created": "2026-08-27T21:49:50.601094Z",
+  "description": "foreman_run_get_logs returns UNAVAILABLE. The WorkerStdout/WorkerStderr event channel exists on worker:\u003crun_id\u003e:\u003cworker_id\u003e streams but has no producer, and Logger output is console-only and not keyed by run_id. Design a durable run log store and wire run_logs/1 to it so logs are retrievable via MCP after a run ends.",
+  "id": "foreman-nhg2",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Implement durable run log store for foreman_run_get_logs",
+  "type": "feature",
+  "updated_at": "2026-08-27T21:57:40.784117Z"
+}

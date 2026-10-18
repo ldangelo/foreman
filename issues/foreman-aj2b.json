@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-e69d"
+  ],
+  "blocks": [
+    "foreman-k9zf"
+  ],
+  "created": "2026-10-16T00:05:25.035301Z",
+  "description": "## Test Task: TRD-006-TEST\nTRD Reference: docs/TRD/TRD-2026-44b49f94-beads-watcher-model-preflight.md#trd-006-test\nPRD Reference: docs/PRD/PRD-2026-44b49f94-beads-watcher-model-preflight.md#req-010\n\n--- PRD Context ---\n**Requirement REQ-010**: Preflight remains a hard gate\nPreflight remains a hard gate Priority: Could Non-Functional Requirements\n\n**Acceptance Criteria:**\n- AC-010-2: Given any change made for REQ-004/REQ-005/REQ-007 | When tests run | Then at least one test asserts that an invalid model still stops the run\nVerifies Task: docs/TRD/TRD-2026-44b49f94-beads-watcher-model-preflight.md#trd-006\nVerifies: TRD-006\nSatisfies: REQ-010\nPRD ACs Proven: AC-010-2\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-006",
+  "id": "foreman-aj2b",
+  "labels": [
+    "foreman-exec"
+  ],
+  "priority": 2,
+  "status": "open",
+  "title": "[trd:trd-2026-44b49f94-beads-watcher-model-preflight:task:TRD-006-TEST] - [ ] **TRD-006-TEST**: The same guard asserted from the executor side, so neither half of AC-010-2 rests on the other. (1h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,19 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-03tl",
+    "foreman-ux4i"
+  ],
+  "closed_at": "2026-08-11T21:32:50.295285Z",
+  "close_reason": "TRD-004-TASK complete: commit 4b5584f3 on slices/go-elixir-cqrs adds INVALID_TITLE/INVALID_ISSUE_TYPE/DUPLICATE_TASK_ID/CREATE_FAILED rows + build_create_provider_error/3 classifier + translate_create_failed/3 fallback that propagates input.retryable?",
+  "created": "2026-08-11T14:16:21.475976Z",
+  "description": "## Task: TRD-004-TASK\nTRD Reference: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-004-task\nPRD Reference: docs/PRD/PRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#req-026\nSatisfies: REQ-026\nPRD ACs: AC-026-1, AC-026-2, AC-026-3, AC-026-4, AC-026-5\nTarget File: packages/foreman_server/lib/foreman_server/task_providers/beads_adapter_code_map.ex\nActions:\n\nImplementation AC:\n\nDependencies: ",
+  "id": "foreman-4vfg",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-81315f37-atomic-beads-task-create-and-watcher:task:TRD-004-TASK] TRD-004-TASK — Add 5 new CodeMap rows to `BeadsAdapter.CodeMap`: `INVALID_TITLE` (non-retryable, `retryable?: false`), `INVALID_PRIORITY` (non-retryable, `retryable?: false`), `INVALID_ISSUE_TYPE` (non-retryable, `retryable?: false`), `DUPLICATE_TASK_ID` (non-retryable, `retryable?: false`), `CREATE_FAILED` (fallback, `retryable?: true` — propagated from `br.retryable` per `PRD-2026-48f7b420` REQ-008-2 unknown-code p…",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

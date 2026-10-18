@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-9gg",
+    "foreman-cid",
+    "foreman-ri0"
+  ],
+  "closed_at": "2026-08-06T20:16:28.663630Z",
+  "close_reason": "BrRunner behaviour; cmd/3 sole callback; SystemBrRunner + BrRunnerMock impls land later",
+  "created": "2026-08-06T19:18:41.102794Z",
+  "description": "## Task: TRD-003\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-003\nPRD Reference: #req-006\nSatisfies: REQ-006\nPRD ACs: AC-006-1\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: ",
+  "id": "foreman-cps",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-003] Define `ForemanServer.TaskProviders.BrRunner` behaviour with a single `@callback cmd(request, project_config, opts)` where `request = {:atom_action, payload}` (e.g. `{:ready, %{database_path: String.t()}}`, `{:update, %{subcommand: String.t(), flags: [String.t()]}}`), `project_config = %{database_path: String.t()}` is the resolved per-project config from `Project.task_provider.config`, and `opts = keyword()` (Mox expectation opt...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

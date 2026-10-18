@@ -1,0 +1,38 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-06T02:17:53.456104Z",
+  "close_reason": "done",
+  "created": "2026-09-03T03:49:42.654716Z",
+  "description": "Add Telegram bot integration alongside existing Slack integration. Enable Foreman to send task notifications, run updates, and operator alerts via Telegram as an alternative messaging channel. Follow existing Slack messaging patterns and configuration.",
+  "id": "foreman-c23w",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-03T05:30:44Z"
+    },
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-03T16:03:48Z"
+    },
+    {
+      "text": "foreman-run:run-f06380dae3d111405d208b43f06d47a9:/Users/ldangelo/.foreman/runs/run-f06380dae3d111405d208b43f06d47a9/phase-5.md",
+      "author": "ldangelo",
+      "timestamp": "2026-09-03T17:08:34Z"
+    },
+    {
+      "text": "foreman-run:run-7effe506697ca2b7892b72e333603a33:/Users/ldangelo/.foreman/runs/run-7effe506697ca2b7892b72e333603a33/phase-5.md",
+      "author": "ldangelo",
+      "timestamp": "2026-09-05T23:18:17Z"
+    }
+  ],
+  "priority": 0,
+  "status": "closed",
+  "title": "Integrate Telegram Slack messaging",
+  "type": "task",
+  "updated_at": "2026-09-06T02:17:56.830650Z"
+}

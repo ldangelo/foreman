@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-09T21:53:32.390722Z",
+  "close_reason": "done",
+  "created": "2026-08-09T21:49:04.552205Z",
+  "description": "",
+  "id": "foreman-foreman-smoke-closchema-l8wb",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Smoke run after closed-issue schema fix",
+  "type": "task",
+  "updated_at": "2026-08-09T21:53:32.390834Z"
+}

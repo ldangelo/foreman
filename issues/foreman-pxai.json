@@ -1,0 +1,19 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-n82f"
+  ],
+  "blocks": [],
+  "closed_at": "2026-10-05T15:03:54.800483Z",
+  "close_reason": "Unit tests added: implementation_context_test.exs 'build/1 bead_id resolution (TRD-002)' describe block covers AC-003-1 (resolves from external_id) and AC-003-2 (fails loudly on missing/blank external_id), plus to_payload/1 inclusion test and a non-beads-workflow nil-leakage guard. Also extended command_gateway_test.exs: updated the existing beads_database_path integration test to supply external_id via dispatch_system (the real BeadsWatcher path) and assert bead_id, and added a dedicated fail-loud regression test using the provider_tracked:false escape hatch. Full suite: 2985 tests, 0 failures.",
+  "created": "2026-10-05T13:55:59.151450Z",
+  "description": "[Verifies TRD-002] [Satisfies REQ-003] Validates PRD ACs: AC-003-1, AC-003-2. Est: 1h.",
+  "id": "foreman-pxai",
+  "labels": [],
+  "parent": "foreman-p94n",
+  "priority": 1,
+  "status": "closed",
+  "title": "TRD-002-TEST: Unit tests for ImplementationContext.bead_id",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

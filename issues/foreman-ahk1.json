@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-03tl",
+    "foreman-3unu",
+    "foreman-epye",
+    "foreman-ux4i"
+  ],
+  "closed_at": "2026-08-11T21:11:45.128229Z",
+  "close_reason": "TRD-001-TASK complete: commit db44ea5 on slices/go-elixir-cqrs adds @callback create/2 to ForemanServer.TaskProvider behaviour (between name/0 and capabilities/0); behaviour_info(:callbacks) now returns 12 entries including {:create, 2}; @moduledoc callback inventory updated from 'eight' to 'nine' operational callbacks. Documented canonical 7-key attrs map (task_id, command_id correlation handles + title, description, priority, task_type, dedupe_key data fields) per TRD-2026-81315f37 Architecture Decision #12. AC-025-3 satisfied.",
+  "created": "2026-08-11T14:11:51.399239Z",
+  "description": "## Task: TRD-001-TASK\nTRD Reference: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-001-task\nPRD Reference: docs/PRD/PRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#req-025\nSatisfies: REQ-025\nPRD ACs: AC-025-3\nTarget File: packages/foreman_server/lib/foreman_server/task_provider.ex\nActions:\n1. Add `@callback create(project_id :: String.t(), attrs :: map()) :: {:ok, %TaskProvider.Issue{}} | {:error, %ProviderError{}}` after the existing callbacks. The canonical `attrs` map carries seven keys (see Architecture Decision #12): `task_id :: String.t()` (correlation handle from `cmd.payload.task_id`), `command_id :: String.t()` (correlation handle from the dispatching `cmd.command_id` — the same correlation handle referenced in PRD AC-020-1 and AC-021-3), `title :: String.t()`, `description :: String.t() | nil`, `priority :: non_neg_integer()` (must be 0..P4), `task_type :: String.t()` (closed enum), `dedupe_key :: String.t() | nil`. All seven keys are required at the boundary; `task_id` and `command_id` are the two correlation handles that flow into the `--agent-context` JSON (AC-021-1), and the five data fields drive the `br create` argv. Missing any required key at the call site is a pre-emptive validation failure (`INVALID_TITLE` / `INVALID_PRIORITY` / `INVALID_ISSUE_TYPE` CodeMap rows per TRD-004-TASK).\n2. Update the behaviour `@moduledoc` callback list to include `create/2` and document the canonical attrs shape from Action #1.\n3. Verify `behaviour_info(:callbacks)` returns 12 entries with `{:create, 2}` as the new tuple.\nImplementation AC:\n\nDependencies: ",
+  "id": "foreman-ahk1",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-81315f37-atomic-beads-task-create-and-watcher:task:TRD-001-TASK] - [ ] **TRD-001-TASK**: Extend `ForemanServer.TaskProvider` behaviour with `@callback create/2` declaration (between `name/0` and `capabilities/0`); add a `@doc` line for `create/2` describing the `TaskProvider.Issue` return shape and the `command_id` correlation handle.",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

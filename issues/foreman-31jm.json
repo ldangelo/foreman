@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-eg6v",
+    "foreman-ibdg",
+    "foreman-rylw",
+    "foreman-w9us"
+  ],
+  "blocks": [],
+  "closed_at": "2026-09-13T17:53:47.117592Z",
+  "close_reason": "All 35 task beads + 4 PR-story beads closed; completion-verification report generated with VERDICT: COMPLETE (docs/reports/trd-2026-d99cd90d-beads-primary-task-interface-completion-2026-09-13.md)",
+  "created": "2026-09-12T21:22:57.276915Z",
+  "description": "",
+  "id": "foreman-31jm",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-d99cd90d-beads-primary-task-interface] Implement TRD: TRD: Beads as the Primary Task Interface — Master Task List",
+  "type": "epic",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,17 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-jvpp"
+  ],
+  "blocks": [],
+  "created": "2026-10-05T13:56:02.103005Z",
+  "description": "[Verifies TRD-005] [Satisfies REQ-005, REQ-006, REQ-007, REQ-010] Validates PRD ACs: AC-005-1, AC-005-2, AC-006-1, AC-006-2, AC-007-1, AC-007-2, AC-010-1, AC-010-2. Est: 3h.",
+  "id": "foreman-6gk4",
+  "labels": [],
+  "parent": "foreman-p94n",
+  "priority": 1,
+  "status": "open",
+  "title": "TRD-005-TEST: Regression tests for existing-behavior requirements",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

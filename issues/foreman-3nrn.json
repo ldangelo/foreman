@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-20T15:07:17.592744Z",
+  "close_reason": "done",
+  "created": "2026-09-01T17:18:41.446759Z",
+  "description": "# Each Phase gets stack_pr tag is either true or false\n\nIf true phase will stack PR onto open PR. If this is the first phase it should automatically create a PR.",
+  "id": "foreman-3nrn",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-01T17:21:42Z"
+    }
+  ],
+  "priority": 0,
+  "status": "closed",
+  "title": "Add stack_pr phase tag for stacked PRs",
+  "type": "feature",
+  "updated_at": "2026-09-20T15:07:17.592893Z"
+}

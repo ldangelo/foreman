@@ -1,0 +1,22 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-4v9y",
+    "foreman-q1ax"
+  ],
+  "blocks": [
+    "foreman-fy3u",
+    "foreman-lq9f"
+  ],
+  "closed_at": "2026-08-16T19:43:49.016021Z",
+  "close_reason": "TRD-005 complete: JidoHarness.ReadinessCheck rewired to use Jido.Harness.status/1 (not System.find_executable). Returns 4-tuples {:provider, :pi|:claude, :installed|:not_installed, hint} from run/0; emits [:foreman, :dispatch, :provider, :check] telemetry per check. ForemanServer.MCP.Tools.foreman_doctor/1 wired (MCP tool + Tool.call_tool). ForemanServer.CLI.Doctor.run/1 created for the Go CLI binary. 18/18 readiness + doctor tests pass; 0 new compile warnings.",
+  "created": "2026-08-16T18:23:27.137975Z",
+  "description": "TRD-005: Implement JidoHarness.ReadinessCheck (2h)\nTarget: lib/foreman_server/agent_runtime/jido_harness/readiness_check.ex (new)\nValidates PRD ACs: AC-016-003-1, AC-016-003-2\nImplementation AC:\n- Given pi is on $PATH, when ReadinessCheck.installed?(:pi) is called, then it returns true.\n- Given claude is missing, when ReadinessCheck.installed?(:claude) is called, then it returns false and exposes install_hint(\"claude\") returning the install command.\n- Given either readiness check completes, when invoked, then [:foreman, :dispatch, :provider, :check] telemetry is emitted with provider, installed, install_hint.\n[depends: TRD-003]",
+  "id": "foreman-zpty",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration:task:TRD-005] TRD-005: Implement JidoHarness.ReadinessCheck (2h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

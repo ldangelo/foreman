@@ -1,0 +1,19 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-7dps",
+    "foreman-ux4i"
+  ],
+  "closed_at": "2026-08-11T21:09:20.578626Z",
+  "close_reason": "TRD-016-TEST complete: commit 9fe57166 on slices/go-elixir-cqrs adds packages/foreman_server/test/foreman_server/task_providers/system_br_runner_create_test.exs (19 tests, 0 failures) — covers :create argv construction (canonical fixture, priority-as-decimal, argv isolation from other actions), payload shape validation (:title/:type/:description/:agent_context/priority 0..4), and boundary contract (unknown action, missing :database_path, non-map request, non-tuple request, :create registered in @action_subcommands). TRD-016-TASK + TRD-016-TEST pair closed.",
+  "created": "2026-08-11T14:16:21.876003Z",
+  "description": "## Test Task: TRD-016-TEST\nTRD Reference: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-016-test\nPRD Reference: docs/PRD/PRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#req-020\nVerifies Task: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-016\nVerifies: TRD-016\nSatisfies: REQ-020\nPRD ACs Proven: AC-020-1, AC-021-1, AC-021-3\nProof of requirement: \nTarget Files: packages/foreman_server/test/foreman_server/task_providers/system_br_runner_create_test.exs\nActions:\n\nTest AC:\n\nDependencies: ",
+  "id": "foreman-zet7",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-81315f37-atomic-beads-task-create-and-watcher:task:TRD-016-TEST] TRD-016-TEST — `system_br_runner_create_test.exs` — covers the `:create` action argv construction and payload shape validation. This is where the argv-array assertions live (NOT in TRD-003-TEST, where only the `BrRunner.cmd/3` request payload is asserted): (1) **happy-path argv construction** — call `SystemBrRunner.cmd({:create, %{title: \"Add login\", type: \"feature\", priority: 2, description: \"OAuth flow\", agent_cont…",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-20T15:10:18.254362Z",
+  "close_reason": "done",
+  "created": "2026-09-03T04:10:11Z",
+  "description": "",
+  "id": "foreman-0wti",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-08-27T17:39:27Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "2026-09-03T04:08:50.160114+00:00",
+  "type": "task",
+  "updated_at": "2026-09-20T15:10:18.254535Z"
+}

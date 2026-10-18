@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-5ra"
+  ],
+  "blocks": [
+    "foreman-cid"
+  ],
+  "closed_at": "2026-08-06T21:00:38.630784Z",
+  "close_reason": "CodeMap: 12-row mapping deterministic; DATABASE_NOT_FOUND row maps to non-retryable ProviderError; build_provider_error/3 sole construction site",
+  "created": "2026-08-06T19:18:41.260638Z",
+  "description": "## Test Task: TRD-006-TEST\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-006-test\nPRD Reference: #req-008\nVerifies Task: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-006\nVerifies: TRD-006\nSatisfies: REQ-008\nPRD ACs Proven: AC-008-1, AC-008-2, AC-008-3, AC-008-4, AC-008-6, AC-019-4\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-006",
+  "id": "foreman-rky",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-006-TEST] CodeMap tests: 12-row mapping asserts deterministic Foreman.code and retryable?; unknown-row preserves `br.retryable`; `build_provider_error/3` is the only construction site for `ProviderError` (called via the factory, not via `struct(ProviderError, ...)`); templates are closed on Foreman.code (no `br.code` interpolation); `DATABASE_NOT_FOUND` row maps `br.code == \"DATABASE_NOT_FOUND\"` to `ProviderError{code: \"DATABASE_NOT_...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

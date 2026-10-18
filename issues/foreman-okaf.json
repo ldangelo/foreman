@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-10-13T01:36:06.450093Z",
+  "description": "Bug: iterate agent commits `.beads` runtime files and deleted `.beads/.gitignore`.\n\nReproduce: run the iterate jobsite as in the docker-git bug (after that is fixed, or inspect worktree .foreman/worktrees/agent-iterate of a prior run). Observed commits: c9edd47 added `.beads/.br-wal-index-*` and `.beads/issues.jsonl` along with docs; 8344658 \"chore: untrack .beads runtime files\" removed `.beads/.gitignore` entirely (54 lines, 0 added), config.yaml and beads.db.bak from git, so runtime files can be re-committed.\nExpected: the agent never stages runtime files and never deletes/edits `.beads/.gitignore`.\nFix: add to templates/iterate/prompts/iterate.md an explicit rule: stage explicit paths only (never `git add -A`), never commit `.beads/*` runtime files, never modify `.beads/.gitignore`; decide how bead closes are persisted (`br sync --flush-only`, commit only issues.jsonl). Also verify that bead closes made in the container reach the host `.beads/issues.jsonl` after merge (currently unverified; host still showed foreman-ect4 open).\n",
+  "id": "foreman-okaf",
+  "labels": [
+    "foreman-exec"
+  ],
+  "priority": 2,
+  "status": "open",
+  "title": "iterate agent commits .beads runtime files and deletes .beads/.gitignore",
+  "type": "bug",
+  "updated_at": "2026-10-14T21:03:56.340652Z"
+}

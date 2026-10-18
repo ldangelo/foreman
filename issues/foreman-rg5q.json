@@ -1,0 +1,27 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-3jyn",
+    "foreman-7dps",
+    "foreman-ajz6",
+    "foreman-h54m",
+    "foreman-holp",
+    "foreman-iby8",
+    "foreman-rd0x",
+    "foreman-u6xd"
+  ],
+  "blocks": [
+    "foreman-9bzu"
+  ],
+  "closed_at": "2026-08-12T05:31:59.776512Z",
+  "close_reason": "PR 2 shippable: 8 task beads (TRD-006..010 task+test pairs) all closed. Synchronous two-stage finalization hook wired into do_dispatch/4 end-to-end. Issuing foreman task create for a Beads-backed project produces a TaskCreated event with external_id populated via the second handle_command/2 invocation. Actor's in_flight_beads cache prevents two br create calls for the same command_id. CommandGateway boundary invariant (dispatch_operator/2 rejects task.create with non-nil external_id) enforced at the existing envelope allowlist guard. Watcher and janitor deferred to PR 3 via :start_beads_watcher? / :start_beads_orphan_janitor? config flags.",
+  "created": "2026-08-11T14:11:51.243331Z",
+  "description": "PR 2 of TRD: TRD: Atomic Beads Task-Create and JSONL Watcher. Contains 8 tasks. Shippable state: The synchronous two-stage finalization hook is wired into `do_dispatch/4` end-to-end. Issuing `foreman task create` for a Beads-backed project produces a `TaskCreated` event with `external_id` populated via the second `handle_command/2` invocation. The Actor's `in_flight_beads` cache prevents two `br create` calls for the same `command_id`. The `CommandGateway` boundary invariant (`dispatch_operator/2` rejects `task.create` with non-nil `external_id`) is enforced at the existing envelope allowlist guard. The watcher and janitor are not yet active (lands in PR 3).",
+  "id": "foreman-rg5q",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-81315f37-atomic-beads-task-create-and-watcher:pr:2] PR 2: — Actor two-stage finalization + in-flight cache + boundary invariant",
+  "type": "feature",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

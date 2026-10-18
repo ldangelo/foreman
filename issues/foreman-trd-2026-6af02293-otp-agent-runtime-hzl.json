@@ -1,0 +1,19 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-04T17:17:42.427834Z",
+  "created": "2026-08-04T17:12:35.178080Z",
+  "description": "Root epic for TRD-2026-6af02293-otp-agent-runtime.\n\nSource: docs/TRD/TRD-2026-6af02293-otp-agent-runtime.md (v1.0.2)\nPRD: docs/PRD/PRD-2026-6af02293-otp-agent-runtime.md\nArchitecture: Option B — Fully Supervised Execution Subsystem\nDesign readiness: 4.6 (PASS)\nScope: 10 implementation + 9 test = 19 tasks across 3 PRs\nTotal estimate: 89h, 5 domains (elixir, routing, process-integration, telemetry, testing), dependency depth 7\n\nPlan-only scaffold. Execute phase disabled per PLAN_ONLY=true.\nUse current branch: slices/go-elixir-cqrs.",
+  "id": "foreman-trd-2026-6af02293-otp-agent-runtime-hzl",
+  "labels": [
+    "kind:epic",
+    "plan-only",
+    "trd:trd-2026-6af02293-otp-agent-runtime"
+  ],
+  "priority": 1,
+  "status": "tombstone",
+  "title": "OTP Agent Runtime — Swappable Backend Adapters",
+  "type": "epic",
+  "updated_at": "2026-08-04T17:17:42.427834Z"
+}

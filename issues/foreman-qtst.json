@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-01T18:03:45.900151Z",
+  "close_reason": "done",
+  "created": "2026-09-01T17:56:00.570462Z",
+  "description": "Test v7",
+  "id": "foreman-qtst",
+  "labels": [],
+  "priority": 0,
+  "status": "closed",
+  "title": "Add stack_pr phase tag for stacked PRs v7",
+  "type": "feature",
+  "updated_at": "2026-09-01T18:03:45.900272Z"
+}

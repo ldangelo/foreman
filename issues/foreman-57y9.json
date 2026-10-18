@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-14T16:45:53.772515Z",
+  "close_reason": "§5 smoke cleanup: live parallel task.create test, no workflow execution path available in this dev slice",
+  "created": "2026-08-14T16:44:59.268538Z",
+  "description": "",
+  "id": "foreman-57y9",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "parallel smoke 4",
+  "type": "chore",
+  "updated_at": "2026-08-14T16:45:53.774903Z"
+}

@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-20T15:08:47.860449Z",
+  "close_reason": "done",
+  "created": "2026-09-01T16:53:29.894728Z",
+  "description": "",
+  "id": "foreman-4jhs",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Test feat 2",
+  "type": "feature",
+  "updated_at": "2026-09-20T15:08:47.860723Z"
+}

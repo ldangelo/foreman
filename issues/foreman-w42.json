@@ -1,0 +1,27 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-rx0"
+  ],
+  "blocks": [
+    "foreman-qe1"
+  ],
+  "closed_at": "2026-08-08T00:24:04.429804Z",
+  "close_reason": "completed",
+  "created": "2026-08-07T18:19:27.132909Z",
+  "description": "## Synthesized Test Task: TRD-006-TEST-TEST-S1\nDerived from a nested test sub-item of TRD-006-TEST (no explicit TRD-NNN-TEST task existed).\nVerifies Task: TRD-006-TEST\nVerifies: TRD-006-TEST\nSatisfies: REQ-004\nTest objective: Assert: `RunLifecycleReconciler` is in the supervision tree (start_link assertion in application test).\nTarget Files: \nParent impl task: TRD-006-TEST",
+  "id": "foreman-w42",
+  "labels": [],
+  "comments": [
+    {
+      "text": "Verified with mix test test/integration/run_lifecycle_reconciler_app_start_test.exs in packages/foreman_server: 1 test, 0 failures. The application-supervision test confirms RunLifecycleReconciler is running under its canonical name from the app tree.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-08T00:24:04Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-002184c6-projects-crud:task:TRD-006-TEST-TEST-S1] Assert: `RunLifecycleReconciler` is in the supervision tree (start_link assertion in application test).",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

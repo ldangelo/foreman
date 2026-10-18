@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-09T18:12:51.939581Z",
+  "close_reason": "closed by operator: superseded by foreman-l3kd (the active plan bead)",
+  "created": "2026-08-08T22:29:20.328764Z",
+  "description": "Smoke test for the plan workflow at commit 6bd1182a (BeadsAdapter.claim JSON-array fix). Verify Foreman plan task → claim → create-prd → create-trd end-to-end.",
+  "id": "foreman-smoke-plan-workflow-fix-verify-puue",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Plan workflow end-to-end smoke (post-fix verify)",
+  "type": "plan",
+  "updated_at": "2026-08-09T18:12:51.939688Z"
+}

@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-alko"
+  ],
+  "blocks": [
+    "foreman-ibdg"
+  ],
+  "closed_at": "2026-09-13T15:20:02.869803Z",
+  "close_reason": "done",
+  "created": "2026-09-12T21:23:56.711803Z",
+  "description": "## Test Task: TRD-001-TEST\nTRD Reference: docs/TRD/TRD-2026-d99cd90d-beads-primary-task-interface.md#trd-001-test\nPRD Reference: docs/PRD/PRD-2026-d99cd90d-beads-primary-task-interface.md#req-001\n\n--- PRD Context ---\n**Requirement REQ-001**: Workflow-Declared Beads-Type Mapping\nWorkflow-Declared Beads-Type Mapping Priority: Must | Complexity: Medium Each workflow manifest declares the beads `issue_type` value(s) that trigger it via a new field, e.g. `task_types: [foreman_prd]`. `ForemanServer.Workflow.Catalog` builds the reverse type→workflow lookup from all loaded manifests at load and hot-reload time. A workflow may omit `task_types:` entirely (never auto-triggered by beads — the current behavior of `assess`/`fix`/`review` is unaffected unless explicitly opted in). Field format: `task_types:` is an array of strings, e.g. `task_types: [\"foreman_prd\", \"foreman_implement\"]`. A workflow may declare zero, one, or multiple types; multiple types may map to the same workflow (fan-in). Two workflows must not share a type (enforced by REQ-002). the catalog loads, then loading fails closed with an error naming both workflows and the colliding type. then it loads successfully and is never auto-triggered by a beads status transition. when beads issues with either type transition to `open`, then both are routed to that single workflow.\n\n**Acceptance Criteria:**\n- AC-001-1: Given two workflows declare the same `task_types` entry\n- AC-001-2: Given a workflow omits `task_types:` | When the catalog loads\nVerifies Task: docs/TRD/TRD-2026-d99cd90d-beads-primary-task-interface.md#trd-001\nVerifies: TRD-001\nSatisfies: REQ-001\nPRD ACs Proven: AC-001-1, AC-001-2\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-001",
+  "id": "foreman-camq",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-d99cd90d-beads-primary-task-interface:task:TRD-001-TEST] - [ ] **TRD-001-TEST**: Test collision detection (two workflows, same type) and omitted-field non-triggering Validates PRD ACs: AC-001-1, AC-001-2 (1h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

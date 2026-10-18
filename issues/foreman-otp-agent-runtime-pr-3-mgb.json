@@ -1,0 +1,33 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-trd-007-lyr",
+    "foreman-trd-007-test-tkq",
+    "foreman-trd-008-55j",
+    "foreman-trd-008-test-vl6",
+    "foreman-trd-009-r6j",
+    "foreman-trd-009-test-q1a",
+    "foreman-trd-010-vcu"
+  ],
+  "blocks": [
+    "foreman-trd-otp-agent-runtime-9im"
+  ],
+  "closed_at": "2026-08-05T15:21:42.912848Z",
+  "close_reason": "done",
+  "created": "2026-08-04T17:24:05.975174Z",
+  "description": "PR 3 of TRD: TRD: OTP Agent Runtime — Swappable Backend Adapters. Contains 7 tasks. Shippable state: Callers can apply per-task retry and fallback policies across available backends and observe one privacy-safe completion event containing deterministic attempt history.",
+  "id": "foreman-otp-agent-runtime-pr-3-mgb",
+  "labels": [],
+  "comments": [
+    {
+      "text": "Reopened: Reopening: PR delivery is not waived by --use-current-branch; awaiting user direction on PR shape.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-05T07:29:22Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-6af02293-otp-agent-runtime:pr:3] PR 3: Failure Policies, Fallback, and Observability",
+  "type": "feature",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

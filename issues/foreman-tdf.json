@@ -1,0 +1,22 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-f98",
+    "foreman-nat",
+    "foreman-o5e",
+    "foreman-qv4",
+    "foreman-wpt"
+  ],
+  "blocks": [],
+  "closed_at": "2026-08-19T19:31:43.698418Z",
+  "close_reason": "Code PR'd: https://github.com/ldangelo/foreman/pull/409",
+  "created": "2026-08-19T08:43:26.912223Z",
+  "description": "",
+  "id": "foreman-tdf",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-4212be7e-jido-migration] Implement TRD: TRD-2026-4212be7e: Jido Agent Ecosystem Migration — Technical Requirements",
+  "type": "epic",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

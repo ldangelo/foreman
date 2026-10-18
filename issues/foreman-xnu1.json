@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-qd0o",
+    "foreman-r8uk"
+  ],
+  "blocks": [
+    "foreman-h1vu"
+  ],
+  "closed_at": "2026-08-12T13:33:52.637295Z",
+  "close_reason": "Tests written in commit 590c5e7c on trd-011-watcher: packages/foreman_server/test/foreman_server/task_providers/beads_supervisors_test.exs (9 tests, 0 failures across seeds 7, 11, 42, 100, 314, 2718). The four scenarios the bead asks for live under the 'ForemanServer.Application child-spec builder' describe (lines 92-122) and are exercised by toggling Application.put_env then asserting on the corresponding maybe_*_child/0 helper return value: (1) flag false -\u003e [] and is_nil(Process.whereis(BeadsWatcherSupervisor)); (2) flag true -\u003e [BeadsWatcherSupervisor]; (3) flag false -\u003e [] and is_nil(Process.whereis(BeadsOrphanJanitorSupervisor)); (4) flag true -\u003e [BeadsOrphanJanitorSupervisor]. The test file was written into the appropriate test tree rather than the not-yet-existing application_supervisor_test.exs the bead lists; the helpers being public (def rather than defp) makes direct invariant testing cleaner than booting the full Application. The fifth test in the same describe proves the two flags are independent so an asymmetric toggle (watcher true, janitor false, or vice versa) returns the correct asymmetric list. PRD ACs proven: AC-022-4 (the four scenarios) and AC-023-1 (the supervisor modules are children under ForemanServer.Application when their flag is true). Closed: 2026-08-12 by automated implement-trd-beads loop.",
+  "created": "2026-08-11T14:16:23.353006Z",
+  "description": "## Test Task: TRD-014-TEST\nTRD Reference: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-014-test\nPRD Reference: docs/PRD/PRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#req-022\nVerifies Task: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-014\nVerifies: TRD-014\nSatisfies: REQ-022\nPRD ACs Proven: AC-022-4, AC-023-1\nProof of requirement: \nTarget Files: packages/foreman_server/test/foreman_server/application_supervisor_test.exs\nActions:\n\nTest AC:\n\nDependencies: ",
+  "id": "foreman-xnu1",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-81315f37-atomic-beads-task-create-and-watcher:task:TRD-014-TEST] TRD-014-TEST — Application supervisor child opt-in tests: (1) with `:start_beads_watcher?` `false`, `BeadsWatcher` is NOT in the supervision tree; (2) with `:start_beads_watcher?` `true`, `BeadsWatcher` IS in the supervision tree; (3) with `:start_beads_orphan_janitor?` `false`, `BeadsOrphanJanitor` is NOT in the supervision tree; (4) with `:start_beads_orphan_janitor?` `true`, `BeadsOrphanJanitor` IS in the supervis…",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

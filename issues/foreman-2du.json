@@ -1,0 +1,27 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-9sk"
+  ],
+  "blocks": [
+    "foreman-qe1"
+  ],
+  "closed_at": "2026-08-07T23:02:48.667537Z",
+  "close_reason": "Reconciler branch table passed",
+  "created": "2026-08-07T18:16:24.988350Z",
+  "description": "## Synthesized Test Task: TRD-005-TEST-S1\nDerived from a nested test sub-item of TRD-005 (no explicit TRD-NNN-TEST task existed).\nVerifies Task: TRD-005\nVerifies: TRD-005\nSatisfies: REQ-004\nTest objective: Given the per-pair decision logic, when it executes, then it implements the 4-branch table from the test cases (terminal/release, absent/retry, exists-not-terminal/retain, definitive-rejection-during-retry/release).\nTarget Files: \nParent impl task: TRD-005",
+  "id": "foreman-2du",
+  "labels": [],
+  "comments": [
+    {
+      "text": "Verified with: mix test test/foreman_server/run_lifecycle_reconciler_test.exs. The focused reconciler suite exercises all four scheduled-pass branches: terminal run releases the reservation, absent run retries from reservation payload without release, existing non-terminal run is retained, and definitive retry rejections release while ambiguous failures retain.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-07T23:02:48Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-002184c6-projects-crud:task:TRD-005-TEST-S1] Given the per-pair decision logic, when it executes, then it implements the 4-branch table from the test cases (terminal/release, absent/retry, exists-not-terminal/retain, definitive-rejection-during-retry/release).",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

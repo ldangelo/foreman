@@ -1,0 +1,28 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-shjt.3"
+  ],
+  "blocks": [
+    "foreman-shjt.5"
+  ],
+  "closed_at": "2026-10-08T16:59:52.941165Z",
+  "close_reason": "push (fresh+resume, persisted on start event), Git.push, :push engine step, merge_into + POST /:id/merge; 10 push/merge tests mutation-checked; live smoke with bare origin; full suite 3130/0",
+  "created": "2026-10-08T16:15:03.956217Z",
+  "description": "Git.push(repo, remote, branch) beside merge/2; spec field push: bool. Push failure fails the jobsite with a typed error (commits stay on the server branch). POST merge endpoint for the parallel template.",
+  "id": "foreman-shjt.4",
+  "labels": [],
+  "parent": "foreman-shjt",
+  "comments": [
+    {
+      "text": "From P2b: Jobsite.resume_async/1 exists. Controller at lib/foreman_server_web/controllers/jobsite_controller.ex; routes under /api/jobsites in router (pipeline :jobsite_api, RequireAuthenticated). Audit helper is private in the controller (dispatch_system jobsite.audit.record) — reuse for push/merge routes. Config keys: :foreman_server, :jobsites =\u003e allow_remote_start, max_concurrent_jobsites (default 3), allow_host_sandbox, agent_env_allowlist.",
+      "author": "ldangelo",
+      "timestamp": "2026-10-08T16:41:17Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "Remote Jobsite P3: opt-in push + merge endpoint",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

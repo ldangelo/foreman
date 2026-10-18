@@ -1,0 +1,14 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-09-22T17:25:00.586104Z",
+  "description": "Root-caused during PR #527 CI debugging: poller_test.exs \"InboxItemDeduped increments :deduped counter\" and operator_question_dispatcher_test.exs \"repeated question\" both FAIL in a full-suite run (async OR serial, --seed 217527) but PASS in isolation and in every pairwise combination of inbox/operator test files. Both files do NOT call DedupeTable.clear() in setup (unlike shared_inbox_test.exs, operator_question_flow_test.exs, operator_directive_projector_test.exs which do). DedupeTable is a global ETS table keyed by {source_module, correlation_id}; some test earlier in the seed-217527 order ingests the same (source, correlation_id) pair, so the second call hits the cache and returns :started instead of :deduped. This is an instance of the AGENTS.md-documented suite non-determinism. Fix options: (a) add DedupeTable.clear() to both setup blocks, (b) unique correlation_ids per test file, (c) per-test-file DedupeTable scoping.",
+  "id": "foreman-gcee",
+  "labels": [],
+  "priority": 3,
+  "status": "open",
+  "title": "DedupeTable cross-test pollution: PollerTest/OperatorQuestionDispatcherTest dedup tests fail only in full suite",
+  "type": "bug",
+  "updated_at": "2026-09-22T17:25:00.586104Z"
+}

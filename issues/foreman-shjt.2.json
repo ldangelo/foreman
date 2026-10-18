@@ -1,0 +1,19 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-shjt.3"
+  ],
+  "closed_at": "2026-10-08T16:29:10.150303Z",
+  "close_reason": "Audit aggregate done; full suite green x2",
+  "created": "2026-10-08T16:15:03.626453Z",
+  "description": "New append-only audit aggregate on a single stream: command + event struct (EventCodec auto-registers from events/). Records route, jobsite id if any, outcome/error code, remote address. Remote address must be passed into the command (not carried today). Dispatch via CommandGateway/dispatch_system, never direct event-store writes.",
+  "id": "foreman-shjt.2",
+  "labels": [],
+  "parent": "foreman-shjt",
+  "priority": 2,
+  "status": "closed",
+  "title": "Remote Jobsite P2a: audit aggregate (accepted + rejected requests)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

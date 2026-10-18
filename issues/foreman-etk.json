@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-fal",
+    "foreman-hqp"
+  ],
+  "blocks": [
+    "foreman-d7h",
+    "foreman-exi",
+    "foreman-r5o"
+  ],
+  "closed_at": "2026-08-07T01:34:36.012532Z",
+  "close_reason": "Implemented BeadsAdapter.fail/3 with transition-comment fabrication, rejected telemetry/logging, and verified acceptance suite.",
+  "created": "2026-08-06T19:18:41.620814Z",
+  "description": "## Task: TRD-015\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-015\nPRD Reference: #req-015\nSatisfies: REQ-015\nPRD ACs: AC-015-2, AC-015-3, AC-015-4, AC-009-5, AC-019-1\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-010, TRD-023",
+  "id": "foreman-etk",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-015] Implement `ForemanServer.TaskProviders.BeadsAdapter.fail/3`: invokes `br update --status open --transition-comment \u003creason\u003e`; if no operator comment is supplied, fabricates default `\"foreman-run:\u003crun_id\u003e:\u003cartifact_path\u003e\"`; unknown-code fallback emits `[:foreman_server, :task_provider, :transition_comment, :rejected]` telemetry + `:warning` log with closed-vocab `BR_ERROR_ENVELOPE` and the raw unmapped `br` code as a string (no m...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

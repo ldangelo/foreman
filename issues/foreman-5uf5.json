@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-10T02:44:10.786242Z",
+  "close_reason": "done",
+  "created": "2026-09-01T20:33:55.839941Z",
+  "description": "Test v10",
+  "id": "foreman-5uf5",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run:run-fef7f8dc91ae1791330f3566d1f03c1d:/Users/ldangelo/.foreman/runs/run-fef7f8dc91ae1791330f3566d1f03c1d/phase-4.md",
+      "author": "ldangelo",
+      "timestamp": "2026-09-01T20:54:12Z"
+    }
+  ],
+  "priority": 0,
+  "status": "closed",
+  "title": "Add stack_pr phase tag v10",
+  "type": "feature",
+  "updated_at": "2026-09-10T02:44:14.105190Z"
+}

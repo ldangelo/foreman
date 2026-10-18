@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-hqp"
+  ],
+  "blocks": [
+    "foreman-r5o"
+  ],
+  "closed_at": "2026-08-06T21:41:24.278915Z",
+  "close_reason": "BeadsAdapter: name=:beads; capabilities returns expected map; available?/0 true/false based on br PATH; 11 callbacks defined; 8 unimplemented return {:error, :not_implemented}",
+  "created": "2026-08-06T19:18:42.029177Z",
+  "description": "## Test Task: TRD-010-TEST\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-010-test\nPRD Reference: #req-001\nVerifies Task: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-010\nVerifies: TRD-010\nSatisfies: REQ-001\nPRD ACs Proven: AC-001-1, AC-002-1, AC-005-1, AC-005-2, AC-006-1, AC-006-2, AC-017-2\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-010",
+  "id": "foreman-z0v",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-010-TEST] BeadsAdapter skeleton tests: `Application.compile_env` resolves to `ForemanServer.TaskProviders.BrRunnerMock` in `:test`; `name/0` returns `:beads`; `capabilities/0` returns the expected map; `available?/0` returns `false` when `System.find_executable(\"br\")` returns `nil` (mocked); 11 callbacks are defined; unimplemented callbacks raise `{:error, :not_implemented}` (this test is deleted alongside TRD-011..TRD-018 when the i...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

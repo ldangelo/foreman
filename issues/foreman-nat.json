@@ -1,0 +1,36 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-37w",
+    "foreman-3ww",
+    "foreman-9fb",
+    "foreman-ez9",
+    "foreman-hwz",
+    "foreman-je9",
+    "foreman-kh8",
+    "foreman-l3j",
+    "foreman-myz",
+    "foreman-nvm",
+    "foreman-qga",
+    "foreman-s4y",
+    "foreman-vga",
+    "foreman-vop",
+    "foreman-xkj",
+    "foreman-zb1",
+    "foreman-zha"
+  ],
+  "blocks": [
+    "foreman-tdf"
+  ],
+  "closed_at": "2026-08-19T17:40:31.956142Z",
+  "close_reason": "Completed PR 1: CmdLoop.call/3, dispatch_directive/1 with all 13 directive tests passing",
+  "created": "2026-08-19T08:43:27.022813Z",
+  "description": "PR 1 of TRD: TRD-2026-4212be7e: Jido Agent Ecosystem Migration — Technical Requirements. Contains 18 tasks. Shippable state: Jido agent starts, executes registered actions, checkpoints state to Postgres, and recovers after restart",
+  "id": "foreman-nat",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-4212be7e-jido-migration:pr:1] PR 1: Foundation — Jido Core Runtime and Action Authoring",
+  "type": "feature",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-10-17T15:38:26.503376Z",
+  "close_reason": "done",
+  "created": "2026-10-13T15:47:53.518923Z",
+  "description": "Create a skill named 'foreman-jobsite-template' that accepts a natural-language prompt and produces a Jobsite spec/template (ForemanServer.Jobsite / foreman_client jobsite) implementing the features described in the prompt. Reference the Remote Jobsite API contract in AGENTS.md (Jobsite.Spec.from_json whitelist: no on_event/reply_to/prompt_file/repo_path/unknown keys; hooks.host forbidden; hooks.sandbox only; agent.env allowlist; push requires branch strategy) and packages/foreman_client templates basic/iterate as prior art. Acceptance: skill exists in the skills surface, takes a prompt, emits a spec that POST /api/jobsites accepts, and a smoke run of the generated template executes end-to-end.",
+  "id": "foreman-njd9",
+  "labels": [
+    "foreman-exec"
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "Skill: foreman-jobsite-template — author Jobsite specs from a prompt",
+  "type": "feature",
+  "updated_at": "2026-10-17T15:38:26.503517Z"
+}

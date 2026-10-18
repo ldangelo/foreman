@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-23T01:34:11.980819Z",
+  "close_reason": "closing to restart clean, dispatch was previously broken by stuck lease + wrong workflow route",
+  "created": "2026-09-23T01:03:05.004883Z",
+  "description": "Foreman needs a dashboard showing runs, associated tasks, logs, code changes, and status. Must support run control: stop, abandon, and restart. An old branch exists with similar functionality that can serve as a baseline.",
+  "id": "foreman-1jps",
+  "labels": [
+    "foreman-exec"
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "Add operator dashboard for run management",
+  "type": "feature",
+  "updated_at": "2026-09-23T01:34:11.980980Z"
+}

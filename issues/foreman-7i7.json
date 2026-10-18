@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-37n"
+  ],
+  "blocks": [
+    "foreman-cid"
+  ],
+  "closed_at": "2026-08-06T20:52:31.299115Z",
+  "close_reason": "TaskProvider behaviour_info(:callbacks) returns 11 expected callbacks with asserted arities",
+  "created": "2026-08-06T19:17:49.538254Z",
+  "description": "## Test Task: TRD-001-TEST\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-001-test\nPRD Reference: #req-001\nVerifies Task: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-001\nVerifies: TRD-001\nSatisfies: REQ-001\nPRD ACs Proven: AC-001-1, AC-001-2, AC-001-3\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-001",
+  "id": "foreman-7i7",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-001-TEST] Behaviour tests: call `ForemanServer.TaskProvider.behaviour_info(:callbacks)` and assert the 11 expected callbacks are present with each arity individually asserted (`name/0 → 0`, `capabilities/0 → 0`, `available?/0 → 0`, `list_ready/2 → 2`, `get/2 → 2`, `claim/3 → 3`, `complete/3 → 3`, `fail/3 → 3`, `reopen/3 → 3`, `set_priority/3 → 3`, `add_dependency/3 → 3`) per AC-001-1 contract-shape coverage",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

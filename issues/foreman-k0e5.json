@@ -1,0 +1,14 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-08-17T17:23:25.161739Z",
+  "description": "Implement curated run queue dispatch for Foreman per TRD-2026-54236004. Covers: ensemble worktree setup, run submit CLI + backend field, 3 curated manifests, skill-based checkpointing, auto-PR, run recovery, worktree preservation, backend availability, legacy removal.\n",
+  "id": "foreman-k0e5",
+  "labels": [],
+  "priority": 2,
+  "status": "deferred",
+  "title": "TRD-2026-54236004: Workflow Simplification",
+  "type": "epic",
+  "updated_at": "2026-09-16T19:24:48.321346Z"
+}

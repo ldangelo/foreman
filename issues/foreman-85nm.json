@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-16T20:46:34.627956Z",
+  "close_reason": "superseded by live regression test after fix",
+  "created": "2026-09-16T20:17:25.152094Z",
+  "description": "Testing whether BeadsWatcher dispatches without a server restart, via fs_event or poll.",
+  "id": "foreman-85nm",
+  "labels": [],
+  "priority": 4,
+  "status": "closed",
+  "title": "Live tail dispatch regression test",
+  "type": "bug",
+  "updated_at": "2026-09-16T20:46:34.628088Z"
+}

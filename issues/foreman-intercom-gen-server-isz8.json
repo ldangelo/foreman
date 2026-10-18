@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-09T18:12:51.656233Z",
+  "close_reason": "closed by operator: superseded by foreman-l3kd (the active plan bead)",
+  "created": "2026-08-08T21:32:54.914724Z",
+  "description": "Add intercom-style direct messaging between Foreman-managed pi agents, modeled on https://github.com/nicobailon/pi-intercom (commit 8b189e8668a3335c92f7fbd8531363502e924a9b).\n\nProblem: today Foreman runs agents in isolation per run. When the same session needs to coordinate (planner handing off to executor, reviewer asking implementer for context, subagent needing a supervisor decision), coordination has to round-trip through file artifacts or operator intervention.\n\nScope:\n- Foreman provides a supervised GenServer (\"intercom broker\") under Application that owns the live registry of connected sessions / workers / subagents and routes direct messages by recipient id.\n- The local IPC transport from pi-intercom is replaced by Phoenix PubSub or a GenServer.cast / GenServer.call boundary inside the runtime.\n- Every send / receive / ask / reply event is appended to the event log (matching the ForemanServer.CommandRouter pattern) and projected into the existing inbox projection so messages are queryable and replayable.\n- A pi-intercom-shaped tool is exposed to in-runtime agents; the agent-facing surface mirrors pi-intercom's `intercom` and `contact_supervisor` tools, including the `need_decision` / `interview_request` / `progress_update` reason taxonomy from pi-subagents integration.\n- All events flow through CommandRouter dispatch; no module writes to the event store directly.\n\nNon-goals:\n- Cross-machine IPC.\n- Persistent cross-run message history beyond what the event log already retains.\n- UI overlay (Alt+M / /intercom) — the agent runtime is the only caller for Foreman.\n\nAcceptance sketch:\n- Sending a message from session A to session B causes exactly one append per direction to the event log, with both projections (inbox + run) updated.\n- A `need_decision` message blocks the sender until the recipient replies or a configurable timeout elapses (the sender run is parked, not failed).\n- Replay after restart reconstructs the inbox view without re-delivering live messages.",
+  "id": "foreman-intercom-gen-server-isz8",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Intercom-style agent-to-agent communications for Foreman",
+  "type": "plan",
+  "updated_at": "2026-08-09T18:12:51.656469Z"
+}

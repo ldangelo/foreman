@@ -1,0 +1,22 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-ri0"
+  ],
+  "blocks": [
+    "foreman-cid",
+    "foreman-hqp",
+    "foreman-zfa"
+  ],
+  "closed_at": "2026-08-06T20:48:35.019203Z",
+  "close_reason": "JsonSchemaCache GenServer fetches and caches four br schemas; validate/2 API; 24h refresh ticker",
+  "created": "2026-08-06T19:18:41.210458Z",
+  "description": "## Task: TRD-007\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-007\nPRD Reference: #req-007\nSatisfies: REQ-007\nPRD ACs: AC-007-1, AC-007-2, AC-007-3\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-004",
+  "id": "foreman-t9b",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-007] Implement `ForemanServer.TaskProviders.JsonSchemaCache` GenServer: fetches `br schema ready-issue --json`, `br schema issue-details --json`, `br schema error --json`, `br schema commands --json` at boot; caches in memory; `validate(:ready_issue, payload)` and `validate(:issue_details, payload)` API; 24h refresh ticker via `Process.send_after`; on contract-version change emits `[:foreman_server, :task_provider, :beads, :capabilit...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

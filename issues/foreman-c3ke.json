@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-10-13T01:36:06.872313Z",
+  "description": "Investigate: iterate jobsite run 1 (js-82232b9c790c5e89) failed with agent_failed \"Prompt is too long\" after ~23 min with Minimax-M3 via litellm (claude CLI in container).\n\nContext: that run worked on the wrong bead (foreman-sx5a, picked by `bv --robot-next` with no --label; now fixed to pass --label foreman-exec). Minimax-M3 window is 512k, Claude Code assumes 200k, so cumulative context is NOT a confirmed cause. Run 2 (after the label fix) did not reproduce.\nReproduce: revert the --label in templates/iterate/prompts/iterate.md step 1, rerun iterate in a repo with unrelated open beads; inspect litellm request logs for the failing request size/limit. Determine whether it is a proxy/provider payload cap or genuine context growth; document or mitigate (e.g. per-iteration fresh context already used by the loop).\n",
+  "id": "foreman-c3ke",
+  "labels": [
+    "foreman-exec"
+  ],
+  "priority": 3,
+  "status": "open",
+  "title": "iterate run: 'Prompt is too long' with Minimax-M3 (cause unconfirmed)",
+  "type": "bug",
+  "updated_at": "2026-10-14T21:03:55.953787Z"
+}

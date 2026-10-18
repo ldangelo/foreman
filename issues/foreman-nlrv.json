@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-20cw",
+    "foreman-7b8b",
+    "foreman-l9d3"
+  ],
+  "created": "2026-10-16T00:05:23.012034Z",
+  "description": "## Task: TRD-001\nTRD Reference: docs/TRD/TRD-2026-44b49f94-beads-watcher-model-preflight.md#trd-001\nPRD Reference: docs/PRD/PRD-2026-44b49f94-beads-watcher-model-preflight.md#req-004\n\n--- PRD Context ---\n**Requirement REQ-004**: Preflight separates installation from catalog membership\nPreflight separates installation from catalog membership Priority: Must The two are different failures with different remedies: one is fixed on the host, the other in the workflow definition.\n\n**Acceptance Criteria:**\n- AC-004-1: Given a provider binary absent from the host | When preflight runs | Then the reported failure names the provider as not installed and does not report a model problem\n- AC-004-2: Given a provider present but a model id absent from its catalog | When preflight runs | Then the reported failure names the model, the provider it was checked against, and the phase that requested it\n- AC-007-2: Given a query that returns an empty or unparsable result | When preflight runs | Then the distinction between \"answered: not present\" and \"could not answer\" is preserved in the outcome\nSatisfies: REQ-004\nPRD ACs: AC-004-1, AC-004-2, AC-007-2\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: ",
+  "id": "foreman-nlrv",
+  "labels": [
+    "foreman-exec"
+  ],
+  "priority": 2,
+  "status": "open",
+  "title": "[trd:trd-2026-44b49f94-beads-watcher-model-preflight:task:TRD-001] - [ ] **TRD-001**: Rewrite `ModelCatalog.parse_result/2` to a total decomposition: split the searched value on the first `/`; with a prefix a row matches iff `row_provider == prefix and row_model == rest`; without one, iff `row_model == value`. Keep case-exact comparison. (2h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-09T20:23:13.246670Z",
+  "close_reason": "done",
+  "created": "2026-08-09T20:19:49.979161Z",
+  "description": "Validates run.complete sequence fix",
+  "id": "foreman-foreman-smoke-plan-seqfix-c-znan",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "smoke plan workflow v5 seqfix",
+  "type": "task",
+  "updated_at": "2026-08-09T20:23:13.246773Z"
+}

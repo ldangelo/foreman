@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-l9d3"
+  ],
+  "blocks": [
+    "foreman-7b8b",
+    "foreman-c34b"
+  ],
+  "created": "2026-10-16T00:05:23.791292Z",
+  "description": "## Task: TRD-003\nTRD Reference: docs/TRD/TRD-2026-44b49f94-beads-watcher-model-preflight.md#trd-003\nPRD Reference: docs/PRD/PRD-2026-44b49f94-beads-watcher-model-preflight.md#req-003\n\n--- PRD Context ---\n**Requirement REQ-003**: A dispatched run's outcome is truthful about work done\nA dispatched run's outcome is truthful about work done Priority: Must A run that terminated before executing a phase must not report as though a phase ran and failed.\n\n**Acceptance Criteria:**\n- AC-003-1: Given a run rejected at preflight | When its outcome is read | Then the record states that zero phases executed and names the gate that rejected it\nSatisfies: REQ-003\nPRD ACs: AC-003-1\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-002",
+  "id": "foreman-36ph",
+  "labels": [
+    "foreman-exec"
+  ],
+  "priority": 2,
+  "status": "open",
+  "title": "[trd:trd-2026-44b49f94-beads-watcher-model-preflight:task:TRD-003] - [ ] **TRD-003**: Drive `RunExecutor`'s kickoff path with a failing catalog and assert zero `PhaseStarted`, no worktree record, and the preflight tuple as the terminal reason. (1.5h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

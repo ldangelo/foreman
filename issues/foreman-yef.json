@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-na9"
+  ],
+  "blocks": [
+    "foreman-qv4"
+  ],
+  "closed_at": "2026-08-19T19:08:55.049112Z",
+  "close_reason": "Completed",
+  "created": "2026-08-19T08:43:42.851195Z",
+  "description": "## Task: TRD-085\nTRD Reference: docs/TRD/TRD-2026-4212be7e-jido-migration.md#trd-085\nPRD Reference: #req-019\n\n--- TRD Context ---\n### 1.1 Chosen Approach\n\nPhased Jido ecosystem integration with event-source spine: Foreman owns authoritative Task/Run/Inbox domain events via existing TRD-014 Integration Ingestion and event store; `jido_ecto` persists only Jido agent/checkpoint state; LiteLLM+Langfuse for capability-based LLM routing; Ensemble skills for PRD/TRD workflow orchestration; idempotent `--foreman` dispatch for crash recovery safety.\n\n### 1.2 Signal-to-Command Adapter (TRD-014 Integration Point)\n\nJido agents publish CloudEvents to `foreman/commands` topic. A single **signal-to-command adapter** normalizes these to `ExternalTriggerCommand` envelopes and routes them to the existing TRD-014 Integration Ingestion (§4.8) — no new projector or event-sourcing infrastructure created.\n\n```\nJido agent signal\n  → jido_signal Bus.publish(\"foreman/commands\", cloud_event)\n  → Phoenix bus subscriber (signal-to-command adapter)\n  → normalizes to ExternalTriggerCommand (TRD-014 §4.8)\n  → existing command handlers → event store → projection workers\n```\n\n### 1.3 Alternatives Considered\n\n**Option A — Incremental Overlay:** Layer Jido agents on top of existing TypeScript backend, sharing the event store. Reduces migration risk but keeps legacy backend in production indefinitely. **Rejected**: PRD requires custom backend removal.\n\n**Option B — Big-Bang Replacement:** Replace entire TypeScript backend in one sprint. Fastest but highest risk. **Rejected**: PRD's phased feature areas imply incremental delivery with observable checkpoints.\n\n### 1.4 Component Architecture\n\n```\nJido Agent (per workflow instance)\n  ├── jido (cmd/2 loop, GenServer supervision) ← extends TRD-014 WorkerSupervisor\n  ├── jido_action (Jido.Action modules)\n  ├── jido_signal (CloudEvents pub/sub bus) ← replaces WorkflowRunner callbacks\n  ├── jido_shell + jido_vfs (command execution, sandbox) ← extends TRD-009 guardrail config\n  ├── jido_ai + req_llm (ReAct/CoT reasoning → LiteLLM)\n  ├── jido_mcp (MCP client → external MCP servers)\n  ├── jido_harness (Jido.Harness.Adapters.Pi) ← replaces pi-sdk-runner.ts\n  ├── jido_otel (OTEL spans → Langfuse)\n  └── jido_ecto (Postgres: agent struct/checkpoint state only)\n\nLiteLLM Gateway (model=\"auto\" → cheapest-capable model)\n  └── Langfuse (per-call traces)\n\nForeman Elixir Server ← extends TRD-014\n  ├── jido_signal → signal-to-command adapter → TRD-014 Integration Ingestion\n  ├── existing event store and projection workers (TRD-014)\n  ├── Human approval merge gate (TRD-014 VCS/PR state machines)\n  └── jido_ecto (agent/checkpoint persistence adapter)\n\nEnsemble Skills (external; Foreman dispatches with --foreman)\n  └── ensemble:create-prd → refine-prd → create-trd → refine-trd → implement-trd\n  └── ensemble-full-implement-trd\n  └── ensemble:fix-issue\n```\nSatisfies: REQ-019\nPRD ACs: \nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-084",
+  "id": "foreman-yef",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-4212be7e-jido-migration:task:TRD-085] - [ ] **TRD-085**: ADT-T003 — Measure and document end-to-end time against 4-hour target; record as benchmark baseline.",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

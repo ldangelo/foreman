@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-02T18:55:10.692028Z",
+  "close_reason": "done",
+  "created": "2026-09-02T16:58:38.519284Z",
+  "description": "MCP foreman_task_create schema only accepts title, prompt, workflow etc. No type field. All tasks default task_type:task. Fix: add task_type parameter to MCP schema matching Beads types (bug, feature, task, chore, etc).",
+  "id": "foreman-dzf6",
+  "labels": [],
+  "priority": 0,
+  "status": "closed",
+  "title": "Bug: MCP lacks task_type param",
+  "type": "bug",
+  "updated_at": "2026-09-02T18:55:10.692263Z"
+}

@@ -1,0 +1,29 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-shjt.3",
+    "foreman-shjt.4"
+  ],
+  "blocks": [
+    "foreman-shjt.6"
+  ],
+  "closed_at": "2026-10-08T17:04:26.140353Z",
+  "close_reason": "foreman_client.exs (:httpc + OTP :json) shipped with every template; basic/iterate/parallel rewritten; Go tests + mutation-checked scaffold test; live: scaffolded basic.exs and a host-sandbox copy of parallel.exs run by system elixir 1.20/OTP29 against server on OTP28",
+  "created": "2026-10-08T16:15:04.117168Z",
+  "description": "Single-file client (Code.require_file, no Foreman checkout needed) using :httpc; confirm JSON encoding on a client without Jason (use OTP :json on OTP 27+ or a minimal encoder). Rewrite templates basic, iterate, parallel to call it; review/triage unchanged. Update foreman init template tests (Go).",
+  "id": "foreman-shjt.5",
+  "labels": [],
+  "parent": "foreman-shjt",
+  "comments": [
+    {
+      "text": "From P3: new routes POST /api/jobsites/:id/merge {into} (409 unless checked-out branch), spec key push:true requires strategy {branch: name}; pushes to fixed remote origin. Spec error codes added: spec_push_requires_branch. Job statuses via GET /api/jobsites/:id; poll until completed|failed. Client must send prompt text, not a path.",
+      "author": "ldangelo",
+      "timestamp": "2026-10-08T16:59:53Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "Remote Jobsite P4: standalone :httpc client file + basic/iterate/parallel templates",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

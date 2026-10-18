@@ -1,0 +1,26 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-09-03T03:49:49.659455Z",
+  "description": "Auto-populate PR title and description with the task's title and description when Foreman creates PRs. Ensure PRs are self-documenting by including context from the originating task rather than generic commit messages.",
+  "id": "foreman-5e7r",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-03T16:03:43Z"
+    },
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-03T17:38:56Z"
+    }
+  ],
+  "priority": 0,
+  "status": "deferred",
+  "title": "PRs include task title description",
+  "type": "task",
+  "updated_at": "2026-09-16T19:24:09.363500Z"
+}

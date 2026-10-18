@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-31T15:43:49.682930Z",
+  "close_reason": "PRD-2026-019 moved to docs/PRD/completed/ as SUPERSEDED (zero code uses BehaviorTree; step_sequencer handles sequencing).",
+  "created": "2026-08-30T15:09:14.890324Z",
+  "description": "PRD-2026-019 specifies behavior-tree nodes, tree visualization, and tree-based phase sequencing. Verified 2026-08-30: ZERO matches for jido_behaviortree or BehaviorTree anywhere under packages/foreman_server/lib. Phase sequencing is done imperatively by workflow/step_sequencer.ex, which works and which the recent worktree change depends on.\n\nNothing is asking for the tree abstraction. The PRD currently sits in docs/PRD/ implying pending work. Either accept it as declined (and move it to completed/ with a SUPERSEDED disposition), or state why the tree is still wanted. This is a decision, not an implementation.\n\nSame question applies to PRD-2026-3af4e093, whose acceptance is a 95% autonomy RUNTIME metric — no amount of implementation can close it, so it needs re-scoping or retiring.",
+  "id": "foreman-w226",
+  "labels": [],
+  "priority": 3,
+  "status": "closed",
+  "title": "Decide: retire PRD-2026-019 jido BehaviorTree phase sequencing",
+  "type": "question",
+  "updated_at": "2026-08-31T15:43:49.683211Z"
+}

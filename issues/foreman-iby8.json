@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-rg5q"
+  ],
+  "closed_at": "2026-08-11T23:40:33.173043Z",
+  "close_reason": "done",
+  "created": "2026-08-11T14:16:22.200053Z",
+  "description": "## Test Task: TRD-007-TEST\nTRD Reference: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-007-test\nPRD Reference: docs/PRD/PRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#req-020\nVerifies Task: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-007\nVerifies: TRD-007\nSatisfies: REQ-020\nPRD ACs Proven: AC-020-1, AC-020-4, AC-020-5, AC-020-6, AC-024-1, AC-024-2, AC-024-4\nProof of requirement: \nTarget Files: packages/foreman_server/test/foreman_server/aggregate/actor_hook_test.exs\nActions:\n\nTest AC:\n\nDependencies: ",
+  "id": "foreman-iby8",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-81315f37-atomic-beads-task-create-and-watcher:task:TRD-007-TEST] TRD-007-TEST — Comprehensive `actor_hook_test.exs`: (1) AC-020-1 happy path — mock `BrRunner` returns bead ID; assert `send CommandRouter, {:append, aggregate_id, [event_data], expected_version, ref, self()}` was invoked; on `receive {:append_ok, ^ref, count, latency_ms}` verify `commit_event/3` was called and the normalized event data has `external_id == bead_id`; (2) AC-020-4 non-Beads project — capabilities withou…",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

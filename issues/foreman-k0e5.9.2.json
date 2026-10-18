@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-08-17T17:25:33.475528Z",
+  "description": "Verify old implement workflow no longer listed in foreman workflow list. Verify new curated workflows (prd, trd, fix) are listed and runnable.",
+  "id": "foreman-k0e5.9.2",
+  "labels": [],
+  "parent": "foreman-k0e5.9",
+  "priority": 2,
+  "status": "deferred",
+  "title": "TRD-014-TEST: Legacy workflow removal test",
+  "type": "task",
+  "updated_at": "2026-09-16T19:24:34.971534Z"
+}

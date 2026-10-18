@@ -1,0 +1,27 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-08-17T17:24:24.838404Z",
+  "description": "Create priv/defaults/workflows/fix.yaml. Phases: triage (ensemble:triage), diagnose (ensemble:diagnose), fix (ensemble:implement --foreman), verify (ensemble:verify).",
+  "id": "foreman-k0e5.3.3",
+  "labels": [],
+  "parent": "foreman-k0e5.3",
+  "comments": [
+    {
+      "text": "BLOCKED: ensemble-fix-issue skill does not exist in plugin directory. Cannot create fix.yaml without the skill. Requires new skill development before this TRD can proceed.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-17T18:12:14Z"
+    },
+    {
+      "text": "BLOCKED: ensemble-fix-issue skill does not exist in plugin directory. Cannot create fix.yaml without the skill. Requires new skill development before this TRD can proceed. Per TRD-005 acceptance criteria, fix.yaml requires ensemble:fix-issue as the sole phase.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-17T21:02:19Z"
+    }
+  ],
+  "priority": 2,
+  "status": "blocked",
+  "title": "TRD-005: Create fix.yaml curated manifest",
+  "type": "task",
+  "updated_at": "2026-08-17T21:02:22.502925Z"
+}

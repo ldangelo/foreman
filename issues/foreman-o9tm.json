@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-ux4i"
+  ],
+  "closed_at": "2026-08-11T21:12:38.472365Z",
+  "close_reason": "TRD-001-TEST complete: commit 393bb62e on slices/go-elixir-cqrs updates packages/foreman_server/test/foreman_server/task_provider_test.exs (length(callbacks) == 12 at early + late positions, assert {:create, 2} in callbacks after add_dependency, test description updated 11→12 expected callbacks). 2 tests, 0 failures. AC-025-3 satisfied.",
+  "created": "2026-08-11T14:11:51.475310Z",
+  "description": "## Test Task: TRD-001-TEST\nTRD Reference: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-001-test\nPRD Reference: docs/PRD/PRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#req-025\nVerifies Task: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-001\nVerifies: TRD-001\nSatisfies: REQ-025\nPRD ACs Proven: AC-025-3\nProof of requirement: \nTarget Files: packages/foreman_server/test/foreman_server/task_provider_test.exs\nActions:\n\nTest AC:\n\nDependencies: ",
+  "id": "foreman-o9tm",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-81315f37-atomic-beads-task-create-and-watcher:task:TRD-001-TEST] - [ ] **TRD-001-TEST**: Update `task_provider_test.exs` behaviour-shape test: `length(callbacks) == 12` at lines 12 AND 24; add `assert {:create, 2} in callbacks` after the existing `add_dependency` assertion.",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-20T15:11:36.026008Z",
+  "close_reason": "done",
+  "created": "2026-09-16T15:52:54.436060Z",
+  "description": "PR #502 (fix(foreman): guarantee BeadsDbLease release on callback crash)\nmade BeadsDbLease.with_lease/4 raise a typed BeadsDbLease.ReleaseError\nwhen the underlying lease.release dispatch genuinely fails (actor\ntimeout/crash, node down) -- previously this was silently swallowed to\n:ok, which is the bug that PR fixed (a release failure looked like\nsuccess while the lease stayed held).\n\nBeadsWatcher.with_beads_lease/2 was updated in the same PR to rescue\nReleaseError specifically and treat it as a retriable condition\n(matching its existing documented \"skip this pass, don't crash the\nwatcher\" philosophy for lease-acquire failures).\n\nBeadsAdapter's TaskProvider-behaviour callbacks were deliberately left\nunrescued in that PR:\n  - create/2       (beads_adapter.ex ~line 97-100)\n  - claim/3        (~line 1684)\n  - complete/3     (~line 1888)\n  - fail/3         (~line 1971)\n\nAll four call BeadsDbLease.with_lease/4 directly inside a with-chain\nwith no try/rescue. The ForemanServer.TaskProvider behaviour types\nevery one of these callbacks as returning only\n{:ok, _} | {:error, ProviderError.t()} -- no raise is part of the\nformal contract. If lease_release/4 genuinely fails during one of\nthese calls, ReleaseError now propagates uncaught through the\nbehaviour boundary, breaking that typed contract and crashing whatever\nGenServer called through it -- per AGENTS.md's \"Task-provider boundary\nreminder: RunExecutor drives claim/complete/fail\", that's RunExecutor\nitself.\n\nThis was a deliberate, documented scope decision in PR #502's commit\nmessage (not an oversight in that PR), reasoning: unlike BeadsWatcher,\nBeadsAdapter's callers have no \"don't crash\" design, and letting the\nRun aggregate/executor crash-and-restart on a genuine infra fault\n(this repo's documented Conflict recovery / rehydrate pattern) is\narguably more consistent with the codebase's usual OTP crash\nphilosophy than silently swallowing it as {:error, _}.\n\nThat reasoning may be right, but it was never validated against the\nTaskProvider behaviour's own typed contract, and it wasn't tracked\nanywhere until this bead. Needs an explicit design decision:\n\n1. Confirm/accept: RunExecutor crashing on this is fine (verify what\n   actually happens -- does RunExecutor's supervisor correctly\n   recover, or does an uncaught raise inside claim/3 etc produce a\n   worse failure mode, e.g. an inconsistent Task/Run aggregate state\n   since the callback never returns {:error, ProviderError.t()} for\n   RunExecutor's own error-handling path to react to)?\n2. OR: wrap these 4 call sites the same way BeadsWatcher was, catching\n   ReleaseError and converting it to a typed ProviderError (there is\n   already a CodeMap.build_provider_error/1 helper used elsewhere in\n   this file for exactly this kind of typed-error construction) so the\n   behaviour's contract is honored uniformly.\n\nEither way, the behaviour's typespec should document that\nimplementations may raise ReleaseError, or the 4 call sites should be\nfixed to never let it escape.",
+  "id": "foreman-za1b",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-16T18:32:54Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "BeadsDbLease.ReleaseError can propagate uncaught through TaskProvider behaviour",
+  "type": "bug",
+  "updated_at": "2026-09-20T15:11:36.026195Z"
+}

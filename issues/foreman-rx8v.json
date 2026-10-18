@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-03T19:06:48.492939Z",
+  "close_reason": "done",
+  "created": "2026-09-03T17:42:44.832614Z",
+  "description": "Test :global.trans locking",
+  "id": "foreman-rx8v",
+  "labels": [],
+  "priority": 0,
+  "status": "closed",
+  "title": "Global trans test 1",
+  "type": "task",
+  "updated_at": "2026-09-03T19:06:48.493089Z"
+}

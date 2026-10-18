@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-20T15:10:34.012211Z",
+  "close_reason": "done",
+  "created": "2026-08-20T19:55:29.325471Z",
+  "description": "Review packages/foreman_server/README.md and related docs against the actual codebase. The README documents a different feature set than what exists today. Update it to accurately reflect: current Jido integration (jido_harness, agent_runtime, MCP client, shell runner, VFS isolation), the CommandGateway workflow, idempotency/resumable execution, merge gate, LiteLLM+Langfuse routing, OpenTelemetry spans, and the current CLI commands. Remove or mark as deprecated any legacy references.",
+  "id": "foreman-n1zp",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Align README.md with current system functionality",
+  "type": "docs",
+  "updated_at": "2026-09-20T15:10:34.012349Z"
+}

@@ -1,0 +1,22 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-c8f2",
+    "foreman-e67k",
+    "foreman-hwf7",
+    "foreman-jzim",
+    "foreman-qha4"
+  ],
+  "blocks": [],
+  "closed_at": "2026-08-15T19:49:00.234012Z",
+  "close_reason": "All TRDs implemented: MCP work ingress, global run-slot queue, stdio transport complete",
+  "created": "2026-08-15T15:13:10.459800Z",
+  "description": "",
+  "id": "foreman-rsdj",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-0eac69b3-foreman-mcp-work-ingress-and-global-run-slot-queue] Implement TRD: TRD: Foreman MCP Work Ingress and Global Run-Slot Queue",
+  "type": "epic",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

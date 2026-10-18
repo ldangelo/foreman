@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-20T15:08:25.452320Z",
+  "close_reason": "done",
+  "created": "2026-08-14T16:58:38.991013Z",
+  "description": "",
+  "id": "foreman-x5if",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-08-27T17:39:27Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "pareto verify",
+  "type": "chore",
+  "updated_at": "2026-09-20T15:08:25.452488Z"
+}

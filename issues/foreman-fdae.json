@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-10T02:44:26.733244Z",
+  "close_reason": "done",
+  "created": "2026-09-03T17:40:37.541946Z",
+  "description": "Verify :global locking prevents concurrent br writes",
+  "id": "foreman-fdae",
+  "labels": [],
+  "priority": 0,
+  "status": "closed",
+  "title": "Global lock test 3",
+  "type": "task",
+  "updated_at": "2026-09-10T02:44:26.733370Z"
+}

@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-1uh",
+    "foreman-2oz"
+  ],
+  "blocks": [
+    "foreman-4d4",
+    "foreman-fll",
+    "foreman-m73"
+  ],
+  "closed_at": "2026-08-07T06:05:34.574354Z",
+  "close_reason": "TRD-026 foreman doctor task_provider CLI: enumerates registered projects, reports provider_id/contract_version/br --version/br capabilities --json/sample br ready/schema-validation failures, sanitized DATABASE_NOT_FOUND surfaces (stderr_byte_count + redacted_fields, never raw stderr), provider-missing reports br not installed, exit 0 healthy / exit 1 unhealthy; 7 tests pass",
+  "created": "2026-08-06T19:17:50.764327Z",
+  "description": "## Task: TRD-026\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-026\nPRD Reference: #req-018\nSatisfies: REQ-018\nPRD ACs: AC-018-1, AC-018-2\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-020, TRD-025",
+  "id": "foreman-mkv",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-026] Implement `foreman doctor task_provider` CLI subcommand: enumerates registered projects; for each project: reports provider_id, contract_version, `br --version`, `br capabilities --json`, sample `br ready --limit 1 --json`, schema-validation failures from boot; surfaces `DATABASE_NOT_FOUND` + `stderr_byte_count` + `redacted_fields`; never prints raw stderr; clean exit on healthy, exit 1 on any unhealthy project",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

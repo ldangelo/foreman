@@ -1,0 +1,17 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-ne11"
+  ],
+  "blocks": [],
+  "created": "2026-10-05T13:56:01.133224Z",
+  "description": "[Verifies TRD-004] [Satisfies REQ-008] Validates PRD ACs: AC-008-1, AC-008-2. Est: 2h.",
+  "id": "foreman-9yaz",
+  "labels": [],
+  "parent": "foreman-p94n",
+  "priority": 1,
+  "status": "open",
+  "title": "TRD-004-TEST: Failure propagation tests",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-cid",
+    "foreman-hqp",
+    "foreman-mnr"
+  ],
+  "closed_at": "2026-08-06T20:10:52.414473Z",
+  "close_reason": "GenServer with acquire/release; defaults 4/30_000 from config; TRD-008-TEST will assert concurrency",
+  "created": "2026-08-06T19:17:49.335404Z",
+  "description": "## Task: TRD-008\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-008\nPRD Reference: #req-010\nSatisfies: REQ-010\nPRD ACs: AC-010-1, AC-010-2\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: ",
+  "id": "foreman-67i",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-008] Implement `ForemanServer.TaskProviders.ConcurrencyLimiter` GenServer: `acquire(project_id, timeout_ms)` returns `:ok | {:error, :timeout}`; `release/1`; `max_in_flight: 4` and `timeout_ms: 30_000` from `Application.get_env(:foreman_server, :task_provider, [])` defaults; on timeout returns `BR_TIMEOUT_QUEUE` error envelope without consuming a slot",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

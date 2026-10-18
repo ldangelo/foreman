@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-gr1l"
+  ],
+  "blocks": [
+    "foreman-w9us"
+  ],
+  "closed_at": "2026-09-13T16:05:33.661566Z",
+  "close_reason": "Added beads_watcher_boot_test.exs (new file, real start_link/1 boots): coverage_drift=true refuses to start (start_link returns {:error, {:coverage_drift, _}}) with telemetry carrying the exact counts (db_exportable_issues, jsonl_unique_ids, dirty_count); coverage_drift=false boots and tails normally. Uses :set_mox_global per the beads_orphan_janitor_test.exs precedent since init/1 runs in the spawned GenServer process.",
+  "created": "2026-09-12T21:23:59.009085Z",
+  "description": "## Test Task: TRD-009-TEST\nTRD Reference: docs/TRD/TRD-2026-d99cd90d-beads-primary-task-interface.md#trd-009-test\nPRD Reference: docs/PRD/PRD-2026-d99cd90d-beads-primary-task-interface.md#req-004\n\n--- PRD Context ---\n**Requirement REQ-004**: Eventually-Consistent Watcher Catch-Up\nEventually-Consistent Watcher Catch-Up Priority: Must | Complexity: Medium | Depends on: REQ-003 Watcher downtime or lag delays, but never loses, a `draft -\u003e open` transition. This generalizes the watcher's existing full-replay-on-boot design (TRD-81315f37 §2.2.6) to the new status gate. `open`, when the watcher restarts, then its boot replay still creates and approves the corresponding task.\nVerifies Task: docs/TRD/TRD-2026-d99cd90d-beads-primary-task-interface.md#trd-009\nVerifies: TRD-009\nSatisfies: REQ-004\nPRD ACs Proven: \nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-009",
+  "id": "foreman-p7j0",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-d99cd90d-beads-primary-task-interface:task:TRD-009-TEST] - [ ] **TRD-009-TEST**: Test watcher refuses to start when `coverage_drift == true` (with counts logged) and resumes normally once `false` (1h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

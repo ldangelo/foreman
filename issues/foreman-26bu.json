@@ -1,0 +1,27 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-0ll"
+  ],
+  "blocks": [
+    "foreman-q7g"
+  ],
+  "closed_at": "2026-08-07T23:02:11.410502Z",
+  "close_reason": "Focused smoke route contract passed",
+  "created": "2026-08-07T18:19:28.283810Z",
+  "description": "## Synthesized Test Task: TRD-016-TEST-S1\nDerived from a nested test sub-item of TRD-016 (no explicit TRD-NNN-TEST task existed).\nVerifies Task: TRD-016\nVerifies: TRD-016\nSatisfies: REQ-001\nTest objective: Given a smoke test script (`mix test test/integration/project_read_routes_test.exs`), when run against a live server, then both routes succeed end-to-end and verify the four documented response shapes (`200`, `200-empty`, `404`, `401`).\nTarget Files: \nParent impl task: TRD-016",
+  "id": "foreman-26bu",
+  "labels": [],
+  "comments": [
+    {
+      "text": "Verified with: mix test test/integration/project_read_routes_test.exs. The live-server smoke covers both GET routes end-to-end and observes the four required response shapes in sequence: 200-empty on /api/projects, 200 on /api/projects/:id after register, 404 on missing project, and 401 on unauthenticated /api/projects.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-07T23:02:11Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-002184c6-projects-crud:task:TRD-016-TEST-S1] Given a smoke test script (`mix test test/integration/project_read_routes_test.exs`), when run against a live server, then both routes succeed end-to-end and verify the four documented response shapes (`200`, `200-empty`, `404`, `401`).",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

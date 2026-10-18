@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-28T22:55:50.806911Z",
+  "close_reason": "done",
+  "created": "2026-08-28T22:52:06.090079Z",
+  "description": "Wire models: key from workflow YAML through run_executor → overwatch → worker so each phase can select model/provider. Add LiteLLM as first-class provider alongside :pi/:claude. Support per-phase model override + global default. Spike: how does pi CLI select custom base URL / LiteLLM proxy? (not in --help). Scope: full architecture (4 gaps), not monitoring-only.",
+  "id": "foreman-76ts",
+  "labels": [],
+  "priority": 0,
+  "status": "closed",
+  "title": "Litellm integration: workflow model selection and monitoring via LiteLLM",
+  "type": "feature",
+  "updated_at": "2026-08-28T22:55:50.807109Z"
+}

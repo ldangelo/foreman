@@ -1,0 +1,36 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-5tal",
+    "foreman-6k5m",
+    "foreman-6pmz",
+    "foreman-9n25",
+    "foreman-9nuc",
+    "foreman-cvf5",
+    "foreman-dt49",
+    "foreman-f1wd",
+    "foreman-gr1l",
+    "foreman-h8ef",
+    "foreman-jmpk",
+    "foreman-n7wy",
+    "foreman-p7j0",
+    "foreman-qwad",
+    "foreman-uyt7",
+    "foreman-wg6s",
+    "foreman-wsvl"
+  ],
+  "blocks": [
+    "foreman-31jm"
+  ],
+  "closed_at": "2026-09-13T16:46:36.307083Z",
+  "close_reason": "All 17 child tasks (TRD-004..TRD-012) closed and verified. Status-gated watcher import pipeline shipped.",
+  "created": "2026-09-12T21:23:56.122274Z",
+  "description": "PR 2 of TRD: TRD: Beads as the Primary Task Interface — Master Task List. Contains 17 tasks. Shippable state: The watcher only imports beads with `status:",
+  "id": "foreman-w9us",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-d99cd90d-beads-primary-task-interface:pr:2] PR 2: Status-Gated Watcher Import",
+  "type": "feature",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

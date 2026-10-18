@@ -1,0 +1,19 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-k0e5.5"
+  ],
+  "blocks": [
+    "foreman-k0e5.7"
+  ],
+  "created": "2026-08-17T17:23:44.962768Z",
+  "description": "Preserve worktrees after run completion and verify concurrency queue per TRD-2026-54236004 Phase 6.",
+  "id": "foreman-k0e5.6",
+  "labels": [],
+  "parent": "foreman-k0e5",
+  "priority": 2,
+  "status": "deferred",
+  "title": "TRD-011/012: Worktree Preservation + Concurrency Queue",
+  "type": "story",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

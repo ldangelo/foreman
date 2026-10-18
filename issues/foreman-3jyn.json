@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-holp"
+  ],
+  "blocks": [
+    "foreman-rg5q"
+  ],
+  "closed_at": "2026-08-12T01:47:08.975767Z",
+  "close_reason": "done",
+  "created": "2026-08-11T14:16:22.445430Z",
+  "description": "## Task: TRD-009-TASK\nTRD Reference: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-009-task\nPRD Reference: docs/PRD/PRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#req-020\nSatisfies: REQ-020\nPRD ACs: AC-020-7\nTarget File: packages/foreman_server/lib/foreman_server/command_gateway.ex\nActions:\n\nImplementation AC:\n\nDependencies: TRD-007-TASK",
+  "id": "foreman-3jyn",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-81315f37-atomic-beads-task-create-and-watcher:task:TRD-009-TASK] TRD-009-TASK — CommandGateway boundary invariant. Extend `ForemanServer.CommandGateway.dispatch_operator/2` (existing envelope allowlist guard at `command_gateway.ex`) to reject `task.create` envelopes with non-nil `payload.external_id` — return `{:error, :external_id_not_allowed_via_operator}`. The check is `get_in(envelope, [:payload, :external_id]) != nil` (atom keys per `CommandGateway`'s payload-key convention).…",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

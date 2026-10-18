@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-8d7s"
+  ],
+  "blocks": [
+    "foreman-ibdg"
+  ],
+  "closed_at": "2026-09-13T15:22:46.289751Z",
+  "close_reason": "done",
+  "created": "2026-09-12T21:23:57.299038Z",
+  "description": "## Test Task: TRD-003-TEST\nTRD Reference: docs/TRD/TRD-2026-d99cd90d-beads-primary-task-interface.md#trd-003-test\nPRD Reference: docs/PRD/PRD-2026-d99cd90d-beads-primary-task-interface.md#req-002\n\n--- PRD Context ---\n**Requirement REQ-002**: Startup and `foreman doctor` Mapping Validation\nStartup and `foreman doctor` Mapping Validation Priority: Must | Complexity: Medium | Depends on: REQ-001 The conflict check in REQ-001 runs at Catalog load (fail-closed, no partially-loaded catalog). `foreman doctor` additionally reports type coverage against a project's actual beads data. when one or more distinct, non-closed `issue_type` values in that project's store have no matching workflow mapping, then doctor reports every such type by name. workflow, when `foreman doctor` runs, then it reports full coverage with no unmapped types listed.\n\n**Acceptance Criteria:**\n- AC-002-1: Given `foreman doctor` runs against a beads-backed project\n- AC-002-2: Given every non-closed `issue_type` in use has a matching\nVerifies Task: docs/TRD/TRD-2026-d99cd90d-beads-primary-task-interface.md#trd-003\nVerifies: TRD-003\nSatisfies: REQ-002\nPRD ACs Proven: AC-002-1, AC-002-2\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-003",
+  "id": "foreman-bpru",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-d99cd90d-beads-primary-task-interface:task:TRD-003-TEST] - [ ] **TRD-003-TEST**: Test doctor reports unmapped types by name in both ASCII and JSON; reports full coverage when none unmapped Validates PRD ACs: AC-002-1, AC-002-2 (1h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,32 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-1cev",
+    "foreman-3zme",
+    "foreman-7sq8",
+    "foreman-8lx3",
+    "foreman-bzvv",
+    "foreman-f9g9",
+    "foreman-hshq",
+    "foreman-mc7u",
+    "foreman-pvkt",
+    "foreman-rvbk",
+    "foreman-u855",
+    "foreman-x7i3",
+    "foreman-yr4s"
+  ],
+  "blocks": [
+    "foreman-op7d"
+  ],
+  "closed_at": "2026-08-15T15:12:56.446727Z",
+  "close_reason": "reset-scaffold",
+  "created": "2026-08-15T15:11:02.761422Z",
+  "description": "PR 4 of TRD: TRD: Foreman MCP Work Ingress and Global Run-Slot Queue. Contains 13 tasks. Shippable state: An MCP server is reachable over stdio and over Streamable HTTP at the configured mount path, advertising submit, observe, cancel, queue-status, and project-read tools with JSON Schemas. Every mutation routes through `CommandGateway.dispatch_operator/2`; `dispatch_system/2` is unreachable from MCP code, enforced structurally. Bearer auth is wired for real: `FOREMAN_API_TOKEN` maps to `:api_bearer_token` through the secret provider, and the MCP server refuses to start without it unless local insecure mode is explicit.",
+  "id": "foreman-uw22",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-0eac69b3-foreman-mcp-work-ingress-and-global-run-slot-queue:pr:4] PR 4: MCP Server and Auth Wiring",
+  "type": "feature",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

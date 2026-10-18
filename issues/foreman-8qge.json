@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-09-23T01:42:13.571554Z",
+  "description": "Reproduced 2026-09-22: BeadsWatcher (or any with_lease/4 caller) held the per-DB Beads lease under its synthetic watcher run_id when the BEAM terminated (crash / eaddrinuse boot failure). with_lease/4's after-block is the only lease.release path; it never runs if the whole node dies mid-callback, not just the calling process. Since BeadsDbLease is event-sourced, no restart clears it -- every future boot replays the same unresolved BeadsDbLeaseAcquired. Manual lease.release only makes it worse: it promotes the next queued waiter via BeadsDbLeaseTransferred, but if that waiter was ALSO enqueued during the same crash window, it too is a dead synthetic run_id -- confirmed repeatedly during live repair. start_beads_watcher? set to false in dev.exs as a stopgap. Fix needs BEAM-death detection independent of the after-block. See AGENTS.md 'Per-DB Beads lease' section for full diagnosis.",
+  "id": "foreman-8qge",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-23T01:56:34Z"
+    }
+  ],
+  "priority": 1,
+  "status": "open",
+  "title": "BeadsDbLease.with_lease leaks lease when BEAM dies mid-callback",
+  "type": "bug",
+  "updated_at": "2026-10-13T01:37:12.496843Z"
+}

@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-06T03:46:24.311681Z",
+  "close_reason": "Mistakenly created as beads task — user requested a foreman task instead",
+  "created": "2026-08-06T03:42:00.471999Z",
+  "description": "Review and update README.md and docs/user-guide.md to ensure hot reload instructions are documented clearly for the Workflow.Catalog GenServer. Cover: auto-install on empty root, sync load on startup, polling-based hot reload of manifests and prompts, manual reload via ForemanServer.Workflow.Catalog.reload/0, default 2s poll interval (configurable), and the catalog observation condition (only fires for ~/.foreman/workflows). Cross-reference AGENTS.md §6 and CLAUDE.md §11.",
+  "id": "foreman-itk",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Update README.md and user guide with hot reload instructions",
+  "type": "docs",
+  "updated_at": "2026-08-06T03:46:24.311764Z"
+}

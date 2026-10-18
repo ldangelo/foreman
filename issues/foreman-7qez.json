@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-20T15:08:11.886760Z",
+  "close_reason": "done",
+  "created": "2026-09-03T05:39:15.488587Z",
+  "description": "Ensure PRs are self-documenting by including context from the originating task rather than generic commit messages.",
+  "id": "foreman-7qez",
+  "labels": [],
+  "priority": 0,
+  "status": "closed",
+  "title": "Auto-populate PR title and description with task title and description",
+  "type": "task",
+  "updated_at": "2026-09-20T15:08:11.886898Z"
+}

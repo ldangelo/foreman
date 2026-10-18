@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-14T18:03:01.010239Z",
+  "close_reason": "§5 verification complete: bef93684 fix verified via live parallel smoke (smoke-iso-1786730476-{1,2,3}) with 3 distinct TRDs, 3 distinct worktrees, .beads/ absent + clean git status in each",
+  "created": "2026-08-14T17:40:26.676501Z",
+  "description": "validates .beads/ exclusion in fresh phase worktree",
+  "id": "foreman-ueev",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run:run-f72c86f85da657d8435c7ef9389ca57c:/Users/ldangelo/.foreman/runs/run-f72c86f85da657d8435c7ef9389ca57c/phase-1.md",
+      "author": "ldangelo",
+      "timestamp": "2026-08-14T17:40:58Z"
+    }
+  ],
+  "priority": 3,
+  "status": "closed",
+  "title": "smoke §5 contract re-verify (2) 1786729226-1",
+  "type": "task",
+  "updated_at": "2026-08-14T18:03:01.016123Z"
+}

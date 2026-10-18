@@ -1,0 +1,14 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-10-16T09:28:51.561082Z",
+  "description": "Two process defects hit during PR #553 review (2026-10-16): (1) repo-global listing of repos/ldangelo/foreman/issues/comments was used to resolve 'my latest comment' and a PATCH landed on PR #47's thread (empty-body 422; comment id 4090090742 later deleted before author/content confirmed — audit #47 for loss; if the owner has it in email, restore verbatim there before pruning, else annotate #47 that a deletion occurred during a mis-scoped review-edit and ask whether anything needs reinstating). Correct workflow: gh api repos/\u003cowner\u003e/\u003crepo\u003e/issues/\u003cN\u003e/comments (scoped), or gh pr view \u003cN\u003e --json comments; never the global table. (2) mutation probe reported '0 failures' without first verifying the mutated file on disk — apply must assert old-form-present/new-form-absent via grep before running tests (see skill mutation-probe-verify-on-disk). Acceptance: both rules documented in the review-loop command/workflow or CLAUDE.md; #47 blast radius confirmed with owner.",
+  "id": "foreman-1kz8",
+  "labels": [],
+  "priority": 2,
+  "status": "open",
+  "title": "Enforce PR-comment scoping and mutation-probe on-disk verification",
+  "type": "task",
+  "updated_at": "2026-10-16T09:28:51.561082Z"
+}

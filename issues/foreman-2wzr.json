@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-31T02:14:35.663826Z",
+  "close_reason": "Durable run logs are implemented and covered. Event structs lib/foreman_server/events/worker_std{out,err}.ex exist; ProjectionStore has apply_event_by_type clauses for WorkerStdout/WorkerStderr (projection_store.ex:1298) and materializes run_logs from them; the MCP tools are wired at tools.ex:388 (run_get_logs -\u003e ProjectionStore.run_logs/1) and :396 (run_get_activity -\u003e ProjectionStore.run_activity/1). No UNAVAILABLE or NOT_IMPLEMENTED remains anywhere under lib/foreman_server/mcp/. Proof rather than reading: 39 tests pass across mcp/tools_test.exs, overwatch/adapters/jido_harness_worker_log_capture_test.exs and projection_store_test.exs. AGENTS.md documents the shipped behavior, including the boot-crash defect that was only found BECAUSE it was executed. Closing as already-implemented; this was one of six identical filings from the same day (24j1, tr48, thso, 0nql, fe57, 2wzr) plus nfaw for the MCP half.",
+  "created": "2026-08-27T17:39:41.513Z",
+  "description": "foreman_run_get_logs returns UNAVAILABLE because Foreman has no durable run-log store: worker stdout/stderr is never persisted. Design and implement a durable log store so run logs are retrievable via MCP after a run ends, then wire run_logs/1 to it.",
+  "id": "foreman-2wzr",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run:run-3da49f9ed1ae01f932092b31335b5623:/Users/ldangelo/.foreman/runs/run-3da49f9ed1ae01f932092b31335b5623/phase-1.md",
+      "author": "ldangelo",
+      "timestamp": "2026-08-27T17:42:26Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "Implement durable run log store for foreman_run_get_logs",
+  "type": "feature",
+  "updated_at": "2026-08-31T02:14:35.663993Z"
+}

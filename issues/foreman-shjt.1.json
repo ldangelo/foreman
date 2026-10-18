@@ -1,0 +1,19 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-shjt.3"
+  ],
+  "closed_at": "2026-10-08T16:29:09.942381Z",
+  "close_reason": "Spec validator done; host hooks forbidden (RCE), 0 failures in full suite x2",
+  "created": "2026-10-08T16:15:03.457664Z",
+  "description": "Pure module Spec.from_json(map) returning {:ok, keyword} | {:error, typed Error}. Whitelist keys, normalize once, reject on_event/reply_to/unknown keys, build %Agent{} (provider from JidoHarness.providers/0, approval_mode enum), resolve sandbox by name (docker default; host only if server flag), registered project_id -\u003e repo_path, reject caller agent.env outside an allowlist. AGENTS.md 5.1-5.4b.",
+  "id": "foreman-shjt.1",
+  "labels": [],
+  "parent": "foreman-shjt",
+  "priority": 2,
+  "status": "closed",
+  "title": "Remote Jobsite P1: Jobsite.Spec validator (JSON -\u003e Jobsite.run opts)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

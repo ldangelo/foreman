@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-20T15:08:46.040011Z",
+  "close_reason": "done",
+  "created": "2026-09-01T16:53:16.353560Z",
+  "description": "",
+  "id": "foreman-l25d",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Test",
+  "type": "feature",
+  "updated_at": "2026-09-20T15:08:46.040150Z"
+}

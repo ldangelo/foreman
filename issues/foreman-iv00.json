@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-09-02T16:57:57.825024Z",
+  "description": "MCP foreman_task_create has prompt field. Executor reads task.description. Skill reads FOREMAN_TASK_DESCRIPTION. These don't map. Fix: map prompt to description in executor, or add description field to MCP schema.",
+  "id": "foreman-iv00",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-15T22:11:17Z"
+    }
+  ],
+  "priority": 0,
+  "status": "deferred",
+  "title": "Bug: MCP prompt→FOREMAN_TASK_DESCRIPTION mismatch",
+  "type": "bug",
+  "updated_at": "2026-09-16T19:24:11.411909Z"
+}

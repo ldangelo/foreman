@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-10T02:44:14.449578Z",
+  "close_reason": "done",
+  "created": "2026-09-01T21:02:22.736263Z",
+  "description": "Quick test",
+  "id": "foreman-38gl",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run:run-3c145e9a2d5660f645421f08a928734e:/Users/ldangelo/Development/Fortium/foreman/packages/foreman_server/docs/reports/foreman-foreman-f2xs/DISCOVER_REPORT.md",
+      "author": "ldangelo",
+      "timestamp": "2026-09-01T21:02:28Z"
+    }
+  ],
+  "priority": 0,
+  "status": "closed",
+  "title": "Test discover workflow",
+  "type": "task",
+  "updated_at": "2026-09-10T02:44:14.449721Z"
+}

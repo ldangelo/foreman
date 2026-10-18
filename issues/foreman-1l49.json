@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-pfb9"
+  ],
+  "blocks": [
+    "foreman-9xqe",
+    "foreman-doui"
+  ],
+  "closed_at": "2026-09-20T15:09:03.112965Z",
+  "close_reason": "done",
+  "created": "2026-09-03T04:10:11Z",
+  "description": "",
+  "id": "foreman-1l49",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "2026-09-03T04:08:50.160114+00:00",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

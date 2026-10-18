@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-cid",
+    "foreman-gca",
+    "foreman-yo5"
+  ],
+  "closed_at": "2026-08-06T20:25:32.065663Z",
+  "close_reason": "mox dep added to mix.exs :test group; elixirc_paths verified",
+  "created": "2026-08-06T19:17:49.386103Z",
+  "description": "## Task: TRD-028\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-028\nPRD Reference: #req-006\nSatisfies: REQ-006\nPRD ACs: AC-006-1\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: ",
+  "id": "foreman-d86",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-028] Add `{:mox, \"~\u003e 1.0\", only: :test}` (and `{:ex_unit, \"~\u003e 1.0\", only: :test}` if not already present) to `mix.exs`; verify `defp elixirc_paths(:test), do: [\"lib\", \"test/support\"]` is already present; verify `defp elixirc_paths(_), do: [\"lib\"]` for non-test envs",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,24 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-2oz",
+    "foreman-4d4",
+    "foreman-m73",
+    "foreman-mkv",
+    "foreman-u2q"
+  ],
+  "blocks": [
+    "foreman-eve"
+  ],
+  "closed_at": "2026-08-07T06:43:49.172650Z",
+  "close_reason": "PR-2 Boot Reconciliation + Doctor + Docs: 5 tasks closed. BootReconciliation GenServer (4 paths: orphan-reopen, matching_in_progress, already_closed, healthy), foreman doctor task_provider CLI, TRD-026-TEST doctor tests, TRD-036 reopen architecture test, TRD-027 docs (user-guide/cli-reference/README/AGENTS/CLAUDE). All commit records durable on slices/go-elixir-cqrs.",
+  "created": "2026-08-06T19:13:30.133820Z",
+  "description": "PR 2 of TRD: TRD: Foreman × Beads Rust — Task-Provider Integration. Contains 5 tasks. Shippable state: On Foreman server boot, `ForemanServer.Workflow.BootReconciliation` runs a one-shot scan: fetches `br coordination status --json`, enumerates issues claimed by the runner actor with no matching `RunStarted` projection, calls `BeadsAdapter.reopen/3` (resolved through `TaskProvider.Registry.route(:reopen, ...)`) with transition-comment `\"foreman-run-reconciled\"` and emits `[:foreman_server, :task_provider, :reconcile, :reopened]`; matches them against `RunStarted` projections in `in_progress` (no action, emits `[:foreman_server, :task_provider, :reconcile, :healthy]`); finds `RunStarted` in_progress whose issue is already closed (no action, emits `[:foreman_server, :task_provider, :reconcile, :already_closed]`). `foreman doctor task_provider` reports per registered project: provider_id and contract_version, `br --version`, `br capabilities --json` results, sample `br ready --limit 1 --json` invocation, schema-validation failures from boot, and surfaces `DATABASE_NOT_FOUND` + `stderr_byte_count` + `redacted_fields`; the doctor NEVER prints raw stderr. Docs (`docs/user-guide.md`, `docs/cli-reference.md`, `README.md`, `CLAUDE.md`) are updated per `foreman-doc-gate` to reflect the new boundary. PR 1's post-execution lifecycle capability remains functional.",
+  "id": "foreman-fll",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:pr:2] PR 2: Boot Reconciliation (calls `BeadsAdapter.reopen/3`) + Doctor Integration + Docs",
+  "type": "feature",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

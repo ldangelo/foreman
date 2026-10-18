@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-krc"
+  ],
+  "blocks": [
+    "foreman-r5o"
+  ],
+  "closed_at": "2026-08-06T21:55:53.526160Z",
+  "close_reason": "preflight_database: Mox BrRunnerMock expects exact :where request; DATABASE_NOT_FOUND → typed ProviderError; telemetry on ok/error; Mox.verify!/0 confirms no other br subcommand ran",
+  "created": "2026-08-06T19:18:42.085365Z",
+  "description": "## Test Task: TRD-007a-TEST\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-007a-test\nPRD Reference: #req-006\nVerifies Task: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-007a\nVerifies: TRD-007a\nSatisfies: REQ-006\nPRD ACs Proven: AC-006-3\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-007a",
+  "id": "foreman-1v4",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-007a-TEST] `BeadsAdapter.preflight_database/2` tests: Mox `BrRunnerMock` expect-exactly-1 call to `:cmd` matching `{{:where, %{database_path: \"/abs/path\"}}, env, opts}` exactly translating to `br where --db /abs/path --json` argv (no flags omitted, exact ordering). Missing-file path returns typed `ProviderError{code: \"DATABASE_NOT_FOUND\", retryable?: false}`; **`Mox.verify!/0` after preflight completes proves NO `br create` or any ot...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

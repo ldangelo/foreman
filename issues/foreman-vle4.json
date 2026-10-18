@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-s4e0"
+  ],
+  "blocks": [
+    "foreman-qi79"
+  ],
+  "closed_at": "2026-08-16T20:59:17.399534Z",
+  "close_reason": "TRD-009 complete (re-fix per advisory): Session.send_message/3 and Session.continue/3 now internally await the upstream turn via Jido.Harness.Session.await/3, returning {:ok, %TurnResult{}} (the response) per TRD contract. Stripped :await_timeout from turn options before passing to upstream send_message/3 to avoid TurnRequest validation error. Updated test cases to expect TurnResult instead of turn_id. 4/4 tests pass.",
+  "created": "2026-08-16T18:24:49.456911Z",
+  "description": "TRD-009: Implement JidoHarness.Session wrapper (3h)\nTarget: lib/foreman_server/agent_runtime/jido_harness/session.ex (new)\nValidates PRD ACs: AC-016-007-1, AC-016-007-2\nImplementation AC:\n- Given a session created via Session.start(:pi, opts), when Session.send_message(session_id, prompt, opts) is called, then the message is sent through the existing session and the response is returned.\n- Given a session_id, when a new CLI process is started within the same worktree, then Session.continue(session_id, prompt, opts) resumes the session and returns the response.\n- Given an invalid session_id, when Session.send_message/3 is called, then the function returns {:error, :invalid_session}.\n[depends: TRD-003]",
+  "id": "foreman-vle4",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration:task:TRD-009] TRD-009: Implement JidoHarness.Session wrapper (3h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

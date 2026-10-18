@@ -1,0 +1,17 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-sx5a"
+  ],
+  "blocks": [],
+  "created": "2026-10-05T13:56:00.133985Z",
+  "description": "[Verifies TRD-003] [Satisfies REQ-003, REQ-004] Validates PRD ACs: AC-003-1, AC-004-1, AC-004-2. Est: 1h.",
+  "id": "foreman-bq34",
+  "labels": [],
+  "parent": "foreman-p94n",
+  "priority": 1,
+  "status": "open",
+  "title": "TRD-003-TEST: Workflow manifest and dispatch-rendering tests",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

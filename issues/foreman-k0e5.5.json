@@ -1,0 +1,19 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-k0e5.4"
+  ],
+  "blocks": [
+    "foreman-k0e5.6"
+  ],
+  "created": "2026-08-17T17:23:44.799554Z",
+  "description": "Implement run restart/resume from event stream replay per TRD-2026-54236004 Phase 5.",
+  "id": "foreman-k0e5.5",
+  "labels": [],
+  "parent": "foreman-k0e5",
+  "priority": 2,
+  "status": "deferred",
+  "title": "TRD-010a/010b: Run Recovery",
+  "type": "story",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-trd-004-t10",
+    "foreman-trd-006-qe9",
+    "foreman-trd-008-55j",
+    "foreman-trd-009-r6j"
+  ],
+  "blocks": [
+    "foreman-otp-agent-runtime-pr-3-mgb"
+  ],
+  "closed_at": "2026-08-05T07:26:57.831822Z",
+  "close_reason": "done",
+  "created": "2026-08-04T17:24:07.292250Z",
+  "description": "## Task: TRD-010\nTRD Reference: docs/TRD/TRD-2026-6af02293-otp-agent-runtime.md#trd-010\nPRD Reference: docs/PRD/PRD-2026-6af02293-otp-agent-runtime.md#req-002\n\n--- TRD Context ---\n### Selected: Option B — Fully Supervised Execution Subsystem\n\nImplement a dedicated `ForemanServer.AgentRuntime.Supervisor` with separate registry, adapter catalog, and invocation supervision responsibilities. Routing and failure-policy resolution remain pure modules. Each call to `AgentRuntime.execute/3` creates a short-lived supervised invocation process that owns selection, timeout, retries, fallback history, telemetry, and adapter execution.\n\nThis option was selected because adapter crashes and hung local processes are explicit PRD risks. Separating durable runtime catalog state from short-lived execution state makes failure containment observable and testable without turning the public facade into a stateful bottleneck.\n\n### Alternatives Considered\n\n#### Option A — Minimal Extension\n\nImplement registry, routing, fallback, and adapter invocation primarily in one `AgentRuntime` GenServer with one task supervisor.\n\n- **Pros:** fewest modules; fastest initial delivery; simple startup.\n- **Cons:** serial catalog calls and orchestration share one mailbox; policy, ranking, retry, and execution lifecycle become coupled; one defect has a wider blast radius.\n- **Complexity impact:** low initial complexity, high extension complexity.\n- **Risk profile:** medium-high operational coupling; rejected because a hung or overloaded orchestration process can impair unrelated calls.\n\n#### Option B — Fully Supervised Execution Subsystem (selected)\n\nUse a facade, adapter catalog, invocation registry, dynamic invocation supervisor, pure router, policy behaviour, failure-policy resolver, and adapter modules.\n\n- **Pros:** explicit interfaces; concurrent calls are isolated; deterministic routing is independently testable; invocation crashes do not corrupt adapter registration state.\n- **Cons:** more modules and supervision tests; careful ownership is required for timeout and Port termination.\n- **Complexity impact:** highest upfront component count, controlled long-term complexity.\n- **Risk profile:** low runtime blast radius, medium implementation risk around process lifecycle.\n\n#### Option C — Layered Runtime\n\nUse a stateless facade over a small runtime catalog with `Task.Supervisor` for calls, while keeping routing and fallback in the facade call path.\n\n- **Pros:** balanced module count; leverages standard tasks; simpler than a dedicated invocation process.\n- **Cons:** cancellation and fallback history ownership are less explicit; task exits require careful normalization; future streaming would force lifecycle redesign.\n- **Complexity impact:** medium.\n- **Risk profile:** medium; viable, but less explicit than Option B for timeout and crash recovery.\nSatisfies: REQ-002\nPRD ACs: AC-002-1, AC-002-3, AC-002-4, AC-004-1, AC-008-1, AC-008-2\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-004, TRD-006, TRD-008, TRD-009",
+  "id": "foreman-trd-010-vcu",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-6af02293-otp-agent-runtime:task:TRD-010] - [ ] **TRD-010** Document runtime configuration and adapter extension workflow (4h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

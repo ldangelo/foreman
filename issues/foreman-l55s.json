@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-20T15:07:29.895055Z",
+  "close_reason": "done",
+  "created": "2026-09-02T13:26:58.390507Z",
+  "description": "Create foreman commands/prompts to make it easier to create new tasks and check run statuses.\n\nWe need some commands/prompts to make interacting with foreman easier for the operator.\nThere should be a command per task workflow type as well as a command to list all runs and check the statuses of a particular run.",
+  "id": "foreman-l55s",
+  "labels": [],
+  "priority": 0,
+  "status": "closed",
+  "title": "Add OMP/Claude Code/Codex/OpenCode foreman commands",
+  "type": "feature",
+  "updated_at": "2026-09-20T15:07:29.895178Z"
+}

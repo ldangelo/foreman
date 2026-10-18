@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-1rd3"
+  ],
+  "closed_at": "2026-08-30T15:20:17.903257Z",
+  "close_reason": "Landed in e7f89e82 (TRD-2026-d306444f PR 1)",
+  "created": "2026-08-30T15:08:47.542174Z",
+  "description": "Satisfies REQ-009 (AC-009-1/2). false must survive as boolean false — not \"false\", not absent. Also round-trip all 11 bundled manifests, asserting every phase's commit value is unchanged INCLUDING phases where it is absent. (1.5h)",
+  "id": "foreman-lnhm",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "TRD-008: Test run-record snapshot round-trip preserves boolean commit:",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-trsl"
+  ],
+  "blocks": [],
+  "closed_at": "2026-08-16T22:59:05.069012Z",
+  "close_reason": "TRD-014-TEST verified: PRD-2026-016 changelog current (1.2.0) and docs/guides/adding-a-jido-harness-provider.md present with accurate provider-onboarding steps + example integration test.",
+  "created": "2026-08-16T18:24:53.376758Z",
+  "description": "TRD-014-TEST: Verify documentation artifacts (1h)\nTarget: test/foreman_server/docs/jido_harness_documentation_test.exs (new)\nValidates PRD ACs: AC-016-012-1, AC-016-012-2\nImplementation AC:\n- Given docs/guides/adding-a-jido-harness-provider.md is committed, when the test runs, then the file exists and references the PRD by document ID.\n- Given the onboarding doc, when the test parses the file, then it contains a step-by-step procedure that completes in ≤5 enumerated steps (matching the REQ-016-012-2 contract: \"one new adapter module and one integration test\").\n- Given PRD-2026-016 changelog, when the test reads the file, then a TRD-2026-8a1f3c2e entry exists in the changelog.\n[verifies: TRD-014]",
+  "id": "foreman-g02a",
+  "labels": [],
+  "priority": 3,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration:task:TRD-014-TEST] TRD-014-TEST: Verify documentation artifacts (1h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

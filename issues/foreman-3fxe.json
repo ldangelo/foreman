@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-f49"
+  ],
+  "blocks": [
+    "foreman-vxc"
+  ],
+  "closed_at": "2026-08-17T00:06:10.536840Z",
+  "close_reason": "TRD-009-TEST-TEST-S1 verified: event_store_enforcement_test.exs scans web controllers and fails any direct EventStore.append_to_stream callsite; targeted test file passes.",
+  "created": "2026-08-07T18:19:27.682059Z",
+  "description": "## Synthesized Test Task: TRD-009-TEST-TEST-S1\nDerived from a nested test sub-item of TRD-009-TEST (no explicit TRD-NNN-TEST task existed).\nVerifies Task: TRD-009-TEST\nVerifies: TRD-009-TEST\nSatisfies: REQ-008\nTest objective: Assert: a controller file with a direct `EventStore.append_to_stream` call fails the test.\nTarget Files: \nParent impl task: TRD-009-TEST",
+  "id": "foreman-3fxe",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-002184c6-projects-crud:task:TRD-009-TEST-TEST-S1] Assert: a controller file with a direct `EventStore.append_to_stream` call fails the test.",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

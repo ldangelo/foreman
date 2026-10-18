@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-1rd3"
+  ],
+  "closed_at": "2026-08-30T15:20:17.532282Z",
+  "close_reason": "Landed in e7f89e82 (TRD-2026-d306444f PR 1)",
+  "created": "2026-08-30T15:08:47.284302Z",
+  "description": "Satisfies REQ-004 (AC-004-1/2). Asserts document batching: PRD and TRD land on exactly ONE commit, and the implementation phase's commit is distinct from it. MUST also assert priv/defaults/workflows/prd.yaml is unmodified and still ships every phase commit: true — bundled workflows do not change. (2h)",
+  "id": "foreman-emuj",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "TRD-006: Add prd-shaped fixture: three deferring phases then a committing phase",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

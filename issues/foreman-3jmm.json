@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-20T15:08:48.751945Z",
+  "close_reason": "done",
+  "created": "2026-09-01T16:54:11.347177Z",
+  "description": "",
+  "id": "foreman-3jmm",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Test",
+  "type": "epic",
+  "updated_at": "2026-09-20T15:08:48.752097Z"
+}

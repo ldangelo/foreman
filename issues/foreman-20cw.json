@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-nlrv"
+  ],
+  "blocks": [
+    "foreman-7b8b"
+  ],
+  "created": "2026-10-16T00:05:23.210294Z",
+  "description": "## Test Task: TRD-001-TEST\nTRD Reference: docs/TRD/TRD-2026-44b49f94-beads-watcher-model-preflight.md#trd-001-test\nPRD Reference: docs/PRD/PRD-2026-44b49f94-beads-watcher-model-preflight.md#req-004\n\n--- PRD Context ---\n**Requirement REQ-004**: Preflight separates installation from catalog membership\nPreflight separates installation from catalog membership Priority: Must The two are different failures with different remedies: one is fixed on the host, the other in the workflow definition.\n\n**Acceptance Criteria:**\n- AC-004-2: Given a provider present but a model id absent from its catalog | When preflight runs | Then the reported failure names the model, the provider it was checked against, and the phase that requested it\n- AC-007-2: Given a query that returns an empty or unparsable result | When preflight runs | Then the distinction between \"answered: not present\" and \"could not answer\" is preserved in the outcome\nVerifies Task: docs/TRD/TRD-2026-44b49f94-beads-watcher-model-preflight.md#trd-001\nVerifies: TRD-001\nSatisfies: REQ-004\nPRD ACs Proven: AC-004-2, AC-007-2\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-001",
+  "id": "foreman-20cw",
+  "labels": [
+    "foreman-exec"
+  ],
+  "priority": 2,
+  "status": "open",
+  "title": "[trd:trd-2026-44b49f94-beads-watcher-model-preflight:task:TRD-001-TEST] - [ ] **TRD-001-TEST**: Table-driven matcher tests over captured live `pi --list-models` rows: qualified hit, qualified provider-miss, qualified model-miss, unqualified hit, unqualified ambiguous across two providers, header-only empty table. (1.5h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

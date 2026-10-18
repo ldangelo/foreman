@@ -1,0 +1,22 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-giis"
+  ],
+  "blocks": [
+    "foreman-0mj2",
+    "foreman-av51",
+    "foreman-vle4"
+  ],
+  "closed_at": "2026-08-16T22:59:25.200152Z",
+  "close_reason": "PR 4 epic complete: TRD-008/008-TEST (:claude) + TRD-009/009-TEST (sessions) + TRD-010/010-TEST (detached runs) closed.",
+  "created": "2026-08-16T18:24:49.057709Z",
+  "description": "PR 4: Claude Code Provider, Sessions, and Detached Runs\n\nShippable State: AgentRuntime.execute(:claude, ...) works when Claude Code is installed; multi-turn sessions are creatable via Jido.Harness.Session and reusable across invocations; detached run lifecycle uses the existing InvocationSupervisor and can be cancelled mid-run with [:foreman, :dispatch, :run, :stop] telemetry emitted with status: :error, error.code: :cancelled.\n\nTasks in this PR: TRD-008, TRD-009, TRD-010, TRD-008-TEST, TRD-009-TEST, TRD-010-TEST",
+  "id": "foreman-s4e0",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration:pr:4] PR 4: Claude Code Provider, Sessions, and Detached Runs",
+  "type": "story",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

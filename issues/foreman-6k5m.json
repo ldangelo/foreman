@@ -1,0 +1,24 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-qeq9"
+  ],
+  "blocks": [
+    "foreman-dt49",
+    "foreman-gr1l",
+    "foreman-h8ef",
+    "foreman-jmpk",
+    "foreman-w9us"
+  ],
+  "closed_at": "2026-09-13T15:50:35.170107Z",
+  "close_reason": "Status gate implemented: check_status/2 added to process_line pipeline after dedupe check; accepts only status=open, emits status_gate skipped telemetry otherwise. Added database_path struct field for downstream TRD-006/010 needs. Fixed 21 pre-existing test fixtures to include status:open so they continue exercising dispatch paths under the new gate.",
+  "created": "2026-09-12T21:23:57.443083Z",
+  "description": "## Task: TRD-004\nTRD Reference: docs/TRD/TRD-2026-d99cd90d-beads-primary-task-interface.md#trd-004\nPRD Reference: docs/PRD/PRD-2026-d99cd90d-beads-primary-task-interface.md#req-003\n\n--- PRD Context ---\n**Requirement REQ-003**: Status-Gated Import and Auto-Approval\nStatus-Gated Import and Auto-Approval Priority: Must | Complexity: High | Depends on: REQ-001 `BeadsWatcher` creates and immediately approves a Foreman task only when a bead's status is, or transitions to, `open`. `draft` (backlog) produces no Foreman task or side effect of any kind. processes that line, then no Foreman task is created and no entry is recorded that would block a later transition from being treated as new. line), when the watcher processes it, then a Foreman task is created and approved as a single effective step from the operator's perspective. `draft`), when the watcher processes that line, then the same create-and-approve happens immediately — `open` is unconditionally the trigger regardless of path.\nSatisfies: REQ-003\nPRD ACs: \nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-002",
+  "id": "foreman-6k5m",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-d99cd90d-beads-primary-task-interface:task:TRD-004] - [ ] **TRD-004**: Add status gate to `BeadsWatcher.process_line/2` (new `check_status/1`): accept only `status: \"open\"`, emit `[:watcher, :status_gate, :skipped]` for others (3h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,24 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-17T17:29:12.177635Z",
+  "close_reason": "Skipped: --use-current-branch",
+  "created": "2026-08-17T17:23:35.475430Z",
+  "description": "Create ~/SunStone/ensemble worktree before any ensemble skill modifications begin. Clone the ensemble repo, create worktree from main, check out at ~/SunStone/ensemble.",
+  "id": "foreman-k0e5.1",
+  "labels": [],
+  "parent": "foreman-k0e5",
+  "comments": [
+    {
+      "text": "Worktree created at ~/SunStone/ensemble from ensemble-pi plugin git repo (origin/main, commit 85d3133). Skills at packages/pi/skills/. TRD-006 modifications go here.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-17T18:13:21Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "TRD-016: Ensemble Worktree Setup",
+  "type": "story",
+  "updated_at": "2026-08-17T18:13:21.847566Z"
+}

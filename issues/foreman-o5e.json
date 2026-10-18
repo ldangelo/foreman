@@ -1,0 +1,36 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-1yy",
+    "foreman-517",
+    "foreman-62w",
+    "foreman-a6j",
+    "foreman-iyy",
+    "foreman-iyz",
+    "foreman-jsp",
+    "foreman-pd0",
+    "foreman-q2x",
+    "foreman-r7h",
+    "foreman-ts1",
+    "foreman-vxu",
+    "foreman-xlh",
+    "foreman-xsl",
+    "foreman-ysi",
+    "foreman-zv4",
+    "foreman-zvw"
+  ],
+  "blocks": [
+    "foreman-tdf"
+  ],
+  "closed_at": "2026-08-19T19:31:43.698420Z",
+  "close_reason": "Code PR'd: https://github.com/ldangelo/foreman/pull/409",
+  "created": "2026-08-19T08:43:27.308267Z",
+  "description": "PR 4 of TRD: TRD-2026-4212be7e: Jido Agent Ecosystem Migration — Technical Requirements. Contains 17 tasks. Shippable state: create/implement/fix dispatch runs in correct order, resumes idempotently after crashes, and cannot merge without authorized human approval",
+  "id": "foreman-o5e",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-4212be7e-jido-migration:pr:4] PR 4: Workflow Dispatch, Merge Gate, and Resumability",
+  "type": "feature",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

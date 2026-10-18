@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-20T15:11:34.298330Z",
+  "close_reason": "done",
+  "created": "2026-08-09T01:00:14.948297Z",
+  "description": "Pre-existing bug discovered during plan-workflow smoke (2026-08-08).\nNOT introduced by plan-workflow delivery (ea30b487).\n\n`BeadsAdapter.build_preflight_error/3` calls `fetch_value/2` expecting\ntop-level `code` / `hint` keys on the br error envelope, but br 0.2.22\nreturns `%{\"error\" =\u003e %{\"code\" =\u003e ..., \"hint\" =\u003e ..., \"message\" =\u003e ...}}`.\nWhen the registered project uses BeadsAdapter, the ProjectProviderProjector\npreflight call crashes with `KeyError(\"code\")` and brings down the\nsupervisor. Also blocks boot when the existing `foreman` project's\n`beads.db` is at a symlinked parent (`/var/folders/...` is symlinked to\n`/private/var/folders` on macOS) — br refuses with `CONFIG_ERROR`.\n\nBoth errors surface in `/tmp/foreman-dev-server.log` as:\n\n    GenServer ... terminating\n    ** (KeyError) key \"code\" not found in: %{\n      \"error\" =\u003e %{\"code\" =\u003e \"CONFIG_ERROR\", \"message\" =\u003e \"...\"}\n    }\n\nFix: unwrap `envelope[\"error\"]` before `fetch_value/2` calls, OR document\nthe supported br contract version and reject other envelopes cleanly.\nAlso: resolve symlinked DB paths before br config validation.\n\nTracking bead per AGENTS.md \"document known pre-existing failures\" rule.\nScope: pre-existing, NOT part of plan-workflow delivery at ea30b487.\n",
+  "id": "foreman-ua14",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-15T22:11:18Z"
+    }
+  ],
+  "priority": 3,
+  "status": "closed",
+  "title": "foreman-beads-adapter-envelope-shape-mismatch-pre-existing",
+  "type": "bug",
+  "updated_at": "2026-09-20T15:11:34.298469Z"
+}

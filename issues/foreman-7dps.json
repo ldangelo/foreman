@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-zet7"
+  ],
+  "blocks": [
+    "foreman-holp",
+    "foreman-rg5q"
+  ],
+  "closed_at": "2026-08-11T22:30:58.179268Z",
+  "close_reason": "TRD-006-TASK complete: commit 15cc92d on slices/go-elixir-cqrs adds in_flight_beads: %{} to Aggregate.Actor init/1 with CLOSE-ONLY-ONCE doc comment. Field carries through %{state | ...} updates in commit_event/3 and reload_after_conflict/1 (AC-024-1, AC-024-2, AC-024-3, AC-024-4). mix compile EXIT=0; ac1_aggregate_actor_test.exs 21/0.",
+  "created": "2026-08-11T14:16:21.954822Z",
+  "description": "## Task: TRD-006-TASK\nTRD Reference: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-006-task\nPRD Reference: docs/PRD/PRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#req-024\nSatisfies: REQ-024\nPRD ACs: AC-024-1, AC-024-2, AC-024-3, AC-024-4\nTarget File: packages/foreman_server/lib/foreman_server/aggregate/actor.ex\nActions:\n1. Add `in_flight_beads: %{}` to the initial state in `init/1`.\n2. Carry the field through the recursion (no special handling — it lives on the state, like `version`).\n3. Document the CLOSE-ONLY-ONCE guarantee in a code comment: the cache is consulted before any `BeadsAdapter.complete/3` call; once cleared, no subsequent close is issued for the same logical command.\nImplementation AC:\n\nDependencies: ",
+  "id": "foreman-7dps",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-81315f37-atomic-beads-task-create-and-watcher:task:TRD-006-TASK] - [ ] **TRD-006-TASK**: Extend `ForemanServer.Aggregate.Actor` state with `in_flight_beads: %{command_id =\u003e bead_handle}` field (default `%{}` in `init/1`); the field is part of the state struct (or map), not a GenServer-managed state. Update `reload_after_conflict/1` and `do_dispatch/4` to carry the field through rehydration. The cache is process-local and does NOT survive a crash (AC-024-3).",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

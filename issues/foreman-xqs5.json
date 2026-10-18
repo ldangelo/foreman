@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-v6u"
+  ],
+  "blocks": [
+    "foreman-vxc"
+  ],
+  "closed_at": "2026-08-17T00:04:29.567122Z",
+  "close_reason": "TRD-012-TEST-S2 verified: SHELL=/bin/zsh mix test test/foreman_server/workflow/dispatcher_test.exs -\u003e Result: 10 passed; no file edits needed.",
+  "created": "2026-08-07T18:19:27.986595Z",
+  "description": "## Synthesized Test Task: TRD-012-TEST-S2\nDerived from a nested test sub-item of TRD-012 (no explicit TRD-NNN-TEST task existed).\nVerifies Task: TRD-012\nVerifies: TRD-012\nSatisfies: REQ-004\nTest objective: Given the workflow dispatcher integration tests, when run, then they pass against the facade path.\nTarget Files: \nParent impl task: TRD-012",
+  "id": "foreman-xqs5",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-002184c6-projects-crud:task:TRD-012-TEST-S2] Given the workflow dispatcher integration tests, when run, then they pass against the facade path.",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

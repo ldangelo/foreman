@@ -1,0 +1,25 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-1uh",
+    "foreman-kwk",
+    "foreman-sg8"
+  ],
+  "blocks": [
+    "foreman-fll",
+    "foreman-mkv",
+    "foreman-mt1",
+    "foreman-u2q"
+  ],
+  "closed_at": "2026-08-07T05:29:15.312376Z",
+  "close_reason": "TRD-025 BootReconciliation GenServer: 4 paths (orphan-reopen, matching_in_progress, already_closed, healthy) via Registry.route/2 + BeadsAdapter.coordination_status/2 + SystemBrRunner.cmd/3 + telemetry + supervision + tests; 204 tests pass",
+  "created": "2026-08-06T19:18:42.699330Z",
+  "description": "## Task: TRD-025\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-025\nPRD Reference: #req-017\nSatisfies: REQ-017\nPRD ACs: AC-017-1, AC-017-2, AC-017-3, AC-017-4\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-016, TRD-020",
+  "id": "foreman-2oz",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-025] Implement `ForemanServer.Workflow.BootReconciliation` GenServer: invoked once at supervisor start; fetches `br coordination status --json`; correlates against `RunStarted` projections; 4 paths: orphan-reopen, matching-in_progress-no-op, already_closed-no-op, healthy. **The orphan-reopen path calls `BeadsAdapter.reopen/3` via `TaskProvider.Registry.route(:reopen, ...)`** (NOT a direct `@runner.cmd`) — this preserves the architect...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

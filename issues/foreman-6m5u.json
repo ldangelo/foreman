@@ -1,0 +1,27 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-0ll"
+  ],
+  "blocks": [
+    "foreman-q7g"
+  ],
+  "closed_at": "2026-08-07T23:10:39.085150Z",
+  "close_reason": "project.register 201 envelope verified",
+  "created": "2026-08-07T18:19:28.343842Z",
+  "description": "## Synthesized Test Task: TRD-016-TEST-S2\nDerived from a nested test sub-item of TRD-016 (no explicit TRD-NNN-TEST task existed).\nVerifies Task: TRD-016\nVerifies: TRD-016\nSatisfies: REQ-001\nTest objective: Given the existing `POST /api/commands` route, when the smoke test runs, then `project.register` succeeds with HTTP `201 Created` and response body `{status: \"accepted\", result: {project_id: ...}}` (regression guard for REQ-003 201 envelope shape; locks the gateway success response against accidental changes).\nTarget Files: \nParent impl task: TRD-016",
+  "id": "foreman-6m5u",
+  "labels": [],
+  "comments": [
+    {
+      "text": "Verified with: mix test test/integration/project_read_routes_test.exs. Evidence from the live-server smoke: POST /api/commands with type=project.register returned HTTP 201, and the response body preserved the gateway success envelope {status: \\accepted\\, result: {project_id: ...}} before the test continued through the project read assertions.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-07T23:10:39Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-002184c6-projects-crud:task:TRD-016-TEST-S2] Given the existing `POST /api/commands` route, when the smoke test runs, then `project.register` succeeds with HTTP `201 Created` and response body `{status: \"accepted\", result: {project_id: ...}}` (regression guard for REQ-003 201 envelope shape; locks the gateway success response against accidental changes).",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

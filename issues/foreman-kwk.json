@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-drp"
+  ],
+  "blocks": [
+    "foreman-2oz",
+    "foreman-r5o"
+  ],
+  "closed_at": "2026-08-07T04:36:41.527161Z",
+  "close_reason": "Added RunExecutor drive tests for claim-before-dispatch ordering, Registry.route/2-driven close/fail transitions, ALREADY_CLOSED idempotency, duplicate completion suppression, and the zero direct-reopen guard; also start telemetry in catalog tests so the --no-start workflow regression stays green.",
+  "created": "2026-08-06T19:18:42.647235Z",
+  "description": "## Test Task: TRD-024-TEST\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-024-test\nPRD Reference: #req-014\nVerifies Task: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-024\nVerifies: TRD-024\nSatisfies: REQ-014\nPRD ACs Proven: AC-005-3, AC-014-3, AC-015-1, AC-015-2, AC-015-3, AC-015-4, AC-016-1, AC-016-2\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-024",
+  "id": "foreman-kwk",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-024-TEST] RunExecutor drive tests: `claim` invoked before dispatch; `complete` invoked on `TaskExecutionCompleted`; `fail` invoked on `TaskExecutionFailed` (with deterministic default transition-comment); `ALREADY_CLOSED` is idempotent; double-`complete` does NOT emit a second `TaskExecutionCompleted` event; **the runner does NOT invoke `reopen/3` on any path**; ALL adapter invocations route through `Registry.route/2` (no direct `Bea...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

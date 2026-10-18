@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-mkv"
+  ],
+  "blocks": [
+    "foreman-fll"
+  ],
+  "closed_at": "2026-08-07T06:24:41.582632Z",
+  "close_reason": "Task_provider docs now cover config, doctor command, and RunExecutor/BootReconciliation boundaries.",
+  "created": "2026-08-06T19:18:42.751574Z",
+  "description": "## Task: TRD-027\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-027\nPRD Reference: #req-018\nSatisfies: REQ-018\nPRD ACs: \nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-026",
+  "id": "foreman-4d4",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-027] Update `docs/user-guide.md` (per-project `task_provider` config block + `foreman doctor task_provider` section), `docs/cli-reference.md` (`foreman doctor task_provider` reference only — NO `foreman task \u003cverb\u003e` reference because that surface is intentionally not introduced by this TRD), `README.md` (boundary overview + enable-guide link), `CLAUDE.md` (boundary reminder: \"RunExecutor drives claim/complete/fail; BootReconciliation...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

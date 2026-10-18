@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-18T14:17:32.002156Z",
+  "close_reason": "done",
+  "created": "2026-09-18T13:29:45.981327Z",
+  "description": "## Design doc\ndocs/TRD/TRD-2026-retry-policy-framework.md — full design proposal (27KB, 9 sections, 4 PRs).\n\n## Ratified decisions (user picked 2026-09-18)\n- Per-phase retry scope (re-dispatch same phase, fresh worker, same worktree)\n- Whitelist retryable codes (default table: :worker_timeout, :phase_pr_failed, :phase_pr_creation_failed, :api_error_retryable, :agent_error_retryable)\n- Exponential backoff with jitter (base * 2^(n-1) + random(0..base), capped at backoff_max_ms)\n- Default max_attempts: 2 (NOT 1 as initially recommended — user picked the higher-availability option)\n\n## Status\n- TRD moved to docs/TRD/TRD-2026-retry-policy-framework.md (project convention)\n- Frontmatter updated to TRD format with related_beads linking\n- Design Readiness Score: 4.0 (PASS)\n\n## Open questions still needing ratification (in TRD §Open Questions)\n1. idempotent_default: false (conservative) vs true (permissive). Design ships false.\n2. Cumulative vs per-attempt timeout. Design ships per-attempt (each attempt gets fresh timeout_minutes).\n3. Retryable default table size. Design ships 5 codes (auto-retry is opt-out, not opt-in).\n4. Phase-level retry: integer override (out of scope for v1).\n5. Inbox dependency: REQ-007 best-efforts inbox.send, falls back to Logger (TRD-Q5BM dormancy).\n\n## Implementation PRs (from TRD Master Task List)\n- PR 1 (Foundation): RP-001 through RP-003 — extend FailurePolicy precedence with :retryable, add PhaseRetrying/PhaseRetryExhausted events, extend ProjectionStore schema\n- PR 2 (Loop): RP-004 through RP-006 — RunExecutor retry loop, FOREMAN_RETRY_ATTEMPT env var, manifest schema\n- PR 3 (Visibility): RP-007 through RP-008 — inbox/Logger notice, interaction tests\n- PR 4 (Docs): RP-009, RP-010 — AGENTS.md + cli-reference + Documentation Discipline grep/edit\n\n## Acceptance\n- All Open Questions resolved (or explicitly deferred with rationale)\n- TRD ratified by user\n- Implementation beads split per PR\n- Tests cover all 4 PRs\n\n## Related\n- docs/TRD/TRD-2026-retry-policy-framework.md (full design)\n- foreman-4uj5 (30-min ceiling source — failure retry would absorb; root cause still needs fixing; static grep exhausted per advisor)\n- foreman-5sdu (coordination gap — same)\n- TRD-2026-d306444f-phase-commit-control.md (commit: deferral + inbox pattern precedent)",
+  "id": "foreman-0nke",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "retry_policy framework: design ratification + implementation",
+  "type": "feature",
+  "updated_at": "2026-09-18T14:17:32.002310Z"
+}

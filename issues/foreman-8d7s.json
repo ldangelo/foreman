@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-qeq9"
+  ],
+  "blocks": [
+    "foreman-bpru",
+    "foreman-ibdg"
+  ],
+  "closed_at": "2026-09-13T15:22:15.145794Z",
+  "close_reason": "done",
+  "created": "2026-09-12T21:23:57.150088Z",
+  "description": "## Task: TRD-003\nTRD Reference: docs/TRD/TRD-2026-d99cd90d-beads-primary-task-interface.md#trd-003\nPRD Reference: docs/PRD/PRD-2026-d99cd90d-beads-primary-task-interface.md#req-002\n\n--- PRD Context ---\n**Requirement REQ-002**: Startup and `foreman doctor` Mapping Validation\nStartup and `foreman doctor` Mapping Validation Priority: Must | Complexity: Medium | Depends on: REQ-001 The conflict check in REQ-001 runs at Catalog load (fail-closed, no partially-loaded catalog). `foreman doctor` additionally reports type coverage against a project's actual beads data. when one or more distinct, non-closed `issue_type` values in that project's store have no matching workflow mapping, then doctor reports every such type by name. workflow, when `foreman doctor` runs, then it reports full coverage with no unmapped types listed.\nSatisfies: REQ-002\nPRD ACs: \nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-002",
+  "id": "foreman-8d7s",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-d99cd90d-beads-primary-task-interface:task:TRD-003] - [ ] **TRD-003**: Implement `Workflow.Catalog.Doctor` type coverage report: query non-closed issue_types via `BeadsAdapter`, diff against `type_to_workflow`, ASCII tree default output, `--json` flag (3h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

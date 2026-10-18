@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-15T15:07:22.843733Z",
+  "close_reason": "scaffold corrupted, recreating",
+  "created": "2026-08-15T15:06:16.659050Z",
+  "description": "PR 4 of TRD: TRD: Foreman MCP Work Ingress and Global Run-Slot Queue. Contains 13 tasks. Shippable state: An MCP server is reachable over stdio and over Streamable HTTP at the configured mount path, advertising submit, observe, cancel, queue-status, and project-read tools with JSON Schemas. Every mutation routes through ;  is unreachable from MCP code, enforced structurally. Bearer auth is wired for real:  maps to  through the secret provider, and the MCP server refuses to start without it unless local insecure mode is explicit.",
+  "id": "foreman-cma0",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-0eac69b3-foreman-mcp-work-ingress-and-global-run-slot-queue:pr:4] PR 4: MCP Server and Auth Wiring",
+  "type": "feature",
+  "updated_at": "2026-08-15T15:07:22.843853Z"
+}

@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-10-08T17:05:47.624742Z",
+  "close_reason": "all six children closed",
+  "created": "2026-10-08T16:15:03.255466Z",
+  "description": "Scripts run on the client and drive jobsites on a running (possibly remote) foreman_server via validated JSON endpoints; the server never evaluates caller code. Decisions: bearer token + jobsites.allow_remote_start flag (default off); max_concurrent_jobsites cap (429); docker sandbox default, host only via server flag; registered project_id only; opt-in push field, push failure fails the jobsite; audit aggregate incl. rejections; standalone :httpc client file; no Go verb; review/triage templates deferred. Plan: local://jobsite-remote-plan.md (session-local artifact; copy into docs/ before relying on it).",
+  "id": "foreman-shjt",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Remote Jobsite: run client scripts against a running foreman_server over HTTP",
+  "type": "epic",
+  "updated_at": "2026-10-08T17:05:47.624878Z"
+}

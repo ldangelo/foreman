@@ -1,0 +1,32 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-wll"
+  ],
+  "blocks": [
+    "foreman-r5o"
+  ],
+  "closed_at": "2026-08-07T03:02:00.467975Z",
+  "close_reason": "TRD-012 get now requires nested issue objects, schema validation enforces both dependencies and dependents arrays, and the struct/2 plus default-field masking bypasses are removed.",
+  "created": "2026-08-06T19:18:42.186556Z",
+  "description": "## Test Task: TRD-012-TEST\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-012-test\nPRD Reference: #req-012\nVerifies Task: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-012\nVerifies: TRD-012\nSatisfies: REQ-012\nPRD ACs Proven: AC-012-1, AC-012-2, AC-009-5, AC-019-1\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-012",
+  "id": "foreman-l8m",
+  "labels": [],
+  "comments": [
+    {
+      "text": "Reopened: Need to replace the earlier close note with the full TRD-012 follow-up covering dependents plus widened dependencies.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-07T02:50:57Z"
+    },
+    {
+      "text": "Reopened: Updating close reason to reflect the TRD-012 nested issue-object contract fix.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-07T03:01:53Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-012-TEST] `get` tests: single issue populates all 11 fields; `dependencies` and `dependents` both mapped to `[%Issue{}]`; `ISSUE_NOT_FOUND` envelope routes through CodeMap to ProviderError with `retryable?: false`; **AC-009-5 — absolute path consumed**: the `database_path` argv element is the cached absolute path established at registration (TRD-023, TRD-023-TEST); the `--db` argv element matches the absolute path the test pre-regist...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,22 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-rpyx",
+    "foreman-thjd"
+  ],
+  "blocks": [
+    "foreman-1rd3",
+    "foreman-8ddt"
+  ],
+  "closed_at": "2026-08-30T15:41:10.352317Z",
+  "close_reason": "Landed in f3ab6811 (TRD-2026-d306444f PR 2)",
+  "created": "2026-08-30T15:08:48.026523Z",
+  "description": "Satisfies REQ-008 (AC-008-1/2). Refuse at load when worktree.cleanup is always or on_success and CommitDeferral.pending_phase/1 is non-nil, naming the deferring phase and the cleanup mode. cleanup: never must still load (REQ-006's warning applies instead). MUST ship in the SAME PR as TRD-009: landing the warning downgrade without this refusal opens a silent-failure window where deferred work is destroyed by worktree cleanup with no attributable error. (2.5h)",
+  "id": "foreman-mnos",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "TRD-010: Add Interpreter.validate_commit_cleanup!/3 refusing unsatisfiable cleanup + deferral",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

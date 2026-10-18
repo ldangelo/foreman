@@ -1,0 +1,53 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-14T05:47:07.985207Z",
+  "close_reason": "Implemented and validated in commit 4cb8978a",
+  "created": "2026-08-13T21:19:38.914826Z",
+  "description": "Execute docs/TRD/TRD-2026-e8d3f5f2-create-a-foreman-mcp-server-covering-all-existin.md via the implement-trd-beads workflow.",
+  "id": "foreman-zuk0",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run:run-7cede87bf125f8089f995f4e065c4bc5:/Users/ldangelo/.foreman/runs/run-7cede87bf125f8089f995f4e065c4bc5/phase-1.md",
+      "author": "ldangelo",
+      "timestamp": "2026-08-13T23:03:37Z"
+    },
+    {
+      "text": "foreman-run:run-21d80002dabf434cdd44eb0cec17583d:/Users/ldangelo/.foreman/runs/run-21d80002dabf434cdd44eb0cec17583d/phase-1.md",
+      "author": "ldangelo",
+      "timestamp": "2026-08-13T23:51:53Z"
+    },
+    {
+      "text": "Implemented MCP surface in commit 20b9f0bb. Added Phoenix /api/mcp controller, MCP policy/auth/tools/resources/watch/stdio modules, docs/mcp.md, docs updates, and targeted tests. Validation: cd packages/foreman_server \u0026\u0026 mix test test/foreman_server/mcp test/foreman_server_web/mcp_controller_test.exs test/foreman_server_web/router_auth_pipeline_test.exs =\u003e 17 tests, 0 failures.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-14T01:53:43Z"
+    },
+    {
+      "text": "foreman-run:run-e7af1f63673da27acdef4cbbd7d785d4:/Users/ldangelo/.foreman/runs/run-e7af1f63673da27acdef4cbbd7d785d4/phase-1.md",
+      "author": "ldangelo",
+      "timestamp": "2026-08-14T01:54:08Z"
+    },
+    {
+      "text": "foreman-run:run-c11e9b9f4b78d3e12a65d0a7e395052a:/Users/ldangelo/.foreman/runs/run-c11e9b9f4b78d3e12a65d0a7e395052a/phase-1.md",
+      "author": "ldangelo",
+      "timestamp": "2026-08-14T02:53:33Z"
+    },
+    {
+      "text": "Implemented Foreman MCP server surface in commit 03957973. Added Phoenix MCP endpoint/controller, auth, policy, tools/resources/watch/stdio modules, docs, and MCP tests. Validation: cd packages/foreman_server \u0026\u0026 mix deps.get \u0026\u0026 mix test test/foreman_server/mcp test/foreman_server_web/mcp_controller_test.exs test/foreman_server_web/router_auth_pipeline_test.exs =\u003e 17 tests, 0 failures.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-14T05:13:56Z"
+    },
+    {
+      "text": "Implemented Foreman MCP server surface in commit 4cb8978a. Added Phoenix MCP endpoint/controller, shared auth, MCP policy/tools/resources/watch/stdio modules, docs, and tests. Validation: cd packages/foreman_server \u0026\u0026 mix deps.get \u0026\u0026 mix test test/foreman_server/mcp test/foreman_server_web/mcp_controller_test.exs test/foreman_server_web/router_auth_pipeline_test.exs =\u003e 17 tests, 0 failures.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-14T05:47:07Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "Implement Foreman MCP server covering all existing functionality",
+  "type": "feature",
+  "updated_at": "2026-08-14T05:47:07.985919Z"
+}

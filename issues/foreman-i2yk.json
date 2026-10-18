@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-l9d3"
+  ],
+  "blocks": [
+    "foreman-7b8b"
+  ],
+  "created": "2026-10-16T00:05:23.614354Z",
+  "description": "## Test Task: TRD-002-TEST\nTRD Reference: docs/TRD/TRD-2026-44b49f94-beads-watcher-model-preflight.md#trd-002-test\nPRD Reference: docs/PRD/PRD-2026-44b49f94-beads-watcher-model-preflight.md#req-002\n\n--- PRD Context ---\n**Requirement REQ-002**: Refusal to dispatch is attributable to a named cause\nRefusal to dispatch is attributable to a named cause Priority: Must An absent state and a malformed state must not share one outcome. \"This bead carries no type\" and \"this bead carries a type nothing maps to\" and \"this bead's type field is not a string\" are three different operator actions.\n\n**Acceptance Criteria:**\n- AC-002-1: Given each distinct cause of non-dispatch | When the bead is processed | Then the recorded reason is unique to that cause and no two causes produce identical text\n- AC-004-1: Given a provider binary absent from the host | When preflight runs | Then the reported failure names the provider as not installed and does not report a model problem\nVerifies Task: docs/TRD/TRD-2026-44b49f94-beads-watcher-model-preflight.md#trd-002\nVerifies: TRD-002\nSatisfies: REQ-002\nPRD ACs Proven: AC-002-1, AC-004-1\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-002",
+  "id": "foreman-i2yk",
+  "labels": [
+    "foreman-exec"
+  ],
+  "priority": 2,
+  "status": "open",
+  "title": "[trd:trd-2026-44b49f94-beads-watcher-model-preflight:task:TRD-002-TEST] - [ ] **TRD-002-TEST**: Assert the exact terminal tuple for three injected catalog outcomes (not-found, query-failed, provider-not-installed) — distinct, no two equal. (1h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

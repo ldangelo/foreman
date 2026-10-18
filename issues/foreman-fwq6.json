@@ -1,0 +1,17 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-1zms"
+  ],
+  "blocks": [],
+  "created": "2026-10-05T13:56:17.635401Z",
+  "description": "[Verifies TRD-007] [Satisfies REQ-012, REQ-013] Validates PRD ACs: AC-012-1, AC-013-1, AC-013-2. Est: 0.5h.",
+  "id": "foreman-fwq6",
+  "labels": [],
+  "parent": "foreman-2e5m",
+  "priority": 2,
+  "status": "open",
+  "title": "TRD-007-TEST: Documentation completeness check",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

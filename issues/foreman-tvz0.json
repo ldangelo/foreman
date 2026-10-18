@@ -1,0 +1,36 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-09-03T03:49:49.461507Z",
+  "description": "Implement stall detection for long-running agent phases. Detect when a messaging or agent phase has not produced output for a configurable threshold and trigger failure reporting. Add alerting when tasks appear stuck with no progress.",
+  "id": "foreman-tvz0",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-03T05:30:44Z"
+    },
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-03T15:41:55Z"
+    },
+    {
+      "text": "foreman-run:run-068e5660a2137f7837ef2ab892266b90:/Users/ldangelo/.foreman/runs/run-068e5660a2137f7837ef2ab892266b90/phase-1.md",
+      "author": "ldangelo",
+      "timestamp": "2026-09-03T15:42:56Z"
+    },
+    {
+      "text": "foreman-run:run-fc90bf43c7e393d1d7847f0f8b11202c:/Users/ldangelo/.foreman/runs/run-fc90bf43c7e393d1d7847f0f8b11202c/phase-5.md",
+      "author": "ldangelo",
+      "timestamp": "2026-09-03T17:04:12Z"
+    }
+  ],
+  "priority": 0,
+  "status": "deferred",
+  "title": "Use messaging stall detection and failure reporting",
+  "type": "task",
+  "updated_at": "2026-09-16T19:24:09.853914Z"
+}

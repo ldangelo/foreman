@@ -1,0 +1,31 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-1uh",
+    "foreman-krc"
+  ],
+  "blocks": [
+    "foreman-6pz",
+    "foreman-drp",
+    "foreman-etk",
+    "foreman-nbj",
+    "foreman-r5o",
+    "foreman-sg8",
+    "foreman-v55",
+    "foreman-vli",
+    "foreman-wll",
+    "foreman-y42",
+    "foreman-yt1"
+  ],
+  "closed_at": "2026-08-06T22:31:21.243289Z",
+  "close_reason": "Project aggregate: task_provider field; ProjectRegistered/ProjectUpdated accept task_provider; scrub_argv/1 public with canonical type spec; AC-019-3 binding contract satisfied",
+  "created": "2026-08-06T19:18:41.930605Z",
+  "description": "## Task: TRD-023\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-023\nPRD Reference: #req-003\nSatisfies: REQ-003\nPRD ACs: AC-003-1, AC-003-2, AC-003-3, AC-003-4, AC-009-5, AC-019-1, AC-019-2, AC-019-5\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-007a, TRD-020",
+  "id": "foreman-fal",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-023] Extend `ForemanServer.Aggregates.Project` to carry `task_provider` config block: `ProjectRegistered` accepts `task_provider: {provider: module, config: map}`; `ProjectUpdated` accepts `task_provider: \u003cnew_block\u003e`; `apply_event` updates `state.config[:task_provider]` atomically. **`scrub_argv/1` public API**: type signature `scrub_argv(argv :: [String.t()]) :: [String.t()]` — the type signature is the binding contract; the helper...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

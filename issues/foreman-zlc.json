@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-1uh"
+  ],
+  "blocks": [
+    "foreman-70e",
+    "foreman-r5o"
+  ],
+  "closed_at": "2026-08-06T22:15:37.319839Z",
+  "close_reason": "Telemetry wrapper now centralizes all task-provider emits, taxonomy/0 enumerates documented and implementation events, and scrub_argv/1 redacts database paths, tokens, and long transition comments before telemetry delivery.",
+  "created": "2026-08-06T19:17:50.302076Z",
+  "description": "## Task: TRD-022\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-022\nPRD Reference: #req-019\nSatisfies: REQ-019\nPRD ACs: AC-019-3\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-020",
+  "id": "foreman-zlc",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-022] Implement telemetry taxonomy: every `[:foreman_server, :task_provider, :*]` event documented in §2.2.5; emit sites are individually called (no DI / no message-bus); sentinels are scrubbed at every emit site via `scrub_argv/1` (TRD-023) BEFORE `:telemetry.execute/3`; the AC-019-3 obligation (silent-by-default for sentinel-bearing metadata) is satisfied structurally by `scrub_argv/1` at every emit site.",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

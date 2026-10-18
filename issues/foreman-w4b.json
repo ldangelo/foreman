@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-20T15:10:31.714968Z",
+  "close_reason": "done",
+  "created": "2026-08-21T22:12:12.028604Z",
+  "description": "The devbox-managed dev env resolves elixir_1_18@latest via devbox-search to a nixpkgs commit whose elixir_1_18 is 1.18.1. Elixir 1.18.1 has a deterministic crash in Module.ParallelChecker.cache_module/2 (beam_lib fails to read a partial chunk of Telemetry.Metrics.ConsoleReporter's atoms) that breaks compile of any project using telemetry_metrics. Compiling the project under elixir 1.18.4 (which is what /nix/store has, and what devbox's flake.nix would build against nixpkgs/391b592e) succeeds cleanly.\n\nWorkarounds tried (none solve the root cause via devbox.json alone):\n- 'nixpkgs.commit' field controls only .devbox/gen/flake/flake.nix, not the lockfile. shell.nix and the lockfile use a different commit resolved by devbox-search.\n- devbox-search has no entry for elixir_1_18@1.18.4 (returns 'package not found').\n- Lockfile is devbox-search-sourced; lockfile resolution uses builtins.fetchClosure with absolute store paths that ignore the pinned nixpkgs commit.\n- Unversioned 'elixir' also resolves to 1.18.1.\n- elixir_1_19@latest is not in devbox-search.\n\nInterim workaround in devbox.json: init_hook scans /nix/store/*-elixir-1.18.4 and prepends the first one to PATH. This is host-specific (won't work on a fresh clone without elixir-1.18.4 already in /nix/store). Remove this once devbox-search pins 1.18.4 or we find a clean devbox-native way to override.\n\nRepro under current devbox.json without the workaround:\n  devbox run test:langfuse\n  ** (RuntimeError) found error while checking types for Telemetry.Metrics.ConsoleReporter.terminate/2\n  ** (MatchError) no match of right hand side value: {:EXIT, {:badarg, [{:erlang, :binary_to_atom, ...}, ...]}}\n  Please report this bug at: https://github.com/elixir-lang/elixir/issues",
+  "id": "foreman-w4b",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "devbox pins elixir_1_18@latest to 1.18.1 with a Module.ParallelChecker compile bug",
+  "type": "chore",
+  "updated_at": "2026-09-20T15:10:31.715102Z"
+}

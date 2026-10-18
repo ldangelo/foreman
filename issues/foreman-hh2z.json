@@ -1,0 +1,14 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-09-03T03:48:04.982773Z",
+  "description": "Add litellm provider/model selection per phase in workflow YAML. Allow phase-level override of default model, specifying provider and model name (e.g., anthropic/opus, litellm/smart_router). Reference existing foreman.yaml example showing provider/model pairs.",
+  "id": "foreman-hh2z",
+  "labels": [],
+  "priority": 0,
+  "status": "deferred",
+  "title": "Phase-level model selection in workflow YAML",
+  "type": "task",
+  "updated_at": "2026-09-16T19:24:10.395421Z"
+}

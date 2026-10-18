@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-rg5q"
+  ],
+  "closed_at": "2026-08-11T23:59:43.241320Z",
+  "close_reason": "done",
+  "created": "2026-08-11T14:16:22.037592Z",
+  "description": "## Test Task: TRD-006-TEST\nTRD Reference: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-006-test\nPRD Reference: docs/PRD/PRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#req-024\nVerifies Task: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-006\nVerifies: TRD-006\nSatisfies: REQ-024\nPRD ACs Proven: AC-024-1, AC-024-2, AC-024-3, AC-024-4\nProof of requirement: \nTarget Files: packages/foreman_server/test/foreman_server/aggregate/actor_in_flight_cache_test.exs\nActions:\n\nTest AC:\n\nDependencies: ",
+  "id": "foreman-h54m",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-81315f37-atomic-beads-task-create-and-watcher:task:TRD-006-TEST] - [ ] **TRD-006-TEST**: Actor state init test: `init/1` returns state with `in_flight_beads: %{}`; a state round-trip through `reload_after_conflict/1` preserves the field when present. State-after-step assertion: invoke `do_dispatch/4` once; verify the field is populated on the success path; verify the field is cleared after the append confirmation.",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

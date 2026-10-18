@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-6pmz"
+  ],
+  "blocks": [
+    "foreman-n7wy",
+    "foreman-w9us"
+  ],
+  "closed_at": "2026-09-13T16:01:02.505909Z",
+  "close_reason": "Verified: boot_replay/1 and tail-mode handle_info(:read_more, ...) share read_more/2 as the single loop body, so the full status-gated pipeline (TRD-004..TRD-007) is applied identically during boot replay with zero special-casing. Confirmed via the existing boot_replay-driven tests in beads_watcher_test.exs, which now exercise status:open fixtures end-to-end through create+approve. Comprehensively rewrote the moduledoc and process_line/2 @doc to document all 7 pipeline stages (previously only described the pre-TRD-004 4-stage pipeline).",
+  "created": "2026-09-12T21:23:58.589538Z",
+  "description": "## Task: TRD-008\nTRD Reference: docs/TRD/TRD-2026-d99cd90d-beads-primary-task-interface.md#trd-008\nPRD Reference: docs/PRD/PRD-2026-d99cd90d-beads-primary-task-interface.md#req-004\n\n--- PRD Context ---\n**Requirement REQ-004**: Eventually-Consistent Watcher Catch-Up\nEventually-Consistent Watcher Catch-Up Priority: Must | Complexity: Medium | Depends on: REQ-003 Watcher downtime or lag delays, but never loses, a `draft -\u003e open` transition. This generalizes the watcher's existing full-replay-on-boot design (TRD-81315f37 §2.2.6) to the new status gate. `open`, when the watcher restarts, then its boot replay still creates and approves the corresponding task.\nSatisfies: REQ-004\nPRD ACs: \nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-007",
+  "id": "foreman-wg6s",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-d99cd90d-beads-primary-task-interface:task:TRD-008] - [ ] **TRD-008**: Regression test target: full-replay-on-boot (existing, reused from TRD-81315f37) still creates+approves tasks for beads that transitioned while the watcher was offline, layered under the new status gate (1h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

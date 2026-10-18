@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-18T22:09:20.141898Z",
+  "close_reason": "done",
+  "created": "2026-09-18T03:16:58.404360Z",
+  "description": "Problem: `ForemanServer.Workflow.AutoPR.open_pr/5`\n(packages/foreman_server/lib/foreman_server/workflow/auto_pr.ex:219-229) hardcodes\nthe PR title and body from nothing but the run id:\n\n    title = \"feat(run): #{run_id}\"\n    body =\n      \"Foreman run `#{run_id}` complete.\\n\" \u003c\u003e\n        if(artifact_path, do: \"\\nArtifact: #{artifact_path}\\n\", else: \"\") \u003c\u003e\n        findings_section(artifact_path)\n\nA reviewer opening the PR sees only a run id and (if present) a coderabbit\nfindings block — nothing about which task/bead the run was for or what it was\nsupposed to accomplish. The underlying `Task` aggregate already carries `:title`\nand `:description` fields (`lib/foreman_server/aggregates/task.ex:29-30`,\npopulated on `task.create` and readable via `state.task` in `RunExecutor`), but\n`RunExecutor.finalize_run/1`'s call site\n(`lib/foreman_server/workflow/run_executor.ex:1877-1883`) builds the\n`AutoPR.maybe_create_pr/1` context map with only `run_id`, `base_branch`,\n`artifact_path`, `head_branch`, `cwd` — task title/description are never passed\nthrough.\n\n## Verified current state (source-checked)\n\n- `AutoPR.context()` type (`auto_pr.ex:67-73`) has no title/description field.\n- `open_pr/5`'s signature is fixed-arity (`run_id, base_branch, head_branch,\n  artifact_path, cwd`) — title/description would need to flow through\n  `maybe_create_pr/1`'s context map and into this function.\n- `RunExecutor` already has `state.task` in scope at the `finalize_run/1` call\n  site that builds the AutoPR context — the data is available, just not wired\n  through.\n- `findings_section/1` (coderabbit block) is the only dynamic content in the\n  current body; task context would be a new section alongside it, not a\n  replacement.\n\n## Implementation shape\n\n1. Add `task_title` / `task_description` (or similar) to `AutoPR.context()`'s\n   type and to the context map `RunExecutor.finalize_run/1` builds, sourced\n   from `state.task.title` / `state.task.description`.\n2. Compose the PR title from the task title when present (falling back to the\n   current `\"feat(run): #{run_id}\"` shape when title is nil/blank — ad-hoc\n   `work.submit`-style tasks with no bead behind them still exist), and add a\n   body section describing what the task/bead was for, before or alongside the\n   existing artifact/findings sections.\n3. Decide whether to also link back to the bead id / task_id for traceability\n   (e.g. `beads:foreman:foreman-w95o` style ids already appear as\n   `state.task_id` per AGENTS.md's TaskCreated wiring) — worth including if\n   available, since it lets a reviewer jump straight to `br show \u003cid\u003e`.\n4. Keep the fallback path (no title/description available) producing exactly\n   today's PR shape — this must not regress ad-hoc/non-Beads-backed runs.\n\n## Acceptance\n\n- A `prd`/`fix`/`implement-trd*` run dispatched from a Beads-backed task shows\n  the bead's title and description in the resulting PR (verified live: dispatch\n  a run, wait for AutoPR to land a real PR via `gh pr create`, check `gh pr view\n  \u003cnumber\u003e` shows the task's actual subject, not just `feat(run): \u003crun_id\u003e`).\n- A run with no task title/description (ad-hoc dispatch) still produces a valid\n  PR title/body, not an empty or malformed one — regression check, not just the\n  happy path.\n",
+  "id": "foreman-1x2k",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run:run-cdb2fdfd722e9e72bb3374b1e75d61e2:/Users/ldangelo/.foreman/runs/run-cdb2fdfd722e9e72bb3374b1e75d61e2/phase-4.md",
+      "author": "ldangelo",
+      "timestamp": "2026-09-18T03:46:36Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "Include bead/task title and description in AutoPR-generated PR summary",
+  "type": "feature",
+  "updated_at": "2026-09-18T22:09:20.142039Z"
+}

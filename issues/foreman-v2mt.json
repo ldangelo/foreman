@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-20T15:08:24.721241Z",
+  "close_reason": "done",
+  "created": "2026-08-14T16:58:38.192955Z",
+  "description": "",
+  "id": "foreman-v2mt",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-08-27T17:39:26Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "pareto assess",
+  "type": "chore",
+  "updated_at": "2026-09-20T15:08:24.721389Z"
+}

@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-31T02:15:13.560087Z",
+  "close_reason": "Won't do -- the premise was a documentation error that has since been corrected. This was filed 2026-08-15 because AGENTS.md documented checkpointPr/create-pr/pr-wait/merge phase types as the PR-control mechanism. AGENTS.md now states plainly that this codebase implements none of that, that the syntax survives only in stale runtime copies under ~/.foreman/workflows/ which FAIL to load (Workflow.Validator.validate_phase/2 requires command/prompt/bash, so a builtin phase raises {:missing_phase_action, index}), and instructs authors NOT to write those phase types. The capability was delivered differently and does work: Workflow.AutoPR.maybe_create_pr/1, called from RunExecutor.finalize_run/1, deriving the PR from run state. Implementing this bead would build a second, competing PR mechanism against an abandoned design. Worth recording that this is the same failure mode as foreman-x4ca/PR #428: a bead created because a DOCUMENT claimed a feature existed.",
+  "created": "2026-08-15T03:38:38.136327Z",
+  "description": "AGENTS.md documents checkpointPr and create-pr/pr-wait/merge phase types as the mechanism for PR/merge workflow control, but these have no implementation. phase_action/1 in run_executor.ex only handles :command and :bash. The bug workflow currently works around this with a prompt phase instructing the agent to run gh pr create directly. This needs: (1) phase_action recognition for new phase types, (2) PrGate integration for checkpointPr, (3) VcsAdapter.create_pr invocation for create-pr, (4) PrMonitor polling for pr-wait, (5) VcsAdapter.merge invocation for merge phase.",
+  "id": "foreman-y0v0",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Implement checkpointPr/create-pr/pr-wait/merge phase types",
+  "type": "bug",
+  "updated_at": "2026-08-31T02:15:13.560241Z"
+}

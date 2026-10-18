@@ -1,0 +1,22 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-2ya3",
+    "foreman-rpyx"
+  ],
+  "blocks": [
+    "foreman-1rd3",
+    "foreman-ot9r"
+  ],
+  "closed_at": "2026-08-30T15:55:15.512266Z",
+  "close_reason": "Dropped: rests on inbox.send, which cannot be dispatched or read. InboxThread has no CommandRouter clause (command_router.ex:571-588, no catch-all), zero callers, no InboxMessageAppended projection, no per-run read surface. Tracked as foreman-q5bm. REQ-007 is Should/value-3; REQ-006's durable warning shipped in PR 2 (f3ab6811) and does not depend on the inbox. See the DROPPED note in docs/TRD/TRD-2026-d306444f-phase-commit-control.md PR 3.",
+  "created": "2026-08-30T15:08:48.498439Z",
+  "description": "Satisfies REQ-007 (AC-007-2/3). Alongside — never replacing — its durable log line. phase_index and deferred_from MUST be payload fields on the persisted event, not merely interpolated into the body string, so the planned Telegram/Slack channel needs no change here. Invariant: if REQ-007 were reverted, REQ-006's durable log warning must still occur. (2h)",
+  "id": "foreman-j1es",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "TRD-012: Route the run-terminal warning to the run inbox with structured payload fields",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

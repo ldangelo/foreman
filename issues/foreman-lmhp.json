@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-10T02:44:18.890826Z",
+  "close_reason": "done",
+  "created": "2026-09-01T21:46:32.253306Z",
+  "description": "Implement the stack_pr phase tag. When a phase has stack_pr: true, after completion Foreman creates a PR targeting the run base branch.",
+  "id": "foreman-lmhp",
+  "labels": [],
+  "priority": 0,
+  "status": "closed",
+  "title": "Implement stacked PR phase tag",
+  "type": "feature",
+  "updated_at": "2026-09-10T02:44:22.275295Z"
+}

@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-14T22:20:59.430040Z",
+  "close_reason": "§5 br/bv smoke cleanup: pareto cohort track, superseeded by br_bv_lease_concurrency_test.exs admission-contract verification (1 acquire, 1 queue, 1 transferred, 1 released) and explicit lease-scope-limitation documentation across README/CLAUDE/user-guide/AGENTS",
+  "created": "2026-08-14T16:54:58.114409Z",
+  "description": "",
+  "id": "foreman-zasg",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "pareto 2",
+  "type": "chore",
+  "updated_at": "2026-08-14T22:20:59.434091Z"
+}

@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-18n"
+  ],
+  "blocks": [
+    "foreman-q7g"
+  ],
+  "closed_at": "2026-08-17T00:06:11.136701Z",
+  "close_reason": "TRD-016-TEST-TEST-S2 verified: projects_smoke_test.exs covers 200 non-empty list, 200 empty list, 404 missing project, and 401 missing bearer token in sequence.",
+  "created": "2026-08-07T18:19:28.466853Z",
+  "description": "## Synthesized Test Task: TRD-016-TEST-TEST-S2\nDerived from a nested test sub-item of TRD-016-TEST (no explicit TRD-NNN-TEST task existed).\nVerifies Task: TRD-016-TEST\nVerifies: TRD-016-TEST\nSatisfies: REQ-001\nTest objective: Assert: integration smoke test verifies 200, 200-empty, 404, 401 in sequence.\nTarget Files: \nParent impl task: TRD-016-TEST",
+  "id": "foreman-pvce",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-002184c6-projects-crud:task:TRD-016-TEST-TEST-S2] Assert: integration smoke test verifies 200, 200-empty, 404, 401 in sequence.",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

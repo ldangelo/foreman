@@ -1,0 +1,41 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-991",
+    "foreman-mkp"
+  ],
+  "closed_at": "2026-09-20T15:09:01.550604Z",
+  "close_reason": "done",
+  "created": "2026-09-03T04:10:11Z",
+  "description": "",
+  "id": "foreman-1o6",
+  "labels": [],
+  "comments": [
+    {
+      "text": "Blocked by declared dependency on TRD-014: project get CLI requires GET /api/projects/:id to exist. Leaving in_progress and continuing to foreman-28e so the route/controller contract exists before returning to CLI.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-07T18:54:34Z"
+    },
+    {
+      "text": "Implemented `foreman project get` in `packages/foreman_cli/cmd/foreman/project.go` and wired help text in `main.go`.\n\nFocused evidence:\n- Added GET `/api/projects/\u003cid\u003e` path with `--format=json` passthrough plus default human-readable output.\n- Added focused CLI tests in `packages/foreman_cli/cmd/foreman/project_test.go` for JSON output, human-readable output, and unsupported-format preflight rejection.\n- Verified with: `go test ./cmd/foreman -run 'TestProject(Create|Get)|TestMainProjectCreateUsesEnvClientAndJSONOutput'` (pass).",
+      "author": "ldangelo",
+      "timestamp": "2026-08-07T20:30:27Z"
+    },
+    {
+      "text": "Reopened: Restoring the workflow install help entries that regressed while adding project get evidence.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-07T20:32:40Z"
+    },
+    {
+      "text": "Implemented foreman project get and restored the existing workflow install top-level help entries so command dispatch and documented help stay aligned. Verified with: go test ./cmd/foreman -run Test(Project(Create|Get)|HelpOutputIncludesWorkflowInstall|UsageErrorsExitOneWithUsageOnStderr|ExitWithErrorMapsDocumentedCodes|MainProjectCreateUsesEnvClientAndJSONOutput) from packages/foreman_cli.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-07T20:33:10Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "2026-09-03T04:08:50.160114+00:00",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

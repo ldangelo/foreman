@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-14T18:03:01.010230Z",
+  "close_reason": "§5 verification complete: bef93684 fix verified via live parallel smoke (smoke-iso-1786730476-{1,2,3}) with 3 distinct TRDs, 3 distinct worktrees, .beads/ absent + clean git status in each",
+  "created": "2026-08-14T16:58:38.583510Z",
+  "description": "",
+  "id": "foreman-qazt",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run:run-b6d4373b08cd291097ae2246577c4b8b:/Users/ldangelo/.foreman/runs/run-b6d4373b08cd291097ae2246577c4b8b/phase-1.md",
+      "author": "ldangelo",
+      "timestamp": "2026-08-14T16:59:27Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "pareto plan",
+  "type": "chore",
+  "updated_at": "2026-08-14T18:03:01.010450Z"
+}

@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-31T02:14:35.013918Z",
+  "close_reason": "Audited and annotated. 26 nonexistent top-level verbs, plus a fabricated --help grouping/alias table, fake init flags, four nonexistent projection tables, and two wrong devbox scripts, all now carry evidence-bearing NOT IMPLEMENTED/INCORRECT notes naming the nearest real command. Annotated rather than deleted per the bead: one apparent duplicate section uniquely carried 'foreman issue webhook', so deleting on a glance would have lost content. Also recorded the eight real subcommands the file omits, and the audit method (one grep) in AGENTS.md. (Recovered replacement for foreman-x4ca, lost to DB corruption; the work shipped as PR #428, merged 45ff4d78.)",
+  "created": "2026-08-31T02:14:28.233319Z",
+  "description": "docs/cli-reference.md documents 30 top-level 'foreman \u003cverb\u003e' commands. The Go CLI implements 5.\n\nThe command switch at packages/foreman_cli/cmd/foreman/main.go:85-98 dispatches exactly: project, task, run, workflow, init. Every other verb returns 'foreman: unknown command'.\n\nDocumented but nonexistent (26): abandon, attach, board, clean-state, debug, doctor, import, inbox, issue, logs, merge, metrics, monitor, plan, pr, purge, recover, reset, retry, sentinel, server, sling, status, stop, watch, worktree.\n\nEach has a full section with flag tables, examples, and behavioral prose. Some also describe Elixir-side surfaces that do not exist: a 'foreman_inbox_message_projections' table (line 545) and an 'event-backed inbox projection' whose only producer was the unreachable InboxThread aggregate, now deleted.\n\nScope of what IS accurate: AGENTS.md's Operator Reference section was spot-checked and is correct -- task create/approve/get/retry, run list/get/cancel/remove/reset, project list/get, workflow install all exist in the Go source. The defect is confined to cli-reference.md.\n\nAlready annotated: the 'Agent Mail' section (foreman inbox / inbox send) now carries a NOT IMPLEMENTED banner with evidence, done while deleting InboxThread (foreman-q5bm). The other 24 verbs are untouched and still read as working features.\n\nWhy this matters beyond tidiness: AGENTS.md's Documentation Discipline warns against believing a stale build artifact over source. This is the same error with the roles reversed -- the DOC is the stale artifact, and it is the file an operator or agent reads first. An entire PRD requirement (REQ-007 of PRD-2026-d306444f) was specified against the documented inbox as though it worked and had to be dropped.\n\nDecision needed per section: annotate as intended-design (as done for Agent Mail), or delete. Do not silently rewrite to match code -- much of this reads as a design record for work never done.\n\n---\nRECOVERED 2026-08-30 after SQLite b-tree corruption in .beads/beads.db (pages 3383-3385 multiply-referenced). This issue's row sat on a destroyed page and did not survive `sqlite3 .recover`; body restored verbatim from the git-tracked issues.jsonl at 45ff4d78. Issue ID differs from the original.",
+  "id": "foreman-lsv1",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "docs/cli-reference.md documents 26 top-level commands that do not exist",
+  "type": "docs",
+  "updated_at": "2026-08-31T02:14:35.014050Z"
+}

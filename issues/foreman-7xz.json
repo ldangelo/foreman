@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-16T16:30:49.912842Z",
+  "close_reason": "done",
+  "created": "2026-08-25T16:01:42.524514Z",
+  "description": "ProjectionStore.subscribe/0 delivers via fire-and-forget send/2 (no replay/ack).\nIf Dispatcher (or another subscriber) is mid-restart at the exact moment\nTaskApproved/TaskDispatched/run.start-triggering events broadcast, the message\nis lost forever with no retry path. Confirmed root cause of intermittent\nfailures in FullWorkflowLifecycleTest, DispatcherBridgeTest, and\nRunLifecycleReconcilerSlotTest under full mix test suite load (2376 tests),\noccurring in roughly 0-4 of ~2376 tests per run.\n\nSession history (3 failed remediation attempts, all reverted):\n1. Added periodic backstop sweep re-scanning ProjectionStore.list_tasks() for\n   stale \"ready\" tasks -\u003e caused unbounded rescans across the whole suite\n   lifetime once extended to \"in_progress\" tasks (321 failures).\n2. Reverted extension, kept \"ready\"-only + age bound -\u003e sweep's own\n   ProjectionStore.list_tasks() GenServer.call timed out under load and\n   crashed Dispatcher itself (app-wide meltdown, 250+ failures).\n3. Added try/catch :exit around the sweep -\u003e a test-local ProjectionStore\n   stub missing list_tasks/0 raised UndefinedFunctionError (not :exit), still\n   uncaught -\u003e crashed Dispatcher again (401 failures).\n\nAll 3 attempts fully reverted; packages/foreman_server/lib/foreman_server/workflow/dispatcher.ex\nis back to pre-backstop state. 4 unrelated exit-guard fixes (RunAdmission\nretry bug fix + 3x safe_dispatch_system/safe_run_admission_start wrapping in\nDispatcher) were kept - verified net positive, dropped baseline failures from\n118+ to a stable 5-9 (all in known/expected buckets: 2 JidoAiRunnerTest need\nreal LLM creds, 2 LangfuseOtelTest need real Langfuse endpoint, 0-4 flaky from\nthis issue).\n\nReal fix needs either:\n- Delivery guarantee in ProjectionStore's pubsub (ack-based or replay-on-\n  resubscribe), or\n- A periodic backstop proven safe under full-suite load (must rescue ALL\n  exceptions, not just :exit; must not do unbounded work; must not crash the\n  process running it).\n\nAny future backstop attempt must be tested against a full mix test run\n(2376 tests) before considering it safe - all 3 prior attempts passed\nnarrow/targeted tests cleanly but failed catastrophically under full load.",
+  "id": "foreman-7xz",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run:run-a45492c72ce0ec07726dfa1114a411d4:/Users/ldangelo/.foreman/runs/run-a45492c72ce0ec07726dfa1114a411d4/phase-1.md",
+      "author": "ldangelo",
+      "timestamp": "2026-09-15T22:04:30Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "ProjectionStore pubsub broadcast loss causes intermittent task/run stall under full-suite load",
+  "type": "bug",
+  "updated_at": "2026-09-16T16:30:49.913003Z"
+}

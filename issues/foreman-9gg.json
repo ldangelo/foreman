@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-cps"
+  ],
+  "blocks": [
+    "foreman-cid"
+  ],
+  "closed_at": "2026-08-06T20:52:29.924855Z",
+  "close_reason": "BrRunner behaviour_info(:callbacks) returns [cmd: 3] as the only callback",
+  "created": "2026-08-06T19:17:49.640142Z",
+  "description": "## Test Task: TRD-003-TEST\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-003-test\nPRD Reference: #req-006\nVerifies Task: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-003\nVerifies: TRD-003\nSatisfies: REQ-006\nPRD ACs Proven: AC-006-1\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-003",
+  "id": "foreman-9gg",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-003-TEST] BrRunner behaviour tests: assert `cmd/3` is the only callback; assert `@callback` arity is 3",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

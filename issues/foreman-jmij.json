@@ -1,0 +1,27 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-1js"
+  ],
+  "blocks": [
+    "foreman-vxc"
+  ],
+  "closed_at": "2026-08-07T23:13:44.039220Z",
+  "close_reason": "Reconciler import guard verified",
+  "created": "2026-08-07T18:19:27.621176Z",
+  "description": "## Synthesized Test Task: TRD-009-TEST-S4\nDerived from a nested test sub-item of TRD-009 (no explicit TRD-NNN-TEST task existed).\nVerifies Task: TRD-009\nVerifies: TRD-009\nSatisfies: REQ-008\nTest objective: Given a controller file with `RunLifecycleReconciler` direct import, when the test runs, then it fails (reconciler is server-internal; web must not import).\nTarget Files: \nParent impl task: TRD-009",
+  "id": "foreman-jmij",
+  "labels": [],
+  "comments": [
+    {
+      "text": "Verified with: mix test test/foreman_server_web/event_store_web_enforcement_test.exs. Evidence: 8 tests, 0 failures. The suite explicitly scans controller files for alias/import/use/require references to RunLifecycleReconciler and includes an AST self-test proving that a direct controller import would be detected and fail, preserving the reconciler as a server-internal surface.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-07T23:13:44Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-002184c6-projects-crud:task:TRD-009-TEST-S4] Given a controller file with `RunLifecycleReconciler` direct import, when the test runs, then it fails (reconciler is server-internal; web must not import).",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

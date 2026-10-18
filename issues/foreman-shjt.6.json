@@ -1,0 +1,26 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-shjt.5"
+  ],
+  "blocks": [],
+  "closed_at": "2026-10-08T17:05:47.421610Z",
+  "close_reason": "docs: AGENTS.md (annotated, not replaced), user-guide (new Remote Jobsite API section + §2 pointer), cli-reference (template kinds); README/CLAUDE.md unchanged (no Jobsite mention)",
+  "created": "2026-10-08T16:15:04.280874Z",
+  "description": "List new routes, spec keys, config flags (jobsites.allow_remote_start, max_concurrent_jobsites), audit event; grep the five doc files. Expected edits: docs/user-guide.md, AGENTS.md (annotate that scripts-under-mix-run is superseded for remote use; do not delete), README likely; cli-reference.md and CLAUDE.md unchanged (no Go verb). State which files changed and why.",
+  "id": "foreman-shjt.6",
+  "labels": [],
+  "parent": "foreman-shjt",
+  "comments": [
+    {
+      "text": "Identifiers for the docs gate: routes /api/jobsites (POST, GET, GET/:id, POST /:id/pause|cancel|resume|merge); config :foreman_server, :jobsites =\u003e allow_remote_start, max_concurrent_jobsites(default 3), allow_host_sandbox, agent_env_allowlist; audit stream jobsite_audit:global event JobsiteRequestAudited cmd jobsite.audit.record; spec keys incl push (needs branch strategy), hooks.host forbidden; template file foreman_client.exs; client env FOREMAN_API_URL/FOREMAN_API_TOKEN/FOREMAN_PROJECT_ID/FOREMAN_MERGE_INTO; Jobsite.resume_async/1, Jobsite.merge_into/2; push persisted on JobsiteStarted.push. AGENTS.md: annotate (not delete) that templates basic/iterate/parallel no longer need mix run. docs/user-guide.md has a Jobsite section (approval_mode paragraph near line 889). Also: .foreman/ templates README already rewritten in P4.",
+      "author": "ldangelo",
+      "timestamp": "2026-10-08T17:04:26Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "Remote Jobsite: docs gate",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,27 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-1js"
+  ],
+  "blocks": [
+    "foreman-vxc"
+  ],
+  "closed_at": "2026-08-07T23:31:12.109357Z",
+  "close_reason": "ProjectController inclusion in controller scan verified",
+  "created": "2026-08-07T18:19:27.559744Z",
+  "description": "## Synthesized Test Task: TRD-009-TEST-S3\nDerived from a nested test sub-item of TRD-009 (no explicit TRD-NNN-TEST task existed).\nVerifies Task: TRD-009\nVerifies: TRD-009\nSatisfies: REQ-008\nTest objective: Given `ProjectController` is added, when the test runs, then the new controller is included in the scan set (no false negatives).\nTarget Files: \nParent impl task: TRD-009",
+  "id": "foreman-z8xz",
+  "labels": [],
+  "comments": [
+    {
+      "text": "Verified the web-layer CQRS enforcement scan explicitly includes ProjectController: packages/foreman_server/test/foreman_server_web/event_store_web_enforcement_test.exs contains the regression assertion that project_controller.ex is present in controller_files(). Focused run: cd packages/foreman_server \u0026\u0026 mix test test/foreman_server_web/event_store_web_enforcement_test.exs -\u003e 8 tests, 0 failures.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-07T23:31:11Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-002184c6-projects-crud:task:TRD-009-TEST-S3] Given `ProjectController` is added, when the test runs, then the new controller is included in the scan set (no false negatives).",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

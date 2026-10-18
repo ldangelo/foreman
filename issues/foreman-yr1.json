@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-991",
+    "foreman-q7g",
+    "foreman-qe1",
+    "foreman-vxc"
+  ],
+  "blocks": [],
+  "closed_at": "2026-08-08T03:14:40.153469Z",
+  "close_reason": "TRD complete: all 80 leaf implementation/test Beads and four phase stories are closed; focused Elixir gates and full Go suite pass; live Phoenix CLI smoke verified the complete project CRUD lifecycle; user/CLI documentation updated.",
+  "created": "2026-08-07T18:16:21.655933Z",
+  "description": "",
+  "id": "foreman-yr1",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-002184c6-projects-crud] Implement TRD: TRD: Project CRUD — HTTP Resource Read + Command-Gateway Mutations",
+  "type": "epic",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

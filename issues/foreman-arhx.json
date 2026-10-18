@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-1rd3"
+  ],
+  "closed_at": "2026-08-30T15:20:17.326386Z",
+  "close_reason": "Landed in e7f89e82 (TRD-2026-d306444f PR 1)",
+  "created": "2026-08-30T15:08:47.171175Z",
+  "description": "Satisfies REQ-003 (AC-003-1/2/3). commit: false and commit: true must behave identically with no worktree, and neither errors. Also: a worktree-enabled deferring phase leaves the branch tip unchanged while its file remains present in the worktree. (1h)",
+  "id": "foreman-arhx",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "TRD-005: Test that commit: is inert when the workflow declares worktree: enabled: false",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

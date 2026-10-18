@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-10-13T01:39:57.758466Z",
+  "close_reason": "Mount repo git dir at same path + safe.directory in Docker sandbox",
+  "created": "2026-10-13T01:36:06.208075Z",
+  "description": "Bug: Docker jobsite sandbox cannot run git, so agents `git init` a fresh repo and Foreman's `git log base..HEAD` fails.\n\nReproduce:\n1. Build image: docker build --build-arg AGENT_UID=$(id -u) --build-arg AGENT_GID=$(id -g) --build-context ensemble=\u003censemble checkout\u003e -t foreman-jobsite:test -f .foreman/Dockerfile .foreman  (after `foreman init --template iterate` in a git repo with 2 foreman-exec beads).\n2. Start server with FOREMAN_API_TOKEN, FOREMAN_JOBSITES_ALLOW_REMOTE_START=true, FOREMAN_JOBSITES_AGENT_ENV_ALLOWLIST=ANTHROPIC_BASE_URL,ANTHROPIC_API_KEY.\n3. Run `elixir .foreman/iterate.exs` (FOREMAN_AGENT_MODEL=Minimax-M3 via litellm).\n4. Observed: agent closes both beads and emits COMPLETE, but jobsite ends `failed`, last_error {code: git_failed, message: \"git log failed\", details: \"fatal: Invalid revision range 18060bd0..HEAD\"}. In the worktree .foreman/worktrees/agent-iterate, `git cat-file -t \u003cbase\u003e` -\u003e \"could not get object info\"; `git reflog` starts with \"initial import\" (a new `git init`).\n\nLikely cause (unconfirmed): jobsite/sandboxes/docker.ex mounts only worktree.path at /workspace; a `git worktree add` worktree's .git is a FILE pointing at \u003crepo\u003e/.git/worktrees/\u003cname\u003e, which is not mounted, so git fails inside the container.\nFix options: (A) also mount the repo git common dir at the same host path (weakens isolation: agent can alter other refs); (B) per-jobsite self-contained clone, Foreman fetches the branch (preferred, larger change); (C) Foreman commits on host (breaks ensemble skills). Needs a decision; pick B unless A is chosen. Add a regression test: sandboxed agent run in a worktree can `git commit` and base..HEAD resolves on the host.\n",
+  "id": "foreman-rm54",
+  "labels": [
+    "needs-decision"
+  ],
+  "priority": 1,
+  "status": "closed",
+  "title": "Docker jobsite sandbox: git unusable in container (worktree .git not mounted)",
+  "type": "bug",
+  "updated_at": "2026-10-13T01:39:57.758601Z"
+}

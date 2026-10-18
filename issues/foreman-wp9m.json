@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-31T12:58:57.085353Z",
+  "close_reason": "PR #430 merged: session protocol gates on coverage_drift, recovery block made fail-closed with explicit integrity_check output validation (verified against occurrence #4 artifact where sqlite3 exits 0 while reporting corruption). Upstream br silent-partial-export is tracked separately.",
+  "created": "2026-08-31T02:17:03.491399Z",
+  "description": "A byte-clean beads.db (integrity_check=ok) corrupts under ordinary br writes. Observed 6 times on 2026-08-31, 4 on freshly rebuilt DBs. Every br command exits 0; damage is structural and at the write frontier.\n\nFull evidence log, retracted hypotheses, size bisect and safe recovery procedure:\n  docs/reports/beads-db-corruption-2026-08-31.md\n\nNOTE: do not paste the detail back into this description -- a large description write is itself one of the observed triggers.\n\nUnder-export half of this bead is FIXED in PR #430 (AGENTS.md session protocol now gates on br sync --status --json .coverage_drift). Corruption half is likely upstream br 0.5.3/fsqlite and not fixable here.",
+  "id": "foreman-wp9m",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "beads.db SQLite b-tree corruption recurs under normal write traffic, and issues.jsonl was exporting only 23% of the DB",
+  "type": "bug",
+  "updated_at": "2026-08-31T12:58:57.085668Z"
+}

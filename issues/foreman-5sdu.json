@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-18T21:26:09.494861Z",
+  "close_reason": "done",
+  "created": "2026-09-18T13:25:53.426349Z",
+  "description": "## Background\nforeman-1hy4 run-522fa06bd... failed phase 6 (coderabbit-review) with :worker_timeout at 03:53:29 UTC — approximately 31 SECONDS AFTER the coderabbit-review agent emitted \"Compilation and format checks pass... completed successfully\" at 03:52:58 UTC.\n\nSequence 211-218 from worker wkr-afaa836f9de02d9b landed in mailbox cleanly; RunFailed(:worker_timeout) was dispatched by RunExecutor.finalize_run/1 ~30s later.\n\n## Failure profile\n- Phase deadline_ms was finite integer (~30 min, ceiling source unknown — see foreman-4uj5)\n- Agent output reached supervisor mailbox BEFORE the wall-clock check fired\n- wait_for_worker_result/4 line 1325 explicitly rejects late results as :worker_timeout even when worker succeeded: \"a result already sitting in the mailbox when this receive starts ... is rejected as late instead of accepted as success (CodeRabbit review)\"\n- Comment block 1306-1315 documents this exact behavior as intentional\n\n## Problem\nThe \"intentional\" behavior treats phase completion as a hard deadline even when the worker legitimately succeeded. The 31s post-completion gap is suspiciously close to a heartbeat/lease expiry window (HeartbeatLease.acquire/4 referenced near line 1425+).\n\n## Hypotheses\n1. HeartbeatLease expiry at ~30min reaps the LaunchWorker process, which causes deadline check to trip on the next receive — but agent output arrives just before reap\n2. Some supervisor cycle between agent-done signal and result-processing took 30s (heartbeat tick interval?)\n3. Race condition: worker emit + supervisor reap + receive scheduling\n\n## Required investigation\n- Search for any process or timer that fires ~30s after start (heartbeat interval, lease renewal, supervisor cycle)\n- Trace what happens between worker emit {:worker_result, ...} and the receive matching it\n- Verify whether deadline check at line 1325 should be relaxed when result is non-empty (worker emitted real output, not crashed)\n- Consider whether results should be queued in projection before deadline check, so a legitimate success isn't discarded\n\n## Acceptance\n- 31s gap root cause identified\n- Either: deadline check at line 1325 is corrected to accept legitimate late results (treat as success when result is non-empty + non-error), OR: the upstream race is fixed so worker results arrive before deadline check fires\n- Test pins the corrected behavior (worker succeeds → phase completes, regardless of whether deadline check fires first)\n- Documentation in AGENTS.md §3 reflects corrected behavior",
+  "id": "foreman-5sdu",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Phase-completion coordination gap (agent-done vs phase-finalize)",
+  "type": "bug",
+  "updated_at": "2026-09-18T21:26:09.495004Z"
+}

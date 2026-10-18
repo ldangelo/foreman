@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-04T17:17:42.435626Z",
+  "created": "2026-08-04T17:14:03.832411Z",
+  "description": "Sprint 3 shippable state: callers can apply per-task retry and fallback policies across available backends and observe one privacy-safe completion event containing deterministic attempt history. Tasks: TRD-007, TRD-007-TEST, TRD-008, TRD-008-TEST, TRD-009, TRD-009-TEST, TRD-010. Coverage: REQ-001, REQ-002, REQ-004, REQ-007, REQ-008, REQ-009, ARCH. Source: docs/TRD/TRD-2026-6af02293-otp-agent-runtime.md phase 3.",
+  "id": "foreman-trd-pr3-failure-policies-jji",
+  "labels": [
+    "kind:story",
+    "phase:3",
+    "pr:3",
+    "trd:trd-2026-6af02293-otp-agent-runtime"
+  ],
+  "priority": 1,
+  "status": "tombstone",
+  "title": "[PR-3] Failure Policies, Fallback, and Observability",
+  "type": "feature",
+  "updated_at": "2026-08-04T17:17:42.435626Z"
+}

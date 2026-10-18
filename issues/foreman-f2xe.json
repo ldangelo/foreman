@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-01T16:51:12.115799Z",
+  "close_reason": "Recreating with workflow",
+  "created": "2026-09-01T16:30:58.451868Z",
+  "description": "# Each Phase gets a stack_pr tag that is either true or false\n\nIf true the phase will stack a PR onto the open PR. If this is the first phase it should automatically create a PR.",
+  "id": "foreman-f2xe",
+  "labels": [],
+  "priority": 1,
+  "status": "closed",
+  "title": "Add stack_pr phase tag for stacked PRs",
+  "type": "feature",
+  "updated_at": "2026-09-01T16:51:12.115936Z"
+}

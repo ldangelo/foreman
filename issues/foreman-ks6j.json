@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-5p9j"
+  ],
+  "blocks": [],
+  "closed_at": "2026-08-16T22:57:19.562137Z",
+  "close_reason": "TRD-012-TEST verified: telemetry_test.exs 6/6 (run/stop + provider/check events).",
+  "created": "2026-08-16T18:24:53.010707Z",
+  "description": "TRD-012-TEST: Verify telemetry events (2h)\nValidates PRD ACs: AC-016-011-1, AC-016-011-2\n[verifies: TRD-012]",
+  "id": "foreman-ks6j",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration:task:TRD-012-TEST] TRD-012-TEST: Verify telemetry events (2h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

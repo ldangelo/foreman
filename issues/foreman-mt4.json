@@ -1,0 +1,25 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-afk",
+    "foreman-eu2",
+    "foreman-exi",
+    "foreman-foi",
+    "foreman-mt1",
+    "foreman-yd5"
+  ],
+  "blocks": [
+    "foreman-eve"
+  ],
+  "closed_at": "2026-08-07T06:43:49.277337Z",
+  "close_reason": "PR-3 Architecture Gate + Side-Channel + Isolation: 6 tasks closed. AST scan for sole System.cmd(\"br\") site (TRD-031), AST scan for sole BeadsAdapter.reopen/3 site (TRD-036), adapter alias boundary (TRD-032), CodeMap sole ProviderError construction site (test), AC-008-5(b) side-channel capture tests (TRD-034), AC-005-4 property-based isolation (TRD-035). All commit records durable on slices/go-elixir-cqrs.",
+  "created": "2026-08-06T19:13:30.269113Z",
+  "description": "PR 3 of TRD: TRD: Foreman × Beads Rust — Task-Provider Integration. Contains 6 tasks. Shippable state: CI gates enforce 4 architecture guardrails that fail the build on any regression: (1) `System.cmd(\"br\", ...)` is invokable from exactly one site — `ForemanServer.TaskProviders.SystemBrRunner.cmd/3` — verified by AST scan TRD-031; (2) `alias ForemanServer.TaskProviders.BeadsAdapter` is permitted only inside `lib/foreman_server/task_providers/`, verified by AST scan TRD-032; (3) `%ProviderError{}` is constructable only via `BeadsAdapter.CodeMap.build_provider_error/3`, verified by AST scan TRD-033; (4) `BeadsAdapter.reopen/3` is invokable only from `ForemanServer.Workflow.BootReconciliation`, verified by AST scan TRD-036. The BrRunner side-channel capture test (TRD-034) verifies no module reads br state outside `SystemBrRunner.cmd/3` while capturing `Logger.*` / `IO.*` / `:telemetry` / `ProviderError.context` (other than `redacted_fields`) output across all 8 operational callbacks (the sentinel-bearing subset; the 3 metadata callbacks `name/0`, `capabilities/0`, `available?/0` take no user input). The AC-005-4 property-based test (TRD-035) verifies the project-level isolation invariant for 100+ concurrent dispatches. Operators see CI go red on architecture drift; the pipeline surfaces regressions in PR reviews before merge.",
+  "id": "foreman-mt4",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:pr:3] PR 3: Architecture Gate + Side-Channel Discipline + Isolation Property Test",
+  "type": "feature",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-20T15:11:47.827586Z",
+  "close_reason": "done",
+  "created": "2026-09-03T18:37:11.418469Z",
+  "description": "",
+  "id": "foreman-mnc2",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Per-worktree Beads isolation (eliminate DB locking)",
+  "type": "feature",
+  "updated_at": "2026-09-20T15:11:47.827728Z"
+}

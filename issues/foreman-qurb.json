@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-lq9f"
+  ],
+  "blocks": [],
+  "closed_at": "2026-08-16T19:43:49.251376Z",
+  "close_reason": "TRD-006-TEST complete: doctor_test.exs covers 5 tests (run/0 formatted output, run/1 strict missing, run/1 success, MCP tool call, Tools.call_tool.PROVIDER_MISSING). 5/5 pass.",
+  "created": "2026-08-16T18:23:27.907955Z",
+  "description": "TRD-006-TEST: Verify doctor output formatting (2h)\nValidates PRD ACs: AC-016-003-1, AC-016-003-2, AC-016-003-3\n[verifies: TRD-006]",
+  "id": "foreman-qurb",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration:task:TRD-006-TEST] TRD-006-TEST: Verify doctor output formatting (2h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

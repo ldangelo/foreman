@@ -1,0 +1,27 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-xd5"
+  ],
+  "blocks": [
+    "foreman-vxc"
+  ],
+  "closed_at": "2026-08-08T00:27:48.378820Z",
+  "close_reason": "completed",
+  "created": "2026-08-07T18:19:28.105935Z",
+  "description": "## Synthesized Test Task: TRD-013-TEST-TEST-S1\nDerived from a nested test sub-item of TRD-013-TEST (no explicit TRD-NNN-TEST task existed).\nVerifies Task: TRD-013-TEST\nVerifies: TRD-013-TEST\nSatisfies: REQ-004\nTest objective: Assert: reconciler scheduled pass test asserts that the projection is read ONLY via `list_projects_with_active_runs/0`.\nTarget Files: \nParent impl task: TRD-013-TEST",
+  "id": "foreman-z4e2",
+  "labels": [],
+  "comments": [
+    {
+      "text": "Added a scheduled-pass test that inspects the reconciler default list_active_runs_fun as ProjectionStore.list_projects_with_active_runs/0 and proves scheduled reconciliation consumes reservations from ProjectionStore.project_active_runs via that default path. Verified with mix test test/foreman_server/run_lifecycle_reconciler_test.exs in packages/foreman_server: 7 tests, 0 failures.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-08T00:27:48Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-002184c6-projects-crud:task:TRD-013-TEST-TEST-S1] Assert: reconciler scheduled pass test asserts that the projection is read ONLY via `list_projects_with_active_runs/0`.",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

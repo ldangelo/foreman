@@ -1,0 +1,17 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-k0e5.5.2"
+  ],
+  "blocks": [],
+  "created": "2026-08-17T17:24:52.243592Z",
+  "description": "Test auto-PR: complete a run, verify PR created with correct branch, verify PR URL in run projection, verify Beads issue closed after merge.",
+  "id": "foreman-k0e5.5.3",
+  "labels": [],
+  "parent": "foreman-k0e5.5",
+  "priority": 2,
+  "status": "deferred",
+  "title": "TRD-008-TEST: Auto-PR test",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

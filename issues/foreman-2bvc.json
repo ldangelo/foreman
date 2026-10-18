@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-17T12:39:42.168149Z",
+  "close_reason": "Superseded by PR #509 (foreman_inbox_send implemented and merged-ready via Foreman-dispatched prd workflow run-d60efbdbb95afd61fb2bf89fdedc42f3)",
+  "created": "2026-09-16T19:58:16.042089Z",
+  "description": "InboxThread aggregate supports inbox.send/inbox.delivery.update and foreman_inbox_get (MCP) reads it, but nothing writes to it: inbox.send has zero dispatchers in lib/, and there is no foreman_inbox_send (or similar) MCP write tool exposed to dispatched agents. No bundled workflow prompt instructs an agent to post status updates. Add a write-capable MCP tool (e.g. foreman_inbox_send) and wire it into workflow prompts/skills so a running agent can narrate progress into the per-run operator inbox, instead of visibility being limited to raw stdout token streams (foreman_run_get_logs) and heartbeat counters (foreman_run_get_activity). Confirmed via live E2E test on 2026-09-16 (run-cf98bb508047dc059bd5652cf9398f1c): foreman_inbox_get returned empty messages for a completed 3-phase fix run.",
+  "id": "foreman-2bvc",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run:run-b4396dc3e3629db9af7b4cf08fb8e65c:/Users/ldangelo/.foreman/runs/run-b4396dc3e3629db9af7b4cf08fb8e65c/phase-5.md",
+      "author": "ldangelo",
+      "timestamp": "2026-09-16T22:58:43Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "Add agent-facing inbox write tool for run progress visibility",
+  "type": "feature",
+  "updated_at": "2026-09-17T12:39:42.168292Z"
+}

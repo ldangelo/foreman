@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-14T17:11:40.574996Z",
+  "close_reason": "§5 smoke cleanup: live parallel implement-trd-beads worktree isolation test (3 distinct worktrees, distinct branches, distinct HEADs)",
+  "created": "2026-08-14T17:06:25.243724Z",
+  "description": "",
+  "id": "foreman-oe8v",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "pareto iso 1",
+  "type": "chore",
+  "updated_at": "2026-08-14T17:11:40.575110Z"
+}

@@ -1,0 +1,32 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-trd-001-a4l",
+    "foreman-trd-001-test-zlo",
+    "foreman-trd-002-qx4",
+    "foreman-trd-002-test-4zf",
+    "foreman-trd-003-2el",
+    "foreman-trd-003-test-zt1"
+  ],
+  "blocks": [
+    "foreman-trd-otp-agent-runtime-9im"
+  ],
+  "closed_at": "2026-08-05T15:21:42.912830Z",
+  "close_reason": "done",
+  "created": "2026-08-04T17:24:05.845074Z",
+  "description": "PR 1 of TRD: TRD: OTP Agent Runtime — Swappable Backend Adapters. Contains 6 tasks. Shippable state: Callers can register a conforming backend and execute a prompt through a stable backend-agnostic API using explicit manual selection, with unavailable and unknown backends returned as typed errors.",
+  "id": "foreman-otp-agent-runtime-pr-1-pa2",
+  "labels": [],
+  "comments": [
+    {
+      "text": "Reopened: Reopening: PR delivery is not waived by --use-current-branch; awaiting user direction on PR shape.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-05T07:29:22Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-6af02293-otp-agent-runtime:pr:1] PR 1: Stable Runtime Contract and Manual Execution",
+  "type": "feature",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

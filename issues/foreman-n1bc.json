@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-yzcu"
+  ],
+  "blocks": [
+    "foreman-k9zf"
+  ],
+  "created": "2026-10-16T00:05:24.672672Z",
+  "description": "## Test Task: TRD-005-TEST\nTRD Reference: docs/TRD/TRD-2026-44b49f94-beads-watcher-model-preflight.md#trd-005-test\nPRD Reference: docs/PRD/PRD-2026-44b49f94-beads-watcher-model-preflight.md#req-001\n\n--- PRD Context ---\n**Requirement REQ-001**: Every dispatch-gated bead resolves to a workflow that can run\nEvery dispatch-gated bead resolves to a workflow that can run Priority: Must A bead carrying the Foreman execution label must resolve to exactly one workflow, and that workflow must be one whose phases can execute in the environment where the server is running. If no workflow resolves, the bead must not be left in a state that reads as \"queued and pending\".\n\n**Acceptance Criteria:**\n- AC-001-1: Given a labeled bead whose type maps to a bundled workflow | When BeadsWatcher processes it | Then a run is created for that workflow and the bead's outcome is tied to that run\n- AC-010-1: Given a model that cannot be validated | When a run is created | Then no phase executes and no worktree or branch is produced\nVerifies Task: docs/TRD/TRD-2026-44b49f94-beads-watcher-model-preflight.md#trd-005\nVerifies: TRD-005\nSatisfies: REQ-001\nPRD ACs Proven: AC-001-1, AC-010-1\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-005",
+  "id": "foreman-n1bc",
+  "labels": [
+    "foreman-exec"
+  ],
+  "priority": 2,
+  "status": "open",
+  "title": "[trd:trd-2026-44b49f94-beads-watcher-model-preflight:task:TRD-005-TEST] - [ ] **TRD-005-TEST**: Load three manifests: provider+qualified (loads), provider+unqualified (refused, error names index/value/shape), models-only-unqualified (loads). (1h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

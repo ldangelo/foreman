@@ -1,0 +1,33 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-20T15:08:14.439035Z",
+  "close_reason": "done",
+  "created": "2026-09-03T05:42:58.240644Z",
+  "description": "Add new MCP tools for task operations and run status queries.",
+  "id": "foreman-vtjx",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-03T16:03:48Z"
+    },
+    {
+      "text": "foreman-run:run-8de2fe8782d731f3964106a07052bc6c:/Users/ldangelo/.foreman/runs/run-8de2fe8782d731f3964106a07052bc6c/phase-5.md",
+      "author": "ldangelo",
+      "timestamp": "2026-09-03T16:58:39Z"
+    },
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-15T15:29:53Z"
+    }
+  ],
+  "priority": 0,
+  "status": "closed",
+  "title": "MCP tool update tasks",
+  "type": "task",
+  "updated_at": "2026-09-20T15:08:14.439221Z"
+}

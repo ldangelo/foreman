@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-hy1q"
+  ],
+  "blocks": [
+    "foreman-eg6v"
+  ],
+  "closed_at": "2026-09-13T15:01:59.526576Z",
+  "close_reason": "done",
+  "created": "2026-09-12T21:24:01.494278Z",
+  "description": "## Test Task: TRD-019-TEST\nTRD Reference: docs/TRD/TRD-2026-d99cd90d-beads-primary-task-interface.md#trd-019-test\nPRD Reference: docs/PRD/PRD-2026-d99cd90d-beads-primary-task-interface.md#req-008\n\n--- PRD Context ---\n**Requirement REQ-008**: Restore `implement-trd` and `implement-trd-beads` Workflow Manifests\nRestore `implement-trd` and `implement-trd-beads` Workflow Manifests Priority: Must | Complexity: Medium Reintroduce the two manifests deleted by PR #488 (`packages/foreman_server/priv/defaults/workflows/implement-trd.yaml`, `implement-trd-beads.yaml`), each declaring its own `task_types:` entry per REQ-001. loads, then both are loadable and pass REQ-002's conflict validation.\n\n**Acceptance Criteria:**\n- AC-008-1: Given the restored manifests are installed | When the catalog\nVerifies Task: docs/TRD/TRD-2026-d99cd90d-beads-primary-task-interface.md#trd-019\nVerifies: TRD-019\nSatisfies: REQ-008\nPRD ACs Proven: AC-008-1\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-019",
+  "id": "foreman-kdm6",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-d99cd90d-beads-primary-task-interface:task:TRD-019-TEST] - [ ] **TRD-019-TEST**: Test both manifests load without error, pass REQ-002's conflict validation, and route via `Catalog.type_to_workflow` Validates PRD ACs: AC-008-1 (1h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

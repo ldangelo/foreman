@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-s4e0"
+  ],
+  "blocks": [
+    "foreman-x26p"
+  ],
+  "closed_at": "2026-08-16T22:57:18.062471Z",
+  "close_reason": "TRD-010 complete: detached run lifecycle + terminate_invocation. invocation_supervisor_test 4/4, detached_run_test green in full suite (314/314).",
+  "created": "2026-08-16T18:24:49.649024Z",
+  "description": "TRD-010: Verify detached run lifecycle (2h)\nTarget: lib/foreman_server/agent_runtime/jido_harness/detached_run.ex (new helper)\nSub-deliverable: Add ForemanServer.AgentRuntime.InvocationSupervisor.terminate_invocation/1 (new helper, ~1h included in the 2h estimate) — sends :terminate to the invocation process, which propagates through the invocation try/after cleanup into the vendored Jido.Harness runtime to terminate the spawned CLI process.\nValidates PRD ACs: AC-016-004-1, AC-016-004-2, AC-016-004-3\nImplementation AC:\n- Given ForemanDispatch.start_run(:pi, prompt, opts) is called, when the invocation starts, then {:ok, invocation_id} is returned and the invocation is registered with InvocationSupervisor.\n- Given ForemanDispatch.await_run(invocation_id, 600_000) is called, when the invocation completes, then the final normalized RunResult is returned.\n- Given ForemanDispatch.cancel_run(invocation_id) is called, when the underlying CLI process is alive, then InvocationSupervisor.terminate_invocation/1 (new) sends :terminate to the invocation process, the spawned CLI process is terminated, and the result has status: :error, error: %{code: :cancelled}.\n[depends: TRD-003]",
+  "id": "foreman-av51",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration:task:TRD-010] TRD-010: Verify detached run lifecycle (2h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

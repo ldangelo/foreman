@@ -1,0 +1,22 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-1rd3",
+    "foreman-ke8j",
+    "foreman-l51n",
+    "foreman-mnos",
+    "foreman-rpyx"
+  ],
+  "closed_at": "2026-08-30T15:20:16.090288Z",
+  "close_reason": "Landed in e7f89e82 (TRD-2026-d306444f PR 1)",
+  "created": "2026-08-30T15:08:46.469990Z",
+  "description": "Return nil | non_neg_integer(). Pure and total: a non-map phase entry is treated as non-deferring rather than raising. Interpreter is Catalog-cached with no run_id, so computation MUST split from emission — this module is the computation half. Returns the EARLIEST pending index when deferrals are consecutive. Enables REQ-006 and REQ-008. (2h)",
+  "id": "foreman-thjd",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "TRD-001: Extract deferral fold into Workflow.CommitDeferral with pure total pending_phase/1",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

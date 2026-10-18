@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-v6u"
+  ],
+  "blocks": [
+    "foreman-vxc"
+  ],
+  "closed_at": "2026-08-17T00:05:55.496199Z",
+  "close_reason": "TRD-012-TEST-S1 verified: dispatcher_test.exs regression asserts Dispatcher calls RunAdmission.start/2 with run-start payload and does not call CommandRouter.dispatch_run_start directly; SHELL=/bin/zsh mix test ...:228 passed.",
+  "created": "2026-08-07T18:19:27.928150Z",
+  "description": "## Synthesized Test Task: TRD-012-TEST-S1\nDerived from a nested test sub-item of TRD-012 (no explicit TRD-NNN-TEST task existed).\nVerifies Task: TRD-012\nVerifies: TRD-012\nSatisfies: REQ-004\nTest objective: Given `ForemanServer.Workflow.Dispatcher`, when the run-start path is invoked, then it calls `RunAdmission.start(project_id, run_start_payload)` (the public facade). It MUST NOT call `CommandRouter.dispatch_run_start/2` or `defp do_dispatch/2` directly — the architecture bypass test fails any other call site.\nTarget Files: \nParent impl task: TRD-012",
+  "id": "foreman-r5o2",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-002184c6-projects-crud:task:TRD-012-TEST-S1] Given `ForemanServer.Workflow.Dispatcher`, when the run-start path is invoked, then it calls `RunAdmission.start(project_id, run_start_payload)` (the public facade). It MUST NOT call `CommandRouter.dispatch_run_start/2` or `defp do_dispatch/2` directly — the architecture bypass test fails any other call site.",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

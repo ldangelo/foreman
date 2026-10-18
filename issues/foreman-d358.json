@@ -1,0 +1,22 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-p6lq",
+    "foreman-q1ax"
+  ],
+  "blocks": [
+    "foreman-k1ag",
+    "foreman-tqeb"
+  ],
+  "closed_at": "2026-08-16T19:24:16.730306Z",
+  "close_reason": "TRD-004 complete: application.ex registers JidoHarnessAdapter with AgentRuntime catalog after the supervisor starts, gated by :jido_harness, :enabled. With enabled: true, AdapterCatalog.lookup(:jido_harness) returns {:ok, JidoHarnessAdapter}; with enabled: false, returns {:error, :not_found}. 3/3 registration tests pass; pre-existing 13/13 adapter tests still pass.",
+  "created": "2026-08-16T18:23:24.596279Z",
+  "description": "TRD-004: Register JidoHarnessAdapter with AgentRuntime catalog (1h)\nTarget: lib/foreman_server/application.ex (extend start/2 to call AgentRuntime.register(JidoHarnessAdapter) when :jido_harness.enabled is true)\nNaming contract: JidoHarnessAdapter.name/0 returns :jido_harness (the backend name in AdapterCatalog). The router dispatches on backend name. Provider identifiers (:pi, :claude) are NOT backend names — they are passed via context: %{provider: :pi | :claude} in the adapter request. The ForemanDispatch shim translates ForemanDispatch.run(:pi, prompt, opts) to AgentRuntime.execute(prompt, %{}, [strategy: :manual, backend: :jido_harness] ++ opts) with :provider injected into the context map.\nValidates PRD ACs: AC-016-002-1\nImplementation AC:\n- Given config :foreman_server, :jido_harness, enabled: true, when Application.start/2 runs, then AdapterCatalog contains JidoHarnessAdapter registered under backend name :jido_harness.\n- Given ForemanDispatch.run(:pi, \"ping\", []) is called, when the shim runs, then AgentRuntime.execute(\"ping\", %{}, strategy: :manual, backend: :jido_harness) is invoked and the request context contains provider: :pi.\n- Given config :foreman_server, :jido_harness, enabled: false (default), when Application.start/2 runs, then AdapterCatalog does NOT contain JidoHarnessAdapter.\n[depends: TRD-003]",
+  "id": "foreman-d358",
+  "labels": [],
+  "priority": 1,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration:task:TRD-004] TRD-004: Register JidoHarnessAdapter with AgentRuntime catalog (1h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

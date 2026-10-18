@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-yt1"
+  ],
+  "blocks": [
+    "foreman-r5o"
+  ],
+  "closed_at": "2026-08-07T02:19:06.348855Z",
+  "close_reason": "add_dependency-coverage-exact-argv-id_format-pre-argv-cached-db-path-prepended-dependency-33-tests-pass",
+  "created": "2026-08-06T19:18:42.492636Z",
+  "description": "## Test Task: TRD-018-TEST\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-018-test\nPRD Reference: #req-002\nVerifies Task: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-018\nVerifies: TRD-018\nSatisfies: REQ-002\nPRD ACs Proven: AC-002-1, AC-009-5, AC-019-1\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-018",
+  "id": "foreman-syi",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-018-TEST] add_dependency tests: `br dep add \u003cissue_id\u003e \u003cdepends_on_id\u003e`; rejects `depends_on_id` that does not match `id_format` regex BEFORE constructing argv; success returns `{:ok, %Issue{dependencies: [id | rest]}}`; **AC-009-5 — absolute path consumed**: the `database_path` argv element is the cached absolute path established at registration (TRD-023, TRD-023-TEST); the `--db` argv element matches the absolute path the test pre-...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

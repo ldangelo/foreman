@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-10-05T13:55:44.587988Z",
+  "description": "TRD-2026-72f477ca PR 3. Shippable State: an automated synthetic 3-bead tree is auto-dispatched and completed by Foreman end-to-end with no manual steps; docs describe the new behavior; stopgap relationship to PRD-2026-d3051d4b is on record.",
+  "id": "foreman-2e5m",
+  "labels": [],
+  "parent": "foreman-alzf",
+  "priority": 2,
+  "status": "open",
+  "title": "PR 3: End-to-end synthetic test and documentation",
+  "type": "feature",
+  "updated_at": "2026-10-05T13:55:44.767716Z"
+}

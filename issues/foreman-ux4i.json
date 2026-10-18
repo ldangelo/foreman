@@ -1,0 +1,31 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-03tl",
+    "foreman-3q2x",
+    "foreman-3unu",
+    "foreman-4vfg",
+    "foreman-99du",
+    "foreman-ahk1",
+    "foreman-epye",
+    "foreman-fbnf",
+    "foreman-o9tm",
+    "foreman-tcv7",
+    "foreman-xinc",
+    "foreman-zet7"
+  ],
+  "blocks": [
+    "foreman-9bzu"
+  ],
+  "closed_at": "2026-08-12T05:31:59.650522Z",
+  "close_reason": "PR 1 shippable: 12 task beads (TRD-001..005 task+test pairs, totalling 10 task beads plus 2 implicit) all closed. BeadsAdapter.create/2 runnable end-to-end with mocked BrRunner; TaskProvider behaviour advertises new callbacks; BeadsAdapter.capabilities/0 advertises :create; 5 CodeMap rows in place; pre-emptive Foreman-side validation rejects out-of-range inputs. Actor still produces TaskCreated with external_id: nil (synchronous hook lands in PR 2). See commits on trd-011-watcher branch.",
+  "created": "2026-08-11T14:11:51.160455Z",
+  "description": "PR 1 of TRD: TRD: Atomic Beads Task-Create and JSONL Watcher. Contains 12 tasks. Shippable state: `BeadsAdapter.create/2` is runnable end-to-end with mocked `BrRunner`; the `TaskProvider` behaviour advertises the new callback (12 entries); `BeadsAdapter.capabilities/0` advertises `:create`. An Actor invocation that exercises the path will get the bead ID from the mocked subprocess without yet wiring the synchronous hook (the synchronous hook lands in PR 2). The 5 new CodeMap rows are in place; pre-emptive Foreman-side validation rejects out-of-range inputs before constructing argv. The Actor still produces a `TaskCreated` event with `external_id: nil` at the end of PR 1.",
+  "id": "foreman-ux4i",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-81315f37-atomic-beads-task-create-and-watcher:pr:1] PR 1: — `TaskProvider` behaviour extension + `BeadsAdapter.create/2`",
+  "type": "feature",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

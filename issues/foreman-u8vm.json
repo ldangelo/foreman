@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-09T18:09:26.131040Z",
+  "created": "2026-08-09T18:05:32.886297Z",
+  "description": "Pre-existing bug discovered during plan-workflow smoke (2026-08-09).\n\nNOT introduced by plan-workflow delivery (ea30b487, 0c452b37, 75895ec6).\n\nSymptom: RunExecutor.claim fails with `:task_provider_not_configured` for any\nproject registered with `--task-provider beads` (or any other binary string).\nRun stalls with status=in_progress, phase_ids=[].\n\nRoot cause: lib/foreman_server/task_provider/project_provider_projector.ex:223\n  defp resolve_provider_module(provider_module) when is_binary(provider_module) do\n    module = Module.concat([provider_module])  # produces Beads from \"beads\"\n    if Code.ensure_loaded?(module) do\n      {:ok, module}\n    else\n      {:error, :task_provider_not_configured}  # ← hits this every time\n    end\n  end\n\nThe CLI (`foreman project create --task-provider beads`) sends the STRING\n\"beads\" in `task_provider.provider`. The projector converts it to atom\n`Beads` via `Module.concat/1`, which is NOT a real module. The AdapterCatalog\nregisters `ForemanServer.TaskProviders.BeadsAdapter` under the routing key\n`:beads` (returned by `BeadsAdapter.capabilities()`), so the binary path\nshould look up the module by atom in the routing_snapshot.\n\nFix: change the binary path to:\n  defp resolve_provider_module(provider_module) when is_binary(provider_module) do\n    atom = String.to_existing_atom(provider_module)\n    snapshot = TaskProviderRegistry.routing_snapshot()\n    match = snapshot[atom]\n    if match != nil and is_atom(match) do\n      {:ok, match}\n    else\n      {:error, :task_provider_not_configured}\n    end\n  end\n\nOr guard with `String.to_atom(provider_module)` and rescue ArgumentError.\n\nVerification: register a new project with --task-provider beads, observe\nBootReconciliation `[info] provider registered` (not `:task_provider_not_configured`),\napprove a task, observe phase_ids populate and PRD/TRD artifacts produced.\n\nCompanion bead: foreman-ua14 (BeadsAdapter JSON envelope shape mismatch, blocks\nthe existing `foreman` project from registering via preflight — separate code\npath; this bead fixes the resolve_provider_module binary path so new projects\ncan at least register).\n",
+  "id": "foreman-u8vm",
+  "labels": [],
+  "priority": 2,
+  "status": "tombstone",
+  "title": "Fix resolve_provider_module binary path: look up module by name via routing_snapshot",
+  "type": "bug",
+  "updated_at": "2026-08-09T18:09:26.131040Z"
+}

@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-20T15:11:23.872852Z",
+  "close_reason": "done",
+  "created": "2026-08-21T17:13:23.310113Z",
+  "description": "## Gap\n**REQ-019 (ADT-T001–T004)** marked ⚠️ NOT VERIFIED — Action Development Speed Target (4 hours per action) is documented but the benchmark has never been run.\n\n**State:** `docs/ADT/representative-action.md` and `docs/ADT/representative-action-timing.md` document the methodology, target (≤4 hours), and baseline estimate (~140 min). NFR-01 (≤4 hours) is gated on this requirement. Verification-final report shows status as \"✅ VERIFIED (documentation only)\" — but documentation is not the same as a measured benchmark.\n\n## Verification References\n- `docs/TRD/VERIFICATION/code-vs-document-2026-08-20.md` — REQ-019 row + Priority 3 item #10\n- `docs/TRD/VERIFICATION/CODE-VERIFICATION-FINAL-2026-08-20.md` — REQ-019 ✅ VERIFIED (documentation only) + explicit \"Runtime verification of the 4-hour benchmark requires a live environment\"\n\n## TRD Section References\n- `docs/TRD/TRD-2026-4212be7e-jido-migration.md` Section 3 row REQ-019 (ADT-T001–T004)\n- Section 4 NFR-01 row: \"Action dev time ≤4 hours | ADT-T001–T003 | Benchmark run with representative action\"\n- Master Task List ADT-T001–T004\n\n## How to close\nExecute the benchmark described in `docs/ADT/representative-action.md`:\n\n1. **Pick representative action:** `GitStatusAction` is the canonical one (per the doc).\n\n2. **Measure the four phases explicitly:**\n   - T1: Tool registration (defining the action module + schema)\n   - T2: Parameter validation (NimbleOptions schema + middleware)\n   - T3: Execution logic (the actual shell-out or HTTP call)\n   - T4: Test coverage (≥85% line coverage per JAF-T005)\n\n3. **Capture baseline + delta:** Use the methodology in `docs/ADT/representative-action-timing.md` to time the four phases. Record in the doc's benchmark log table.\n\n4. **Run on `slices/jido-migration` HEAD:**\n   ```bash\n   git checkout slices/jido-migration\n   mix deps.get\n   mix test  # verify test suite is green\n   ```\n   Time a fresh migration of one of the remaining actions (`diff_read` or `task_get` from bead foreman-ayh) to capture a real production timing.\n\n5. **Document outcome:** Update `docs/ADT/representative-action-timing.md` benchmark log with measured time + delta from 140min baseline.\n\n## Acceptance\n- Benchmark log entry exists for `slices/jido-migration` HEAD\n- Measured time for representative action recorded (target: ≤240 min per NFR-01)\n- Doc updated with the new entry; baseline maintained in same file\n\n## Caveat\nThe Final report explicitly notes \"Runtime verification of the 4-hour benchmark requires a live environment.\" If a live environment is not available to measure this, mark this bead as `block` (not `done`) with reason=\"Cannot measure NFR-01 in headless verification environment\".\n\n## Closure\n`br close foreman-XXX` with reason=\"Ran and recorded action dev speed benchmark per REQ-019 / NFR-01\" (or blocked with reason if live env not available).",
+  "id": "foreman-w81",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-08-27T17:39:26Z"
+    }
+  ],
+  "priority": 3,
+  "status": "closed",
+  "title": "Verify ADT-T001–T004 action dev speed benchmark (REQ-019)",
+  "type": "task",
+  "updated_at": "2026-09-20T15:11:23.872990Z"
+}

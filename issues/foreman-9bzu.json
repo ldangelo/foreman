@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-h1vu",
+    "foreman-rg5q",
+    "foreman-ux4i"
+  ],
+  "blocks": [],
+  "closed_at": "2026-09-20T15:08:22.585816Z",
+  "close_reason": "done",
+  "created": "2026-08-11T14:11:51.043623Z",
+  "description": "",
+  "id": "foreman-9bzu",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-81315f37-atomic-beads-task-create-and-watcher] Implement TRD: TRD: Atomic Beads Task-Create and JSONL Watcher",
+  "type": "epic",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

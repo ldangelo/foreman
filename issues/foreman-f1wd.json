@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-6pmz"
+  ],
+  "blocks": [
+    "foreman-9n25",
+    "foreman-w9us"
+  ],
+  "closed_at": "2026-09-13T16:34:29.202519Z",
+  "close_reason": "Implemented FileSystem-based fs-watch primary trigger with 100ms debounce and 30s poll backstop",
+  "created": "2026-09-12T21:23:59.454187Z",
+  "description": "## Task: TRD-011\nTRD Reference: docs/TRD/TRD-2026-d99cd90d-beads-primary-task-interface.md#trd-011\nPRD Reference: docs/PRD/PRD-2026-d99cd90d-beads-primary-task-interface.md#req-003\n\n--- PRD Context ---\n**Requirement REQ-003**: Status-Gated Import and Auto-Approval\nStatus-Gated Import and Auto-Approval Priority: Must | Complexity: High | Depends on: REQ-001 `BeadsWatcher` creates and immediately approves a Foreman task only when a bead's status is, or transitions to, `open`. `draft` (backlog) produces no Foreman task or side effect of any kind. processes that line, then no Foreman task is created and no entry is recorded that would block a later transition from being treated as new. line), when the watcher processes it, then a Foreman task is created and approved as a single effective step from the operator's perspective. `draft`), when the watcher processes that line, then the same create-and-approve happens immediately — `open` is unconditionally the trigger regardless of path.\nSatisfies: REQ-003\nPRD ACs: \nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-007",
+  "id": "foreman-f1wd",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-d99cd90d-beads-primary-task-interface:task:TRD-011] - [ ] **TRD-011**: Implement filesystem watch (primary, \u003c1s) on `.beads/issues.jsonl` with 30s periodic poll backstop, 100ms debounce (3h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

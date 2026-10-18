@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-08-17T17:24:28.842061Z",
+  "description": "Test all three manifests: foreman workflow run --workflow prd|trd|fix. Verify phases render, checkpointPr true, backend field propagated.",
+  "id": "foreman-k0e5.3.4",
+  "labels": [],
+  "parent": "foreman-k0e5.3",
+  "priority": 2,
+  "status": "deferred",
+  "title": "TRD-003-TEST: Three curated manifest tests",
+  "type": "task",
+  "updated_at": "2026-09-16T19:24:42.202809Z"
+}

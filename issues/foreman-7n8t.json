@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-u0se"
+  ],
+  "blocks": [
+    "foreman-rylw"
+  ],
+  "closed_at": "2026-09-13T15:23:48.050022Z",
+  "close_reason": "done",
+  "created": "2026-09-12T21:24:00.605437Z",
+  "description": "## Test Task: TRD-015-TEST\nTRD Reference: docs/TRD/TRD-2026-d99cd90d-beads-primary-task-interface.md#trd-015-test\nPRD Reference: docs/PRD/PRD-2026-d99cd90d-beads-primary-task-interface.md#req-005\n\n--- PRD Context ---\n**Requirement REQ-005**: Bidirectional Status Sync and Failure Classification\nBidirectional Status Sync and Failure Classification Priority: Must | Complexity: High [RISK: new failure-cause classifier; no such mechanism exists today] | Depends on: REQ-003 Foreman writes the run's lifecycle back to the bound bead's status. Failures classify as transient (infrastructure-caused: model unreachable, database unreachable, network error — retried automatically with exponential backoff, up to 3 attempts) or permanent (anything else, e.g. a workflow-definition or validation error — no retry). Failure handling mechanism: `RunExecutor` internally retries transient failures *before* invoking the `TaskProvider` (e.g. `BeadsAdapter`) boundary. `fail/3` is invoked only on a terminal outcome: success (→ `br close`), permanent failure (→ `--status blocked`), or transient failure exhausted (→ `--status blocked`). Transient retries are Foreman-internal; the bound bead's status remains at `in_progress` throughout. bead's status becomes `in_progress`. it, then the bead is closed via `br close` (not `br update --status`, which refuses terminal states). than 3 attempts have been made, when the failure occurs, then `RunExecutor` retries internally without invoking `BeadsAdapter.fail/3`; the bead's status remains unchanged at `in_progress`. transient failure has exhausted 3 attempts, when `RunExecutor` determines the outcome is terminal, then `BeadsAdapter.fail/3` is invoked with `--status blocked`.\n\n**Acceptance Criteria:**\n- AC-005-3: \nVerifies Task: docs/TRD/TRD-2026-d99cd90d-beads-primary-task-interface.md#trd-015\nVerifies: TRD-015\nSatisfies: REQ-005\nPRD ACs Proven: AC-005-3\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-015",
+  "id": "foreman-7n8t",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-d99cd90d-beads-primary-task-interface:task:TRD-015-TEST] - [ ] **TRD-015-TEST**: Test retry timing matches the 1s/5s/15s schedule exactly; 3rd transient failure escalates and invokes the existing `fail/3` call site after the 15s wait, with no 4th dispatch attempt; a permanent-classified failure skips retry and invokes `fail/3` immediately Validates PRD ACs: AC-005-3 (2h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

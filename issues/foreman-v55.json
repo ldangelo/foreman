@@ -1,0 +1,24 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-fal",
+    "foreman-hqp"
+  ],
+  "blocks": [
+    "foreman-8qv",
+    "foreman-eu2",
+    "foreman-exi",
+    "foreman-r5o"
+  ],
+  "closed_at": "2026-08-07T01:30:15.796203Z",
+  "close_reason": "Resolved TRD-013 follow-up: CLAIMED_BY_OTHER now exposes current_assignee_present?: true in ProviderError.context without leaking assignee values. Verified with mix format --check-formatted on claim follow-up files and 22 passing targeted task-provider tests.",
+  "created": "2026-08-06T19:18:41.519839Z",
+  "description": "## Task: TRD-013\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-013\nPRD Reference: #req-014\nSatisfies: REQ-014\nPRD ACs: AC-014-1, AC-014-2, AC-014-3, AC-016-2, AC-009-5, AC-019-1\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-010, TRD-023",
+  "id": "foreman-v55",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-013] Implement `ForemanServer.TaskProviders.BeadsAdapter.claim/3`: invokes `br update --claim \u003cid\u003e`; `NOT_CLAIMABLE` is non-retryable per CodeMap; `CLAIMED_BY_OTHER` returns CodeMap routing with `current_assignee_present?: true` in context (NEVER the assignee value); on success returns `{:ok, %Issue{assignee: actor, status: \"in_progress\"}}`. **AC-009-5 — consumed cached path**: the `database_path` for `--db` is consumed from the proj...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

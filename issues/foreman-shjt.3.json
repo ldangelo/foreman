@@ -1,0 +1,30 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-shjt.1",
+    "foreman-shjt.2"
+  ],
+  "blocks": [
+    "foreman-shjt.4",
+    "foreman-shjt.5"
+  ],
+  "closed_at": "2026-10-08T16:41:17.248083Z",
+  "close_reason": "Endpoints, fail-closed auth, write flag, concurrency cap, audit; 18 controller tests, mutation-checked auth/flag/running-check; live smoke on real server; full suite 3117/0",
+  "created": "2026-10-08T16:15:03.794877Z",
+  "description": "POST /api/jobsites (202+id via run_async), GET /api/jobsites and /:id, POST /:id/pause|cancel|resume. Fail-closed auth (401 when no token configured, unlike BearerAuth). Config flag :foreman_server, :jobsites, allow_remote_start (default false -\u003e 403, audited). max_concurrent_jobsites counted from Jobsite.Registry -\u003e 429. Total result handling, distinct 400/403/404/422/429. Audit every request.",
+  "id": "foreman-shjt.3",
+  "labels": [],
+  "parent": "foreman-shjt",
+  "comments": [
+    {
+      "text": "Security note from P1: Spec rejects hooks.host.* (sh -c on the server). Sandbox hooks allowed; under a host sandbox they also run on the host, accepted only because host sandbox is operator-flag gated. Spec error codes are :spec_*; audit stream jobsite_audit:global via dispatch_system command jobsite.audit.record.",
+      "author": "ldangelo",
+      "timestamp": "2026-10-08T16:29:16Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "Remote Jobsite P2b: /api/jobsites endpoints, fail-closed auth, write gate, concurrency cap",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-08-17T17:24:56.577345Z",
+  "description": "After foreman server restart, rebuild in-memory aggregate state by replaying the event stream from the event store. No data loss.",
+  "id": "foreman-k0e5.6.1",
+  "labels": [],
+  "parent": "foreman-k0e5.6",
+  "priority": 2,
+  "status": "deferred",
+  "title": "TRD-010a: Run Recovery — Event Stream Replay",
+  "type": "task",
+  "updated_at": "2026-09-16T19:24:39.108688Z"
+}

@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-cid",
+    "foreman-di4",
+    "foreman-hqp"
+  ],
+  "closed_at": "2026-08-06T20:16:26.195556Z",
+  "close_reason": "11-field struct sensitive fields explicit assignee description notes design TRD-002-TEST will assert shape",
+  "created": "2026-08-06T19:17:49.129021Z",
+  "description": "## Task: TRD-002\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-002\nPRD Reference: #req-001\nSatisfies: REQ-001\nPRD ACs: AC-001-2, AC-019-5\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: ",
+  "id": "foreman-up8",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-002] Define `ForemanServer.TaskProvider.Issue` struct with 11 first-class fields (`id`, `title`, `status`, `priority`, `dependencies`, `assignee`, `description`, `notes`, `design`, `labels`, `metadata`); `@enforce_keys` for the closed set; sensitive fields are explicit (not aliased into `metadata`)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

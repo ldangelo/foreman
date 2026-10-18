@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-1jgf",
+    "foreman-hy1q",
+    "foreman-kdm6",
+    "foreman-xu2u"
+  ],
+  "blocks": [
+    "foreman-31jm"
+  ],
+  "closed_at": "2026-09-13T16:46:36.967535Z",
+  "close_reason": "All 4 child tasks (TRD-018,018-TEST,019,019-TEST) closed and verified. Beads-exclusive task creation shipped.",
+  "created": "2026-09-12T21:23:56.427866Z",
+  "description": "PR 4 of TRD: TRD: Beads as the Primary Task Interface — Master Task List. Contains 4 tasks. Shippable state: `foreman task create/approve/retry/get` no",
+  "id": "foreman-eg6v",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-d99cd90d-beads-primary-task-interface:pr:4] PR 4: Beads-Exclusive Task Creation",
+  "type": "feature",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

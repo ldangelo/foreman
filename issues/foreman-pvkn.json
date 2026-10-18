@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-20T15:11:16.202746Z",
+  "close_reason": "done",
+  "created": "2026-09-02T13:20:34.635685Z",
+  "description": "Compile warning at every build:\n\n    warning: TaskProviderTelemetry.emit/3 undefined (module TaskProviderTelemetry not available or not yet defined)\n      lib/foreman_server/workflow/run_executor.ex:3155\n\nAGENTS.md §5.5 classifies compile warnings as real defect reports. May be dead code or missing module/alias.",
+  "id": "foreman-pvkn",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-15T22:11:17Z"
+    }
+  ],
+  "priority": 3,
+  "status": "closed",
+  "title": "TaskProviderTelemetry.emit/3 undefined compile warning",
+  "type": "bug",
+  "updated_at": "2026-09-20T15:11:16.202882Z"
+}

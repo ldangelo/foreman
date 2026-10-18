@@ -1,0 +1,27 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-573"
+  ],
+  "blocks": [
+    "foreman-vxc"
+  ],
+  "closed_at": "2026-08-07T23:30:39.670774Z",
+  "close_reason": "Terminal-state archive contract verified",
+  "created": "2026-08-07T18:19:27.868056Z",
+  "description": "## Synthesized Test Task: TRD-011-TEST-TEST-S1\nDerived from a nested test sub-item of TRD-011-TEST (no explicit TRD-NNN-TEST task existed).\nVerifies Task: TRD-011-TEST\nVerifies: TRD-011-TEST\nSatisfies: REQ-004\nTest objective: Assert: terminal-state enumeration in `run.ex` matches the test contract (parametrized test against documented non-terminal states).\nTarget Files: \nParent impl task: TRD-011-TEST",
+  "id": "foreman-wk5n",
+  "labels": [],
+  "comments": [
+    {
+      "text": "Verified the non-terminal archive contract is already parameterized in packages/foreman_server/test/foreman_server/aggregates/project_test.exs:263-272, where project.archive is asserted to reject for every documented non-terminal run status while reservations remain (currently in_progress and paused). Focused run: cd packages/foreman_server \u0026\u0026 mix test test/foreman_server/aggregates/project_test.exs -\u003e 26 tests, 0 failures.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-07T23:30:39Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-002184c6-projects-crud:task:TRD-011-TEST-TEST-S1] Assert: terminal-state enumeration in `run.ex` matches the test contract (parametrized test against documented non-terminal states).",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

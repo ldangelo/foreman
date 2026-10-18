@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-03my"
+  ],
+  "blocks": [],
+  "closed_at": "2026-08-16T22:57:19.378190Z",
+  "close_reason": "TRD-011-TEST verified: jido_harness_test.exs 15/15 (flag routing via config + JidoHarnessAdapter.enabled?/0).",
+  "created": "2026-08-16T18:24:52.820104Z",
+  "description": "TRD-011-TEST: Verify flag routing (3h)\nValidates PRD ACs: AC-016-009-1, AC-016-009-2, AC-016-009-3\n[verifies: TRD-011]",
+  "id": "foreman-cj0f",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration:task:TRD-011-TEST] TRD-011-TEST: Verify flag routing (3h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

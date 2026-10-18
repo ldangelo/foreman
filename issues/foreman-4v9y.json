@@ -1,0 +1,22 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-giis"
+  ],
+  "blocks": [
+    "foreman-k1ag",
+    "foreman-lq9f",
+    "foreman-zpty"
+  ],
+  "closed_at": "2026-08-16T22:59:25.015535Z",
+  "close_reason": "PR 3 epic complete: TRD-005/005-TEST (readiness) + TRD-006/006-TEST (doctor) + TRD-007/007-TEST (parity) closed.",
+  "created": "2026-08-16T18:23:26.950294Z",
+  "description": "PR 3: Readiness Check, Doctor Output, and Pi Workflow Parity\n\nShippable State: foreman server doctor reports jido_harness provider readiness (✓ pi available / ✗ claude not found — install with: ...); foreman server doctor --strict exits non-zero when a required provider is missing; Pi-vs-Jido parity test runs the same prompt through PiAdapter and JidoHarnessAdapter and reports a diff in worktree files, branch state, and artifact locations.\n\nTasks in this PR: TRD-005, TRD-006, TRD-007, TRD-005-TEST, TRD-006-TEST, TRD-007-TEST",
+  "id": "foreman-4v9y",
+  "labels": [],
+  "priority": 1,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration:pr:3] PR 3: Readiness Check, Doctor Output, and Pi Workflow Parity",
+  "type": "story",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-sx5a"
+  ],
+  "blocks": [
+    "foreman-37x1",
+    "foreman-9yaz"
+  ],
+  "created": "2026-10-05T13:56:00.635513Z",
+  "description": "[Satisfies REQ-008] [Depends: TRD-003] RISK: MEDIUM. Est: 6h, timebox investigation to 2h before re-scoping.",
+  "id": "foreman-ne11",
+  "labels": [],
+  "parent": "foreman-p94n",
+  "priority": 1,
+  "status": "open",
+  "title": "TRD-004: Trace beads-build incomplete-children signal; wire run finalization to RunFailed",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

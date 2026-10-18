@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-75p0"
+  ],
+  "blocks": [
+    "foreman-ks6j"
+  ],
+  "closed_at": "2026-08-16T22:37:54.675367Z",
+  "close_reason": "TRD-012 complete: telemetry.ex exports @run_stop attribute and dispatch_run_stop/2; dispatch_provider_check/2 added alongside existing /3. 6/6 telemetry_test.exs tests pass (2 pre-existing + 4 new). 0 new compile warnings.",
+  "created": "2026-08-16T18:24:52.249016Z",
+  "description": "TRD-012: Emit [:foreman, :dispatch, :run, :stop] and [:foreman, :dispatch, :provider, :check] telemetry (3h)\nTarget: lib/foreman_server/telemetry.ex (extend); JidoHarnessAdapter.execute/2 (call :telemetry.execute); JidoHarness.ReadinessCheck (emit on each check)\nValidates PRD ACs: AC-016-011-1, AC-016-011-2\nImplementation AC:\n- Given JidoHarnessAdapter.execute/2 runs to completion, when it returns, then [:foreman, :dispatch, :run, :stop] is emitted with %{duration_ms: N} measurements and %{provider: :pi | :claude, status: :ok | :error, run_id: String.t(), adapter: :jido_harness} metadata.\n- Given JidoHarness.ReadinessCheck.installed?/1 is called, when it returns, then [:foreman, :dispatch, :provider, :check] is emitted with %{provider: :pi | :claude, installed: boolean(), install_hint: String.t()} metadata.\n[depends: TRD-003, TRD-005]",
+  "id": "foreman-5p9j",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration:task:TRD-012] TRD-012: Emit [:foreman, :dispatch, :run, :stop] and [:foreman, :dispatch, :provider, :check] telemetry (3h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

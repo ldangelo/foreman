@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-ke8j"
+  ],
+  "blocks": [
+    "foreman-1rd3"
+  ],
+  "closed_at": "2026-08-30T15:20:16.669059Z",
+  "close_reason": "Landed in e7f89e82 (TRD-2026-d306444f PR 1)",
+  "created": "2026-08-30T15:08:46.825733Z",
+  "description": "Verifies TRD-002. (1h)",
+  "id": "foreman-xp62",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "TRD-002-TEST: Assert deferral-before-requiredFile loads and the removed error no longer raises",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

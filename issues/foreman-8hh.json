@@ -1,0 +1,27 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-e30"
+  ],
+  "blocks": [
+    "foreman-qe1"
+  ],
+  "closed_at": "2026-08-07T22:33:39.935775Z",
+  "close_reason": "Terminal event enforce_keys recheck passed",
+  "created": "2026-08-07T18:16:24.810108Z",
+  "description": "## Synthesized Test Task: TRD-003-TEST-S2\nDerived from a nested test sub-item of TRD-003 (no explicit TRD-NNN-TEST task existed).\nVerifies Task: TRD-003\nVerifies: TRD-003\nSatisfies: REQ-004\nTest objective: Given the terminal-event structs (`RunCompleted`, `RunFailed`, `RunCancelled`, `RunFlaggedStuck`, `RunBlocked`), when re-inspected, then each carries `@enforce_keys` that include `project_id` and `run_id`.\nTarget Files: \nParent impl task: TRD-003",
+  "id": "foreman-8hh",
+  "labels": [],
+  "comments": [
+    {
+      "text": "Re-inspected terminal event structs: RunCompleted, RunFailed, RunCancelled, RunBlocked, and RunFlaggedStuck each declare  with both  and  in source. Focused guard also passed via  (19 tests, 0 failures, 18 excluded).",
+      "author": "ldangelo",
+      "timestamp": "2026-08-07T22:33:39Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-002184c6-projects-crud:task:TRD-003-TEST-S2] Given the terminal-event structs (`RunCompleted`, `RunFailed`, `RunCancelled`, `RunFlaggedStuck`, `RunBlocked`), when re-inspected, then each carries `@enforce_keys` that include `project_id` and `run_id`.",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

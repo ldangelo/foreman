@@ -1,0 +1,25 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-8d7s",
+    "foreman-alko",
+    "foreman-bpru",
+    "foreman-camq",
+    "foreman-m7rd",
+    "foreman-qeq9"
+  ],
+  "blocks": [
+    "foreman-31jm"
+  ],
+  "closed_at": "2026-09-13T16:46:35.966766Z",
+  "close_reason": "All 6 child tasks (TRD-001,001-TEST,002,002-TEST,003,003-TEST) closed and verified. Manifest-declared type mapping + Doctor coverage report shipped.",
+  "created": "2026-09-12T21:22:57.514989Z",
+  "description": "PR 1 of TRD: TRD: Beads as the Primary Task Interface — Master Task List. Contains 6 tasks. Shippable state: Operators can declare  in a workflow",
+  "id": "foreman-ibdg",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-d99cd90d-beads-primary-task-interface:pr:1] PR 1: Manifest-Declared Type Mapping and Doctor Coverage",
+  "type": "feature",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

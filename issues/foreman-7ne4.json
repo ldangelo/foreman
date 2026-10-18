@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-10T02:44:14.652060Z",
+  "close_reason": "done",
+  "created": "2026-09-01T21:53:55.099489Z",
+  "description": "Design and implement stack_pr phase tag. When a phase has stack_pr: true, after completion Foreman should create a PR targeting the run base branch.",
+  "id": "foreman-7ne4",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-01T22:46:09Z"
+    }
+  ],
+  "priority": 0,
+  "status": "closed",
+  "title": "Implement stacked PR phase tag",
+  "type": "feature",
+  "updated_at": "2026-09-10T02:44:14.652196Z"
+}

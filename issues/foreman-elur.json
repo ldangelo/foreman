@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-16T19:21:37.092904Z",
+  "close_reason": "Test bead for E2E BeadsWatcher diagnostics, abandoned",
+  "created": "2026-09-16T19:17:23.948007Z",
+  "description": "docs/user-guide.md line 131 says the CLI default API URL is http://127.0.0.1:4000, but the actual default (config/dev.exs, client.go) is 4766. Fix the doc.",
+  "id": "foreman-elur",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Fix port 4000 to 4766 in user-guide.md",
+  "type": "bug",
+  "updated_at": "2026-09-16T19:21:37.093063Z"
+}

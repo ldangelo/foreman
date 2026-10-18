@@ -1,0 +1,22 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-6k5m"
+  ],
+  "blocks": [
+    "foreman-5tal",
+    "foreman-p7j0",
+    "foreman-w9us"
+  ],
+  "closed_at": "2026-09-13T16:04:18.585696Z",
+  "close_reason": "Coverage-drift preflight implemented: check_coverage_drift/2 calls the new SystemBrRunner :sync_status action (br sync --status --json) as the first init/1 preflight step, before resolve_jsonl_path/boot_replay. coverage_drift == true refuses to start (GenServer init returns {:stop, {:coverage_drift, status}}) and emits [:watcher, :coverage_drift] telemetry with the exact db_exportable_issues/jsonl_unique_ids/dirty_count. A failed/undecodable check fails open (proceeds) rather than introducing a new startup failure mode beyond the documented signal.",
+  "created": "2026-09-12T21:23:58.866788Z",
+  "description": "## Task: TRD-009\nTRD Reference: docs/TRD/TRD-2026-d99cd90d-beads-primary-task-interface.md#trd-009\nPRD Reference: docs/PRD/PRD-2026-d99cd90d-beads-primary-task-interface.md#req-004\n\n--- PRD Context ---\n**Requirement REQ-004**: Eventually-Consistent Watcher Catch-Up\nEventually-Consistent Watcher Catch-Up Priority: Must | Complexity: Medium | Depends on: REQ-003 Watcher downtime or lag delays, but never loses, a `draft -\u003e open` transition. This generalizes the watcher's existing full-replay-on-boot design (TRD-81315f37 §2.2.6) to the new status gate. `open`, when the watcher restarts, then its boot replay still creates and approves the corresponding task.\nSatisfies: REQ-004\nPRD ACs: \nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-004",
+  "id": "foreman-gr1l",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-d99cd90d-beads-primary-task-interface:task:TRD-009] - [ ] **TRD-009**: Implement coverage-drift detection at watcher boot: call `br sync --status --json` before entering the tail loop; refuse to start and alert the operator with exact counts if `coverage_drift == true` (2h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

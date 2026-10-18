@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-08T22:12:21.145980Z",
+  "close_reason": "Test aborted — name is misleading. No task-provider code fix was committed; this issue did not describe the real smoke target.",
+  "created": "2026-08-08T22:06:34.338396Z",
+  "description": "Plan workflow end-to-end smoke test. Verify Foreman plan workflow (PRD + TRD\ngeneration) after projector task_provider wiring fix.\n\nScope:\n- Create a real beads issue of `type: plan` for this task\n- Register/Approve the task via foreman CLI\n- Confirm RunExecutor claims the task without `:task_provider_not_configured`\n  or `ISSUE_NOT_FOUND`\n- Verify phases are executed (phase_ids non-empty, last_sequence present)\n- Confirm a PRD markdown is produced under docs/PRD/ and a TRD under docs/TRD/\n\nNon-goals:\n- New feature work\n- Plan workflow changes\n",
+  "id": "foreman-smoke-verify-task-provider-fix-ss8c",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Plan smoke verify task-provider fix",
+  "type": "plan",
+  "updated_at": "2026-08-08T22:12:21.146129Z"
+}

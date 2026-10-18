@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-zlc"
+  ],
+  "blocks": [
+    "foreman-r5o"
+  ],
+  "closed_at": "2026-08-06T22:27:30.269371Z",
+  "close_reason": "Telemetry: taxonomy/0 enumerates events; scrub_argv/1 redacts sentinels; emit/3 scrubs argv; raw :telemetry.execute/3 absent from all emit sites",
+  "created": "2026-08-06T19:17:50.658040Z",
+  "description": "## Test Task: TRD-022-TEST\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-022-test\nPRD Reference: #req-019\nVerifies Task: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-022\nVerifies: TRD-022\nSatisfies: REQ-019\nPRD ACs Proven: AC-019-3\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-022",
+  "id": "foreman-70e",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-022-TEST] Telemetry emit-site tests: each `[:foreman_server, :task_provider, :*]` event is emitted exactly once on the expected path; metadata maps never contain sentinels (REQ-019-3); `scrub_argv/1` is called at every emit site to satisfy the AC-019-3 sentinel-scrub obligation.",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

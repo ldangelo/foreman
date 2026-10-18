@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-04T17:17:42.433064Z",
+  "created": "2026-08-04T17:14:03.763633Z",
+  "description": "Sprint 2 shippable state: callers can execute tasks with the local Pi backend and select registered backends automatically by capability or through a configured routing policy. Tasks: TRD-004, TRD-004-TEST, TRD-005, TRD-005-TEST, TRD-006, TRD-006-TEST. Coverage: REQ-002, REQ-003, REQ-004, REQ-005, REQ-006. Source: docs/TRD/TRD-2026-6af02293-otp-agent-runtime.md phase 2.",
+  "id": "foreman-trd-pr2-pi-execution-lxo",
+  "labels": [
+    "kind:story",
+    "phase:2",
+    "pr:2",
+    "trd:trd-2026-6af02293-otp-agent-runtime"
+  ],
+  "priority": 1,
+  "status": "tombstone",
+  "title": "[PR-2] Pi Execution and Deterministic Routing",
+  "type": "feature",
+  "updated_at": "2026-08-04T17:17:42.433064Z"
+}

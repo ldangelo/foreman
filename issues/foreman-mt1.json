@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-2oz"
+  ],
+  "blocks": [
+    "foreman-mt4"
+  ],
+  "closed_at": "2026-08-07T06:05:34.689892Z",
+  "close_reason": "TRD-036 architecture test: AST scan of lib/foreman_server/ for BeadsAdapter.reopen/3 call sites; allows exactly one match (BootReconciliation.reconcile_orphans/1); fails on any other match with offending file/line; 7 tests pass",
+  "created": "2026-08-06T19:18:42.853805Z",
+  "description": "## Task: TRD-036\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-036\nPRD Reference: #req-017\nSatisfies: REQ-017\nPRD ACs: AC-017-2\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-025",
+  "id": "foreman-mt1",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-036] Architecture test (REQ-017-2 structural enforcement): AST scan of `lib/foreman_server/` for invocations of `BeadsAdapter.reopen/3` (text patterns: `BeadsAdapter.reopen(`, `provider.reopen(`, via `:syntactic_search` AST query); allows exactly one call site — `ForemanServer.Workflow.BootReconciliation.reconcile_orphans/1` (the AC-017-2 orphan-reopen path); fails on any other match with offending file/line. Complements the runtime ...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

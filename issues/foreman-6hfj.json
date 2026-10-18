@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-02T13:16:56.794143Z",
+  "close_reason": "done",
+  "created": "2026-09-02T13:05:42.447332Z",
+  "description": "The problem with run id is they are long, the user does not know them and they do not have an easy way to get them. Looking at the PR's/Branches the user has NO IDEA what work is in what branch.",
+  "id": "foreman-6hfj",
+  "labels": [],
+  "priority": 0,
+  "status": "closed",
+  "title": "Use task id instead of run id for branch names",
+  "type": "bug",
+  "updated_at": "2026-09-02T13:16:56.794329Z"
+}

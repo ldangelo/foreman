@@ -1,0 +1,27 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-1f6t",
+    "foreman-39n8",
+    "foreman-3fqy",
+    "foreman-dezv",
+    "foreman-fief",
+    "foreman-ml15",
+    "foreman-okyt",
+    "foreman-xvc3"
+  ],
+  "blocks": [
+    "foreman-rsdj"
+  ],
+  "closed_at": "2026-08-15T19:47:59.422935Z",
+  "close_reason": "implemented",
+  "created": "2026-08-15T15:13:11.141603Z",
+  "description": "PR 2 of TRD: TRD: Foreman MCP Work Ingress and Global Run-Slot Queue. Contains 8 tasks. Shippable state: A run's frozen `workflow_snapshot` may carry an `input` block. `RunExecutor` surfaces it to prompt-type phases as `{{input.prompt}}`; `CommandGateway`'s existing freeze-time strict renderer surfaces it to command-type phases as `{{input.prompt_argument}}`. That renderer now fires for snapshots carrying an `input` block even with no `implementation` block, closing the gap where `plan.yaml`-shaped manifests received no command rendering at all. A pinned fixture proves every existing `implement-trd` manifest freezes a byte-identical command string before and after the change. Task-sourced runs with no `input` block render `{{input.prompt}}` as the empty string. `RunExecutor`'s command path is not modified.",
+  "id": "foreman-jzim",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-0eac69b3-foreman-mcp-work-ingress-and-global-run-slot-queue:pr:2] PR 2: Caller-Supplied Prompt Channel",
+  "type": "feature",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

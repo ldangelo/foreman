@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-etk"
+  ],
+  "blocks": [
+    "foreman-r5o"
+  ],
+  "closed_at": "2026-08-07T03:10:23.878170Z",
+  "close_reason": "Covered BeadsAdapter.fail/3 with exact br update argv assertions, explicit nil transition_comment default fabrication, unknown-code rejection telemetry via telemetry_test plus warning-log assertions, and absolute --db path consumption from Registry registration. Verified mix compile, mix format --check-formatted, fail smoke test, and task_provider/task_providers regression suite.",
+  "created": "2026-08-06T19:18:42.340735Z",
+  "description": "## Test Task: TRD-015-TEST\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-015-test\nPRD Reference: #req-015\nVerifies Task: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-015\nVerifies: TRD-015\nSatisfies: REQ-015\nPRD ACs Proven: AC-015-2, AC-015-3, AC-015-4, AC-009-5, AC-019-1\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-015",
+  "id": "foreman-d7h",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-015-TEST] fail tests: `br update --status open --transition-comment \u003creason\u003e`; deterministic default comment `\"foreman-run:\u003crun_id\u003e:\u003cartifact_path\u003e\"` is fabricated when no operator comment is supplied; unknown-code fallback emits telemetry + warning log carrying only closed-vocab and unmapped `br` code; **AC-009-5 — absolute path consumed**: the `database_path` argv element is the cached absolute path established at registration (TRD...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

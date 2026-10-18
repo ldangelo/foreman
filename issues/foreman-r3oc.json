@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-15T15:07:22.982453Z",
+  "close_reason": "scaffold corrupted, recreating",
+  "created": "2026-08-15T15:06:16.471559Z",
+  "description": "PR 3 of TRD: TRD: Foreman MCP Work Ingress and Global Run-Slot Queue. Contains 21 tasks. Shippable state:  accepts  with , , and , and mints a run directly — no , no approval, no dispatch hop. The submission's workflow snapshot, including the prompt, is frozen at submit time.  receives a payload shape-identical to the Task path's, so nothing below admission changes.  branches its lifecycle hooks on run source, dispatching  /  and invoking no  callbacks for work-sourced runs.  reports status, including queue position while queued.",
+  "id": "foreman-r3oc",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-0eac69b3-foreman-mcp-work-ingress-and-global-run-slot-queue:pr:3] PR 3: WorkRequest Ingress",
+  "type": "feature",
+  "updated_at": "2026-08-15T15:07:22.982561Z"
+}

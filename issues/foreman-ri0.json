@@ -1,0 +1,24 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-cps"
+  ],
+  "blocks": [
+    "foreman-cid",
+    "foreman-e26",
+    "foreman-foi",
+    "foreman-krc",
+    "foreman-t9b"
+  ],
+  "closed_at": "2026-08-06T20:35:08.258004Z",
+  "close_reason": "SystemBrRunner sole System.cmd site; SIGTERM/SIGKILL escalation; temp-file cleanup in try/after",
+  "created": "2026-08-06T19:17:49.197066Z",
+  "description": "## Task: TRD-004\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-004\nPRD Reference: #req-006\nSatisfies: REQ-006\nPRD ACs: AC-006-1, AC-009-1, AC-009-2, AC-009-3, AC-009-4\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-003",
+  "id": "foreman-ri0",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-004] Implement `ForemanServer.TaskProviders.SystemBrRunner` (sole `System.cmd(\"br\", ...)` site): shell-quoted argv via `shell_quote/1`, `Port.open` + `/bin/sh -c \"exec ...\"` spawning, `Port.info/2` OS PID capture, `timeout_ms` SIGTERM-then-SIGKILL escalation, temp-file cleanup in `try/after`, emits `[:foreman_server, :task_provider, :beads, :temp_file, :leaked]` on leak",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

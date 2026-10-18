@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-5ra",
+    "foreman-cid",
+    "foreman-krc",
+    "foreman-ml9"
+  ],
+  "closed_at": "2026-08-06T20:07:11.591957Z",
+  "close_reason": "Typed struct with enforce_keys + 7-key context allowlist; TRD-005-TEST will assert field shape",
+  "created": "2026-08-06T19:17:49.247118Z",
+  "description": "## Task: TRD-005\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-005\nPRD Reference: #req-008\nSatisfies: REQ-008\nPRD ACs: AC-001-3, AC-008-1, AC-008-2, AC-008-3, AC-008-4, AC-019-4\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: ",
+  "id": "foreman-b1v",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-005] Implement `ForemanServer.TaskProviders.ProviderError` typed struct with `@enforce_keys` for `code`, `message`, `hint`, `retryable?`, `context`; `context` is a `%{}` typed map with the 7 allowlisted keys (`id`, `command`, `exit_code`, `stderr_byte_count`, `sanitized?`, `redacted_fields`, `missing_fields`); constructor function only (not a full factory yet — the factory is implemented in TRD-006 as `CodeMap.build_provider_error/3`)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

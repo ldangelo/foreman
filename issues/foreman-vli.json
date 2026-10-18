@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-fal"
+  ],
+  "blocks": [
+    "foreman-r5o"
+  ],
+  "closed_at": "2026-08-07T00:16:33.220447Z",
+  "close_reason": "Per-project routing forbids global fallback; route/2 tuple form is canonical; projector handles EventData/RecordedEvent shapes; rehydrate_from_projection_store/1 is public with optional projects arg; ProjectionStore projects task_provider onto read model; new contract tests for database_path_mismatch, provider_unavailable_for_project, task_provider_not_configured, recovery, rehydration, EventData/RecordedEvent shapes, routing_snapshot merge with per-project entries; preflight_database/2 contract enforced; 41 task_provider isolated tests + 3 projection_store tests pass",
+  "created": "2026-08-06T19:18:42.597157Z",
+  "description": "## Test Task: TRD-023-TEST\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-023-test\nPRD Reference: #req-003\nVerifies Task: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-023\nVerifies: TRD-023\nSatisfies: REQ-003\nPRD ACs Proven: AC-003-1, AC-003-2, AC-003-3, AC-003-4, AC-009-5, AC-019-1, AC-019-2, AC-019-5\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-023",
+  "id": "foreman-vli",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-023-TEST] Project aggregate tests: `task_provider` config block accepted on `project.register`; `project.update` atomically replaces the block; `:task_provider_not_configured` returned when missing; existing config fields are preserved when `task_provider` is absent from the update. **AC-009-5 — command-time path validation in the aggregate (NOT in the projector)**: `Project.handle_command/2` is the unit under test; validation order ...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

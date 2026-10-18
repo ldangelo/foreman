@@ -1,0 +1,22 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-rpyx"
+  ],
+  "blocks": [
+    "foreman-1rd3",
+    "foreman-hka9",
+    "foreman-j1es"
+  ],
+  "closed_at": "2026-08-30T15:55:15.146505Z",
+  "close_reason": "Dropped: rests on inbox.send, which cannot be dispatched or read. InboxThread has no CommandRouter clause (command_router.ex:571-588, no catch-all), zero callers, no InboxMessageAppended projection, no per-run read surface. Tracked as foreman-q5bm. REQ-007 is Should/value-3; REQ-006's durable warning shipped in PR 2 (f3ab6811) and does not depend on the inbox. See the DROPPED note in docs/TRD/TRD-2026-d306444f-phase-commit-control.md PR 3.",
+  "created": "2026-08-30T15:08:48.262189Z",
+  "description": "Satisfies REQ-007 (AC-007-1). InboxMessageAppended on inbox:\u003crun_id\u003e identifying the deferring phase; nothing appended for a committing phase. CRITICAL: an inbox dispatch failure MUST leave the phase result unchanged — reporting never fails the run. (2.5h)",
+  "id": "foreman-2ya3",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "TRD-011: Emit a per-phase deferral notice via inbox.send when a phase completes with commit: false",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

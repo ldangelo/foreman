@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-4v9y",
+    "foreman-zpty"
+  ],
+  "blocks": [
+    "foreman-qurb"
+  ],
+  "closed_at": "2026-08-16T22:57:17.849935Z",
+  "close_reason": "TRD-006 complete: doctor MCP tool (lib/foreman_server_web/mcp/tools/doctor.ex) + CLI doctor (lib/foreman_server/cli/doctor.ex) wired. doctor_test.exs 4/4 pass.",
+  "created": "2026-08-16T18:23:27.338911Z",
+  "description": "TRD-006: Wire foreman server doctor MCP tool output (3h)\nTarget: lib/foreman_server_web/mcp/tools/doctor.ex (new per TRD-2026-0eac69b3 pattern)\nValidates PRD ACs: AC-016-003-1, AC-016-003-2, AC-016-003-3\nImplementation AC:\n- Given foreman server doctor is invoked, when pi is installed, then MCP output contains ✓ pi available.\n- Given foreman server doctor is invoked, when claude is missing, then MCP output contains ✗ claude not found — install with: npm install -g @anthropic-ai/claude-code.\n- Given foreman server doctor --strict is invoked, when any required provider is missing, then the tool returns {:error, :provider_missing} with a non-zero exit code.\n[depends: TRD-005]",
+  "id": "foreman-lq9f",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration:task:TRD-006] TRD-006: Wire foreman server doctor MCP tool output (3h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

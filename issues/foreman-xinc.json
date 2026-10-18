@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-ux4i"
+  ],
+  "closed_at": "2026-08-11T21:33:27.652090Z",
+  "close_reason": "TRD-004-TEST complete: added 7 AC-026 scenario tests to beads_adapter_code_map_test.exs covering all 5 CodeMap rows (INVALID_TITLE, INVALID_PRIORITY, INVALID_ISSUE_TYPE, DUPLICATE_TASK_ID, CREATE_FAILED) + retryability propagation",
+  "created": "2026-08-11T14:16:21.559347Z",
+  "description": "## Test Task: TRD-004-TEST\nTRD Reference: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-004-test\nPRD Reference: docs/PRD/PRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#req-026\nVerifies Task: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-004\nVerifies: TRD-004\nSatisfies: REQ-026\nPRD ACs Proven: AC-026-1, AC-026-2, AC-026-3, AC-026-4, AC-026-5\nProof of requirement: \nTarget Files: packages/foreman_server/test/foreman_server/task_providers/beads_adapter_code_map_test.exs\nActions:\n\nTest AC:\n\nDependencies: ",
+  "id": "foreman-xinc",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-81315f37-atomic-beads-task-create-and-watcher:task:TRD-004-TEST] TRD-004-TEST — CodeMap routing tests for all 5 rows: (1) `{error: {code: \"VALIDATION\", hint: \"title required\"}}` → `INVALID_TITLE` (non-retryable); (2) `{error: {code: \"VALIDATION\", hint: \"priority must be 0-4\"}}` → `INVALID_PRIORITY` (non-retryable); (3) `{error: {code: \"VALIDATION\", hint: \"issue_type must be one of ...\"}}` → `INVALID_ISSUE_TYPE` (non-retryable); (4) `{error: {code: \"DUPLICATE\", hint: \"id collision\"…",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

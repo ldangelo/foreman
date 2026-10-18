@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-15T03:55:21.753553Z",
+  "close_reason": "done",
+  "created": "2026-08-15T03:17:42.686209Z",
+  "description": "The  CLI is missing --workflow-type and --trd-path flags. Currently to create a task with a workflow_type like  and a trd_path, one must call the API directly. The CLI should support these fields directly.",
+  "id": "foreman-wc3b",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run:run-6385135e20b3c4795bb96dde6b768519:/Users/ldangelo/.foreman/runs/run-6385135e20b3c4795bb96dde6b768519/phase-1.md",
+      "author": "ldangelo",
+      "timestamp": "2026-08-15T03:21:35Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "foreman task create: add --workflow-type and --trd-path flags",
+  "type": "bug",
+  "updated_at": "2026-08-15T03:55:21.753719Z"
+}

@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-puk"
+  ],
+  "blocks": [
+    "foreman-q7g"
+  ],
+  "closed_at": "2026-08-17T00:11:51.358340Z",
+  "close_reason": "TRD-015-TEST-TEST-S1 verified: projects_pagination_test.exs asserts ?limit=N applies caller limit and clamps above the hard cap.",
+  "created": "2026-08-07T18:19:28.224045Z",
+  "description": "## Synthesized Test Task: TRD-015-TEST-TEST-S1\nDerived from a nested test sub-item of TRD-015-TEST (no explicit TRD-NNN-TEST task existed).\nVerifies Task: TRD-015-TEST\nVerifies: TRD-015-TEST\nSatisfies: REQ-007\nTest objective: Assert: `?limit=N` respects the cap.\nTarget Files: \nParent impl task: TRD-015-TEST",
+  "id": "foreman-f4nc",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-002184c6-projects-crud:task:TRD-015-TEST-TEST-S1] Assert: `?limit=N` respects the cap.",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

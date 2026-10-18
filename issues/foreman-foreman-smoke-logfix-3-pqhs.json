@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-09T21:29:34.694963Z",
+  "close_reason": "done",
+  "created": "2026-08-09T21:25:19.659574Z",
+  "description": "",
+  "id": "foreman-foreman-smoke-logfix-3-pqhs",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Smoke run after br close array-unwrap fix",
+  "type": "task",
+  "updated_at": "2026-08-09T21:29:34.695075Z"
+}

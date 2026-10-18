@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-09T18:12:51.364568Z",
+  "close_reason": "closed by operator: superseded by foreman-l3kd (the active plan bead)",
+  "created": "2026-08-08T22:37:35.573397Z",
+  "description": "Verifies commit 9df62ed7 starts JsonSchemaCache in the application supervision tree.",
+  "id": "foreman-foreman-smoke-plan-workflow-fix-verify-yoa2-nelc",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run:run-136b528f2c0b57c2150781ca9da89298:/Users/ldangelo/.foreman/runs/run-136b528f2c0b57c2150781ca9da89298/phase-1.md",
+      "author": "ldangelo",
+      "timestamp": "2026-08-08T22:37:57Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "Plan workflow end-to-end smoke (post-supervision-tree-fix verify)",
+  "type": "plan",
+  "updated_at": "2026-08-09T18:12:51.364668Z"
+}

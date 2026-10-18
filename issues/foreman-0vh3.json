@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-16T19:21:40.520250Z",
+  "close_reason": "Test bead for E2E BeadsWatcher diagnostics, abandoned",
+  "created": "2026-09-16T18:29:29.004606Z",
+  "description": "Line 131 of docs/user-guide.md incorrectly states the default port is http://127.0.0.1:4000. The actual default in packages/foreman_cli/internal/client/client.go:38 is http://127.0.0.1:4766 (confirmed in config/dev.exs:15 and client_test.go:15).",
+  "id": "foreman-0vh3",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-16T18:33:20Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "Fix docs/user-guide.md: CLI default port should be 4766, not 4000",
+  "type": "bug",
+  "updated_at": "2026-09-16T19:21:40.520390Z"
+}

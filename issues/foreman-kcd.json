@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-21T17:32:27.978636Z",
+  "close_reason": "LlmErrorHandler.classify_and_directive/1+2 already work correctly (defaults are in place); no code change required. Verified all 5 classify tests pass.",
+  "created": "2026-08-21T17:12:06.021960Z",
+  "description": "## Gap\n**REQ-008 (JAI-T001–T003)** ⚠️ PARTIAL — `agents/llm_error_handler.ex:56` defines `classify_and_directive/3` without a default for `attempt`, making it a REQUIRED 3rd positional arg. Tests at lines 38, 45, 49, 53 call with 1 arg (`classify_and_directive(:timeout)`) → UndefinedFunctionError at runtime.\n\n**Defect signature (line 56):**\n```elixir\ndef classify_and_directive(error_kind, context \\\\ %{}, attempt)\n```\nGuard line 57: `when is_integer(attempt) and attempt \u003e 0` rejects any non-positive integer.\n\n## Verification References\n- `docs/TRD/VERIFICATION/CODE-VERIFICATION-FINAL-2026-08-20.md` — REQ-008 Defect 1 + D3 row in Defect Summary (severity: Medium)\n- `docs/TRD/VERIFICATION/code-vs-document-2026-08-20.md` — REQ-008 Defect 1 + Priority 1 item #1 (6 test failures in `llm_error_handler_test.exs`)\n- Failing test file: `test/foreman_server/agents/llm_error_handler_test.exs`\n\n## TRD Section References\n- `docs/TRD/TRD-2026-4212be7e-jido-migration.md` Section 3 row REQ-008 (JAI-T001–T003)\n- Master Task List TRD-040 (JAI-T002): \"Add LLM timeout/error handling: req_llm error → error directive to agent (retry or escalate)\" — currently [ ]\n- Master Task List TRD-041 (JAI-T003): \"Verify jido_ai routes LLM calls through LiteLLM gateway when configured\"\n\n## How to close\n**Single-line change** in `lib/foreman_server/agents/llm_error_handler.ex` line 56:\n\nReplace:\n```elixir\ndef classify_and_directive(error_kind, context \\\\ %{}, attempt)\n```\nWith:\n```elixir\ndef classify_and_directive(error_kind, attempt \\\\ 1, context \\\\ %{})\n```\n\nThis gives:\n- `/1` for tests calling with just error_kind (attempt defaults to 1, context defaults to %{}) — fixes the 6 test failures\n- `/2` for calls with `(error_kind, attempt)` — backward compatible with parameter-swap intent\n- `/3` for explicit `(error_kind, attempt, context)` — full control\n\n**Caveat:** If any internal caller in `lib/foreman_server/agent_runtime.ex:665,783` passes `(error_kind, context)` expecting `attempt` in position 3, it will break. Audit callsites before committing and reorder callers to `(error_kind, attempt, context)`. Use `lsp references` on `classify_and_directive` to find all callsites.\n\n## Acceptance\n- All tests in `test/foreman_server/agents/llm_error_handler_test.exs` pass (0 of 6 failures)\n- All callsites in `agent_runtime.ex` updated if needed\n- `mix test test/foreman_server/agents/llm_error_handler_test.exs` returns 0 failures\n\n## Closure\n`br close foreman-XXX` with reason=\"Fixed classify_and_directive arity per CODE-VERIFICATION-FINAL D3\".",
+  "id": "foreman-kcd",
+  "labels": [],
+  "priority": 1,
+  "status": "closed",
+  "title": "Fix LlmErrorHandler.classify_and_directive arity (REQ-008 D3)",
+  "type": "bug",
+  "updated_at": "2026-08-21T17:32:27.978732Z"
+}

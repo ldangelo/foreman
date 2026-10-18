@@ -1,0 +1,27 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-dbv"
+  ],
+  "blocks": [
+    "foreman-vxc"
+  ],
+  "closed_at": "2026-08-08T00:25:53.274336Z",
+  "close_reason": "completed",
+  "created": "2026-08-07T18:19:28.045868Z",
+  "description": "## Synthesized Test Task: TRD-012-TEST-TEST-S1\nDerived from a nested test sub-item of TRD-012-TEST (no explicit TRD-NNN-TEST task existed).\nVerifies Task: TRD-012-TEST\nVerifies: TRD-012-TEST\nSatisfies: REQ-004\nTest objective: Assert: end-to-end integration test — workflow triggers run start, reservation is created, run.start succeeds.\nTarget Files: \nParent impl task: TRD-012-TEST",
+  "id": "foreman-xhjt",
+  "labels": [],
+  "comments": [
+    {
+      "text": "Extended dispatcher_bridge_test.exs to wait for ProjectionStore.list_projects_with_active_runs/0 to include the approved run reservation before asserting the run projection. Verified with mix test test/foreman_server/workflow/dispatcher_bridge_test.exs in packages/foreman_server: 1 test, 0 failures.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-08T00:25:53Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-002184c6-projects-crud:task:TRD-012-TEST-TEST-S1] Assert: end-to-end integration test — workflow triggers run start, reservation is created, run.start succeeds.",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

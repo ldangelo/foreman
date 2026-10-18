@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-zpty"
+  ],
+  "blocks": [],
+  "closed_at": "2026-08-16T22:57:18.447579Z",
+  "close_reason": "TRD-005-TEST verified: readiness_check_test.exs green in full suite (314/314).",
+  "created": "2026-08-16T18:23:27.714774Z",
+  "description": "TRD-005-TEST: Verify readiness check for installed/missing providers (2h)\nValidates PRD ACs: AC-016-003-1, AC-016-003-2\n[verifies: TRD-005]",
+  "id": "foreman-fy3u",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration:task:TRD-005-TEST] TRD-005-TEST: Verify readiness check for installed/missing providers (2h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

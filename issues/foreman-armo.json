@@ -1,0 +1,22 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-s4kk",
+    "foreman-yzcu"
+  ],
+  "blocks": [
+    "foreman-5ffs",
+    "foreman-btpo"
+  ],
+  "created": "2026-10-16T00:05:26.596131Z",
+  "description": "## Task: TRD-011\nTRD Reference: docs/TRD/TRD-2026-44b49f94-beads-watcher-model-preflight.md#trd-011\nPRD Reference: docs/PRD/PRD-2026-44b49f94-beads-watcher-model-preflight.md#req-009\n\n--- PRD Context ---\n**Requirement REQ-009**: Recovery from a preflight failure is documented and non-destructive\nRecovery from a preflight failure is documented and non-destructive Priority: Should\n\n**Acceptance Criteria:**\n- AC-009-1: Given a run that failed preflight | When the operator corrects the cause | Then the documented recovery does not require discarding the bead or the run's recorded history, and states what re-dispatch costs\nSatisfies: REQ-009\nPRD ACs: AC-009-1\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-005, TRD-008",
+  "id": "foreman-armo",
+  "labels": [
+    "foreman-exec"
+  ],
+  "priority": 2,
+  "status": "open",
+  "title": "[trd:trd-2026-44b49f94-beads-watcher-model-preflight:task:TRD-011] - [ ] **TRD-011**: Documentation pass across `CLAUDE.md`, `AGENTS.md`, `README.md`, `docs/user-guide.md`, `docs/cli-reference.md`: the qualified-model rule, the new failure classes, the eligibility report, and the recovery path. (2h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

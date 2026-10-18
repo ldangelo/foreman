@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-fal",
+    "foreman-hqp"
+  ],
+  "blocks": [
+    "foreman-8j5",
+    "foreman-eu2",
+    "foreman-r5o"
+  ],
+  "closed_at": "2026-08-07T00:30:32.492747Z",
+  "close_reason": "Finished TRD-011 by wiring the existing BeadsAdapter.list_ready/2 behavior into real ExUnit coverage: happy-path issue mapping from ready JSON, schema validation failure surfacing SCHEMA_VALIDATION_FAILED, forced blocked status precedence, empty-project handling, and cached database-path passthrough to BrRunner. Verified with mix compile plus DATABASE_URL=postgres://postgres:postgres@127.0.0.1:55432/foreman_test mix test --no-start test/foreman_server/task_providers/beads_adapter_test.exs (11 tests, 0 failures), then committed the completed test coverage as c49a90d8.",
+  "created": "2026-08-06T19:18:41.417617Z",
+  "description": "## Task: TRD-011\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-011\nPRD Reference: #req-011\nSatisfies: REQ-011\nPRD ACs: AC-011-1, AC-011-2, AC-011-3, AC-009-5, AC-019-1\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-010, TRD-023",
+  "id": "foreman-y42",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-011] Implement `ForemanServer.TaskProviders.BeadsAdapter.list_ready/2`: calls `JsonSchemaCache.validate(:ready_issue, payload)`; maps `br ready` payload to `[%ForemanServer.TaskProvider.Issue{}]`; defensive re-assert of `status: \"blocked\"`; preserves dependency IDs as opaque strings; returns `{:ok, []}` for empty projects. **AC-009-5 — consumed cached path**: the `database_path` for `--db` is consumed from the project registration's ...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

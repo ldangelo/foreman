@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-y42"
+  ],
+  "blocks": [
+    "foreman-r5o"
+  ],
+  "closed_at": "2026-08-07T00:57:11.036349Z",
+  "close_reason": "Added dedicated beads_adapter_list_ready_test.exs coverage for TRD-011-TEST: happy-path mapping of 3 issues across all 11 Issue fields, blocked-status reassertion, opaque dependency IDs, empty-project response, SCHEMA_VALIDATION_FAILED missing_fields behavior, and AC-009-5 cached path contract via pre-registration with /abs/cached/path.db. Verified with mix compile, format check, and smoke run of 24 tests / 0 failures.",
+  "created": "2026-08-06T19:18:42.134313Z",
+  "description": "## Test Task: TRD-011-TEST\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-011-test\nPRD Reference: #req-011\nVerifies Task: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-011\nVerifies: TRD-011\nSatisfies: REQ-011\nPRD ACs Proven: AC-011-1, AC-011-2, AC-011-3, AC-009-5, AC-019-1\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-011",
+  "id": "foreman-8j5",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-011-TEST] `list_ready` tests: empty project returns `{:ok, []}`; population with 3 issues maps all 11 fields; `status: \"blocked\"` is re-asserted; dependency IDs preserved as opaque strings; validation failure on `br` payload raises `SCHEMA_VALIDATION_FAILED` with `missing_fields` in context; **AC-009-5 — absolute path consumed**: the `database_path` argv element is the cached absolute path established at registration (TRD-023, TRD-02...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

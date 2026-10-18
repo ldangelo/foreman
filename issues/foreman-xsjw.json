@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-10T02:44:22.637848Z",
+  "close_reason": "done",
+  "created": "2026-09-01T21:04:28.012544Z",
+  "description": "Test v12",
+  "id": "foreman-xsjw",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-01T21:43:34Z"
+    }
+  ],
+  "priority": 0,
+  "status": "closed",
+  "title": "Test prd workflow v12",
+  "type": "feature",
+  "updated_at": "2026-09-10T02:44:22.637978Z"
+}

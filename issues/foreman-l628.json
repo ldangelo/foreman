@@ -1,0 +1,40 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-26zk",
+    "foreman-4te4",
+    "foreman-62cm",
+    "foreman-7hie",
+    "foreman-9agf",
+    "foreman-ahi8",
+    "foreman-df71",
+    "foreman-etrx",
+    "foreman-iehl",
+    "foreman-j9ie",
+    "foreman-jd4w",
+    "foreman-nl4s",
+    "foreman-oo5s",
+    "foreman-q3j9",
+    "foreman-r0cs",
+    "foreman-svp2",
+    "foreman-uup4",
+    "foreman-ux3k",
+    "foreman-vove",
+    "foreman-ywol",
+    "foreman-zlai"
+  ],
+  "blocks": [
+    "foreman-op7d"
+  ],
+  "closed_at": "2026-08-15T15:12:56.593284Z",
+  "close_reason": "reset-scaffold",
+  "created": "2026-08-15T15:11:02.488717Z",
+  "description": "PR 3 of TRD: TRD: Foreman MCP Work Ingress and Global Run-Slot Queue. Contains 21 tasks. Shippable state: `POST /api/commands` accepts `type: \"work.submit\"` with `project_id`, `workflow`, and `prompt`, and mints a run directly — no `TaskCreated`, no approval, no dispatch hop. The submission's workflow snapshot, including the prompt, is frozen at submit time. `RunAdmission` receives a payload shape-identical to the Task path's, so nothing below admission changes. `RunExecutor` branches its lifecycle hooks on run source, dispatching `work.execution_complete` / `work.execution_fail` and invoking no `TaskProvider` callbacks for work-sourced runs. `GET /api/work/:id` reports status, including queue position while queued.",
+  "id": "foreman-l628",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-0eac69b3-foreman-mcp-work-ingress-and-global-run-slot-queue:pr:3] PR 3: WorkRequest Ingress",
+  "type": "feature",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

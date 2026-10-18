@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-16T20:47:25.820993Z",
+  "close_reason": "Fixed: rescan/2 now opens jsonl_path fresh by path on every read instead of holding a persistent file handle. Verified via unit tests (72/72 pass across all beads_watcher test files) and live regression test (foreman-lzy4 dispatched without a server restart after two prior mutations rotated the inode).",
+  "created": "2026-09-16T20:18:57.855671Z",
+  "description": "BeadsWatcher.init/1 opens the JSONL once via :file.open/2 and holds that raw fd for the GenServer's lifetime. br's JSONL export writes via atomic write-temp-then-rename, which rotates the file's inode on every mutation (verified: ls -i before/after a single br create showed inode 200907451 -\u003e 200907532). Once the inode rotates, the watcher's fd points at an unlinked, frozen copy of the file -- every subsequent read via :file.position/read at read_offset returns no new bytes, permanently, until the next full server restart. The file_system directory watcher (fs_event) is unaffected (basename match, not inode-based) and continues firing correctly, and the 30s poll fallback also fires on schedule -- but read_offset never advances past the value captured at the last boot_replay. Verified live with debug logging (2026-09-16): after a fresh restart, boot_replay correctly dispatched an already-open bead. A bead created afterward (foreman-85nm) produced fs_event matched logs at 15:17:21 and 15:17:25 and poll ticks every 30s through 15:18:09, but read_offset stayed frozen at 7239074 the entire time -- the bead was never dispatched. This means the opt-in real-time auto-dispatch feature silently degrades to dispatch-once-per-restart after the very first br mutation post-boot, defeating its purpose. Fix: re-open the file each read cycle (or re-open on inode-change detection via :file.read_file_info/1 comparing st_ino) instead of holding a single persistent fd for the GenServer's lifetime.",
+  "id": "foreman-fo3k",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-16T20:46:16Z"
+    }
+  ],
+  "priority": 0,
+  "status": "closed",
+  "title": "BeadsWatcher stops tailing after first br mutation (stale fd across inode rotation)",
+  "type": "bug",
+  "updated_at": "2026-09-16T20:47:25.821144Z"
+}

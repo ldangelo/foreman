@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-h1vu"
+  ],
+  "closed_at": "2026-08-12T02:00:34.656088Z",
+  "close_reason": "done",
+  "created": "2026-08-11T14:16:22.708490Z",
+  "description": "## Test Task: TRD-010-TEST\nTRD Reference: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-010-test\nPRD Reference: docs/PRD/PRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#req-025\nVerifies Task: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-010\nVerifies: TRD-010\nSatisfies: REQ-025\nPRD ACs Proven: AC-025-1\nProof of requirement: \nTarget Files: packages/foreman_server/test/foreman_server/projection_store_task_external_id_test.exs\nActions:\n\nTest AC:\n\nDependencies: ",
+  "id": "foreman-yn39",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-81315f37-atomic-beads-task-create-and-watcher:task:TRD-010-TEST] TRD-010-TEST — `projection_store_task_external_id_test.exs`: (1) `TaskCreated` event with `external_id: \"foreman-abc\"` → task map includes `external_id: \"foreman-abc\"`; (2) `TaskCreated` event WITHOUT `external_id` (legacy) → task map includes `external_id: nil`; (3) `ProjectionStore.get_task/2` returns the task map including `external_id`; (4) the read-side `GET /api/tasks/:id` returns the bead ID in the response bo…",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

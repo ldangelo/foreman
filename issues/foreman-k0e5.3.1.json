@@ -1,0 +1,27 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-08-17T17:24:17.784304Z",
+  "description": "Create priv/defaults/workflows/prd.yaml. Phases: discover (ensemble:discover), plan (ensemble:plan), author (ensemble:create-prd --foreman), review (human review).",
+  "id": "foreman-k0e5.3.1",
+  "labels": [],
+  "parent": "foreman-k0e5.3",
+  "comments": [
+    {
+      "text": "BLOCKED: Requires (1) PlanContext.build support for work-submit projections — currently only returns context for plan task_type. (2) {{context.planning.prd_path}} / {{context.planning.trd_path}} render variable support — not in render_command. (3) Deterministic prd_path/trd_path derivation from work-submit prompt text. Advisory confirmed the manifest chain cannot execute with current runtime.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-17T18:12:13Z"
+    },
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-08-27T17:39:26Z"
+    }
+  ],
+  "priority": 2,
+  "status": "deferred",
+  "title": "TRD-003: Create prd.yaml curated manifest",
+  "type": "task",
+  "updated_at": "2026-09-16T19:24:43.216924Z"
+}

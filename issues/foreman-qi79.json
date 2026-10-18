@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-vle4"
+  ],
+  "blocks": [],
+  "closed_at": "2026-08-16T22:57:19.006874Z",
+  "close_reason": "TRD-009-TEST verified: session_test.exs green in full suite (start/send/continue).",
+  "created": "2026-08-16T18:24:50.034968Z",
+  "description": "TRD-009-TEST: Verify session start/send/continue (3h)\nValidates PRD ACs: AC-016-007-1, AC-016-007-2\n[verifies: TRD-009]",
+  "id": "foreman-qi79",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration:task:TRD-009-TEST] TRD-009-TEST: Verify session start/send/continue (3h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

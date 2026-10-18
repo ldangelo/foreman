@@ -1,0 +1,27 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-2lam",
+    "foreman-7n8t",
+    "foreman-dx4a",
+    "foreman-ge3x",
+    "foreman-iv3t",
+    "foreman-tyl8",
+    "foreman-u0se",
+    "foreman-wy1g"
+  ],
+  "blocks": [
+    "foreman-31jm"
+  ],
+  "closed_at": "2026-09-13T16:46:36.636108Z",
+  "close_reason": "All 8 child tasks (TRD-013..TRD-016 incl. TEST pairs) closed and verified. Bidirectional status sync and failure classification shipped.",
+  "created": "2026-09-12T21:23:56.285824Z",
+  "description": "PR 3 of TRD: TRD: Beads as the Primary Task Interface — Master Task List. Contains 8 tasks. Shippable state: A dispatched run's bound bead moves to",
+  "id": "foreman-rylw",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-d99cd90d-beads-primary-task-interface:pr:3] PR 3: Bidirectional Status Sync and Failure Classification",
+  "type": "feature",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

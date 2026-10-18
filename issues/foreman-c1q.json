@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-21T17:32:28.113407Z",
+  "close_reason": "Replaced Task.await+try/catch in with_timeout/2 with Task.yield+Task.shutdown(:brutal_kill) and Process.unlink(task.pid) so task exits do not propagate to the caller. Preserves {:ok, _} / {:error, _} / bare-value semantics. All 10 tests in llm_error_handler_test.exs pass.",
+  "created": "2026-08-21T17:12:11.105739Z",
+  "description": "## Gap\n**REQ-008 (JAI-T002)** — secondary defect in `agents/llm_error_handler.ex:23-32` (`with_timeout/2`). Uses `Task.async/await` with `:exit, reason` catch pattern. While technically functional for `exit(:crash)` (catches as `{:error, {:exit, :crash}}`), the pattern is fragile: `Task.await` propagates exit signals WITHOUT wrapping them as `{:timeout, _}` for non-timeout cases, and a switch to `Task.yield` would silently change behavior. Verifier recommends a robust rewrite.\n\n## Verification References\n- `docs/TRD/VERIFICATION/CODE-VERIFICATION-FINAL-2026-08-20.md` — REQ-008 Defect 2 (no D-number in defect summary table — subsumed under \"two code defects\")\n- `docs/TRD/VERIFICATION/code-vs-document-2026-08-20.md` — REQ-008 Defect 2 + Priority 1 item #2\n\n## TRD Section References\n- `docs/TRD/TRD-2026-4212be7e-jido-migration.md` Section 3 row REQ-008\n- Master Task List TRD-040 (JAI-T002): \"Add LLM timeout/error handling\"\n\n## How to close\nReplace the `with_timeout/2` body in `lib/foreman_server/agents/llm_error_handler.ex:23-32` with the robust pattern:\n\n```elixir\ndefp with_timeout(fun, timeout_ms) do\n  task = Task.async(fun)\n  case Task.yield(task, timeout_ms) || Task.shutdown(task) do\n    {:ok, result} -\u003e {:ok, result}\n    {:exit, reason} -\u003e {:error, {:exit, reason}}\n    nil -\u003e {:error, :timeout}\n  end\nend\n```\n\nThis:\n- `Task.yield(task, timeout_ms)` — non-blocking; returns `{:ok, result}`, `{:exit, reason}`, or `nil` (timeout)\n- `|| Task.shutdown(task)` — if yield returned `nil` (timeout), shutdown the task cleanly\n- Matches `:exit` reason from the task as `{:error, {:exit, reason}}` — same shape as before, but reliably\n- No reliance on `Task.await`'s implicit exit-wrapping behavior\n\n**Behavioral compatibility note:** the return shape for the timeout case was previously `{:error, :timeout}` (line 32 in original code path via `{:timeout, _}` catch) and remains `{:error, :timeout}` after this change. The exit case was `{:error, {:exit, reason}}` and remains identical. No callers need updating IF the previous code was actually working as documented.\n\n## Acceptance\n- All existing tests in `test/foreman_server/agents/llm_error_handler_test.exs` continue to pass\n- New test: `Task` raising `exit(:test_crash)` produces `{:error, {:exit, :test_crash}}`\n- New test: `Task` exceeding timeout produces `{:error, :timeout}`\n- `mix test test/foreman_server/agents/llm_error_handler_test.exs` returns 0 failures\n\n## Closure\n`br close foreman-XXX` with reason=\"Replaced Task.await with Task.yield+shutdown per code-vs-document REQ-008 Defect 2\".",
+  "id": "foreman-c1q",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Replace LlmErrorHandler.with_timeout fragile exit handling",
+  "type": "bug",
+  "updated_at": "2026-08-21T17:32:28.113505Z"
+}

@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-30T15:09:15.057822Z",
+  "close_reason": "Stale sentinel titled 'Test' at P0, outranking real work in br ready",
+  "created": "2026-08-28T22:50:52.130617Z",
+  "description": "",
+  "id": "foreman-othm",
+  "labels": [],
+  "priority": 0,
+  "status": "closed",
+  "title": "Test",
+  "type": "chore",
+  "updated_at": "2026-08-30T15:09:15.057985Z"
+}

@@ -1,0 +1,19 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-k0e5.3"
+  ],
+  "blocks": [
+    "foreman-k0e5.5"
+  ],
+  "created": "2026-08-17T17:23:35.892686Z",
+  "description": "Add --foreman flag to ensemble skills for auto-commit/push per phase per TRD-2026-54236004 Phase 3.",
+  "id": "foreman-k0e5.4",
+  "labels": [],
+  "parent": "foreman-k0e5",
+  "priority": 2,
+  "status": "deferred",
+  "title": "TRD-006: Skill-Based Phase Checkpointing",
+  "type": "story",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

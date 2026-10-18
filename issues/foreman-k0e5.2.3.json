@@ -1,0 +1,17 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-17T17:42:55.369804Z",
+  "close_reason": "TRD-001: Added backend field — State, WorkSubmitted event, projection, MCP schema/handler. Map-type work.submit path added for both nil and State, with handle_submit_payload helper and idempotency for already-submitted.",
+  "created": "2026-08-17T17:23:59.772399Z",
+  "description": "Add backend field (string, optional) to foreman_work_submit MCP tool. Pass through to work_request.ex. Defaults to pi.",
+  "id": "foreman-k0e5.2.3",
+  "labels": [],
+  "parent": "foreman-k0e5.2",
+  "priority": 2,
+  "status": "closed",
+  "title": "TRD-001: Add backend field to work_submit MCP tool",
+  "type": "task",
+  "updated_at": "2026-08-17T17:42:55.369959Z"
+}

@@ -1,0 +1,17 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-37x1"
+  ],
+  "blocks": [],
+  "created": "2026-10-05T13:56:16.609180Z",
+  "description": "[Verifies TRD-006b] [Satisfies REQ-011] Validates PRD ACs: AC-011-1. Est: 2h.",
+  "id": "foreman-26x9",
+  "labels": [],
+  "parent": "foreman-2e5m",
+  "priority": 1,
+  "status": "open",
+  "title": "TRD-006b-TEST: End-to-end synthetic-tree test",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

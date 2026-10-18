@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-10T02:44:06.266330Z",
+  "close_reason": "done",
+  "created": "2026-08-10T17:45:07.878792Z",
+  "description": "Do you see this?",
+  "id": "foreman-818j",
+  "labels": [],
+  "priority": 1,
+  "status": "closed",
+  "title": "foreman-task-retry-operator-path",
+  "type": "task",
+  "updated_at": "2026-09-10T02:44:06.266479Z"
+}

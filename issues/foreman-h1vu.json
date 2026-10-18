@@ -1,0 +1,30 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-2bgn",
+    "foreman-6ukr",
+    "foreman-7eju",
+    "foreman-7nud",
+    "foreman-ag22",
+    "foreman-p81k",
+    "foreman-q86e",
+    "foreman-qd0o",
+    "foreman-vr7l",
+    "foreman-xnu1",
+    "foreman-yn39"
+  ],
+  "blocks": [
+    "foreman-9bzu"
+  ],
+  "closed_at": "2026-08-12T15:35:52.849671Z",
+  "close_reason": "TRD-2026-81315f37 PR 3 created at https://github.com/ldangelo/foreman/pull/406 (trd-011-watcher -\u003e slices/go-elixir-cqrs). All TRD-011..TRD-015 work + docs landed; 37 tests passing on touched files; no regressions.",
+  "created": "2026-08-11T14:11:51.320374Z",
+  "description": "PR 3 of TRD: TRD: Atomic Beads Task-Create and JSONL Watcher. Contains 11 tasks. Shippable state: The bi-directional sync is live. The watcher forwards Beads-side operator-managed beads to Foreman as `task.create` commands via `CommandGateway.dispatch_system/2`; the orphan janitor closes the Foreman-side strands. The `ProjectionStore` `TaskCreated` handler stores `external_id` (legacy events default to `nil`). The flags `:start_beads_watcher?` / `:start_beads_orphan_janitor?` default to `false` in `config/test.exs` and are documented in `config/runtime.exs`. With both flags `true`, the supervisor boots `BeadsWatcher` and `BeadsOrphanJanitor` per registered project.",
+  "id": "foreman-h1vu",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-81315f37-atomic-beads-task-create-and-watcher:pr:3] PR 3: — JSONL watcher + orphan janitor + opt-in supervision + docs",
+  "type": "feature",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,19 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-k0e5.7"
+  ],
+  "blocks": [
+    "foreman-k0e5.9"
+  ],
+  "created": "2026-08-17T17:23:45.252421Z",
+  "description": "Verify backend availability at run dispatch per TRD-2026-54236004 Phase 7.",
+  "id": "foreman-k0e5.8",
+  "labels": [],
+  "parent": "foreman-k0e5",
+  "priority": 2,
+  "status": "deferred",
+  "title": "TRD-013: Backend Availability Check",
+  "type": "story",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

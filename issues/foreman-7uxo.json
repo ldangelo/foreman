@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-88us"
+  ],
+  "blocks": [
+    "foreman-btpo"
+  ],
+  "created": "2026-10-16T00:05:25.372280Z",
+  "description": "## Test Task: TRD-007-TEST\nTRD Reference: docs/TRD/TRD-2026-44b49f94-beads-watcher-model-preflight.md#trd-007-test\nPRD Reference: docs/PRD/PRD-2026-44b49f94-beads-watcher-model-preflight.md#req-006\n\n--- PRD Context ---\n**Requirement REQ-006**: The default model for a phase is resolved from a stated precedence\nThe default model for a phase is resolved from a stated precedence Priority: Must There must be one documented order that decides the model a phase runs with, and it must not depend on whichever model happens to be installed on the server host.\n\n**Acceptance Criteria:**\n- AC-006-2: Given a model supplied by the calling environment alongside a workflow-declared default | When the phase is prepared | Then exactly one of them is used, the rule choosing between them is fixed and documented, and the run record names the winner\nVerifies Task: docs/TRD/TRD-2026-44b49f94-beads-watcher-model-preflight.md#trd-007\nVerifies: TRD-007\nSatisfies: REQ-006\nPRD ACs Proven: AC-006-2\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-007",
+  "id": "foreman-7uxo",
+  "labels": [
+    "foreman-exec"
+  ],
+  "priority": 2,
+  "status": "open",
+  "title": "[trd:trd-2026-44b49f94-beads-watcher-model-preflight:task:TRD-007-TEST] - [ ] **TRD-007-TEST**: Assert the recorded values survive a run and match what was declared, and that a declared-vs-environment conflict records the documented winner. (1.5h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

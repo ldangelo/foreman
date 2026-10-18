@@ -1,0 +1,22 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-v55",
+    "foreman-wll",
+    "foreman-y42"
+  ],
+  "blocks": [
+    "foreman-mt4"
+  ],
+  "closed_at": "2026-08-07T03:55:10.749653Z",
+  "close_reason": "Shipped TRD-035 isolation property tests for ConcurrencyLimiter: blocked caller barrier, pid=\u003edatabase_path mapping, per-task Mox.allow, and exact argv-count assertions across 1/4/16 callers. Verified targeted file, AST scan, and provider regression suite. run_executor.ex AST scan fix deferred to DRP commit (same one-line  change at line 620).",
+  "created": "2026-08-06T19:17:51.118577Z",
+  "description": "## Task: TRD-035\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-035\nPRD Reference: #req-005\nSatisfies: REQ-005\nPRD ACs: AC-005-4\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-011, TRD-012, TRD-013",
+  "id": "foreman-eu2",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-035] AC-005-4 property-based isolation test: pre-assigns `caller_pid =\u003e expected_database_path` map; spawns N caller tasks in BLOCKED state on `receive {:start, ^test_pid} -\u003e :ok end`; calls `Mox.allow(ForemanServer.TaskProviders.BrRunnerMock, test_pid, caller_pid)` for each pid; releases the barrier; awaits all callers with `Task.await_many/2`; asserts `length(captured_argvs) == N * K` exact count",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,22 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-giis"
+  ],
+  "blocks": [
+    "foreman-9q3j",
+    "foreman-fdyw",
+    "foreman-q1ax"
+  ],
+  "closed_at": "2026-08-16T22:59:24.624141Z",
+  "close_reason": "PR 1 epic complete: TRD-001 + TRD-001-TEST closed (vendored jido_harness, smoke test).",
+  "created": "2026-08-16T18:23:22.907867Z",
+  "description": "PR 1: Vendor jido_harness Library\n\nShippable State: Jido.Harness.run/3 is exercisable from any consumer in packages/foreman_server (verified by a vendored smoke test that calls Jido.Harness.run(:pi, \"ping\", []) against a stub adapter and observes a normalized RunResult); the vendored library is a buildable Mix dependency resolving without network access; existing foreman_server tests continue to pass with no behavioral change.\n\nTasks in this PR: TRD-001, TRD-001-TEST",
+  "id": "foreman-ha5w",
+  "labels": [],
+  "priority": 1,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration:pr:1] PR 1: Vendor jido_harness Library",
+  "type": "story",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

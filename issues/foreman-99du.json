@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-ux4i"
+  ],
+  "closed_at": "2026-08-11T22:12:12.095886Z",
+  "close_reason": "TRD-005-TEST complete: commit 972b6b82 on slices/go-elixir-cqrs adds :create map-route + project_config/1 tests (8 tests, 20/0 passing)",
+  "created": "2026-08-11T14:16:21.719931Z",
+  "description": "## Test Task: TRD-005-TEST\nTRD Reference: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-005-test\nPRD Reference: docs/PRD/PRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#req-020\nVerifies Task: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-005\nVerifies: TRD-005\nSatisfies: REQ-020\nPRD ACs Proven: AC-020-4\nProof of requirement: \nTarget Files: packages/foreman_server/test/foreman_server/task_providers/registry_test.exs\nActions:\n\nTest AC:\n\nDependencies: ",
+  "id": "foreman-99du",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-81315f37-atomic-beads-task-create-and-watcher:task:TRD-005-TEST] TRD-005-TEST — Registry `:create` routing + `project_config/1` resolution tests: (1) register a project with `BeadsAdapter` as the `task_provider` and `%{database_path: \"/abs/beads.db\"}` as the config; invoke `TaskProvider.Registry.route(:create, %{project_id: id})` and assert the returned provider is `BeadsAdapter`; (2) invoke `TaskProvider.Registry.project_config(project_id)` and assert it returns `{:ok, %{provider…",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

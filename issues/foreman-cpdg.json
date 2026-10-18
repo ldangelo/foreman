@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-20T15:08:20.537330Z",
+  "close_reason": "done",
+  "created": "2026-09-08T13:15:55.050528Z",
+  "description": "Currently only the run branch name includes task_id (foreman/{task_id}/{run_id}, landed in 8620ed833). The worktree filesystem directory path (run_worktree_path/3 in run_executor.ex:1880-1887) still builds from project_id + run_id only: Path.join([worktree_base_root(), project_id, run_id, leaf]). Proposal: extend the directory path to include task_id as well, e.g. ~/.foreman/worktrees/\u003cproject_id\u003e/\u003ctask_id\u003e/\u003crun_id\u003e/\u003cleaf\u003e, for consistency with the branch naming and easier operator navigation when correlating a task to its on-disk worktree. Scope: update run_worktree_path/3 and any path-matching logic (e.g. doctor's canonical worktree path checks) that assumes the current project_id/run_id/leaf shape.",
+  "id": "foreman-cpdg",
+  "labels": [],
+  "priority": 0,
+  "status": "closed",
+  "title": "Include task_id in worktree filesystem path",
+  "type": "task",
+  "updated_at": "2026-09-20T15:08:20.537467Z"
+}

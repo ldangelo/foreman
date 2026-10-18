@@ -1,0 +1,14 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-09-23T15:34:30.512530Z",
+  "description": "After merging PR #529 and rebuilding, 'devbox run test' (full suite, 2979 tests) failed exactly on all 5 tests in packages/foreman_server/test/foreman_server/workflow/task_state_transitions_test.exs, each with {:error, {:already_exists, :project, \u003cthat test's own literal project id\u003e}} from Project.require_absent/2 (aggregates/project.ex:236-237). 'mix test --failed' immediately after reran exactly those 5 tests and got 0 failures, confirming pure full-suite non-determinism, not a logic bug in the test or in PR #529 (file untouched since #493).\n\nInvestigated and RULED OUT: (1) cross-invocation DB pollution - test_helper.exs calls EventStore.Storage.Initializer.reset!/2 once per mix test invocation, so state can't carry over between separate 'mix test' runs; (2) literal id collision - grepped the whole test/ tree for the 5 exact ids used (proj-lifecycle-test, proj-claim-test, proj-complete-test, proj-fail-test, proj-terminal-fail-test) and found no other file using any of them; (3) implementation_context_test.exs's known 'proj-1'/'proj-spaces' ProjectionStore leak (already mitigated in run_executor_run_worktree_test.exs this session) - confirmed unrelated, disjoint id set.\n\nNot yet found: what in the full suite's async/sync interleaving causes the Project AGGREGATE actor for these specific ids to already report exists?: true before this (own async: false, set_mox_global) test module runs. Matches AGENTS.md's documented 'Elixir Test Suite Non-Determinism' hypothesis (singleton state across async/sync boundary) but is a distinct instance/id set from the two already fixed this session (RunExecutorCommandTest Mox count race, RunExecutorRunWorktreeTest ProjectionStore leak). Needs a live full-suite run with tracing on Project aggregate Actor lifecycle (Aggregator.start_aggregate/whereis) to catch which other test starts/leaves alive an Actor for one of these aggregate ids.",
+  "id": "foreman-pn0d",
+  "labels": [],
+  "priority": 2,
+  "status": "open",
+  "title": "TaskStateTransitionsTest: 5/5 tests fail with :already_exists in full suite, pass 5/5 isolated",
+  "type": "bug",
+  "updated_at": "2026-09-23T15:34:30.512530Z"
+}

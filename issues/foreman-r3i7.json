@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-10-13T01:36:06.738Z",
+  "description": "Bug: BeadsWatcher-dispatched run fails preflight with :provider_model_preflight_failed / :model_not_found for `minimax/MiniMax-M2.7` (observed run-0381b526... for bead foreman-8qge).\n\nReproduce: start server with FOREMAN_START_BEADS_WATCHER=true, a registered project with a bead labeled foreman-exec, status open, issue_type task/bug; watch the run fail in `foreman run get \u003cid\u003e`.\nInvestigate: which provider/model catalog (pi) lacks minimax/MiniMax-M2.7 vs what the workflow's models.default selects; fix the catalog lookup or the workflow default. Root cause not yet determined.\n",
+  "id": "foreman-r3i7",
+  "labels": [
+    "foreman-exec"
+  ],
+  "priority": 3,
+  "status": "open",
+  "title": "BeadsWatcher run fails preflight: minimax/MiniMax-M2.7 model_not_found",
+  "type": "bug",
+  "updated_at": "2026-10-14T21:03:56.490045Z"
+}

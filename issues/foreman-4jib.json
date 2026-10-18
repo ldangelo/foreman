@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-20T15:08:08.652335Z",
+  "close_reason": "done",
+  "created": "2026-09-03T03:49:50.029370Z",
+  "description": "Add MCP server tools for updating existing tasks. Support operations like changing task status, priority, assignee, and description via the MCP interface for programmatic task management.",
+  "id": "foreman-4jib",
+  "labels": [],
+  "priority": 0,
+  "status": "closed",
+  "title": "MCP tool update tasks",
+  "type": "task",
+  "updated_at": "2026-09-20T15:08:08.652480Z"
+}

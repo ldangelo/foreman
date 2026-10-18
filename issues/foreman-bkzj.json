@@ -1,0 +1,28 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-10T02:44:31.250309Z",
+  "close_reason": "done",
+  "created": "2026-09-03T17:42:45.748314Z",
+  "description": "Test :global.trans locking",
+  "id": "foreman-bkzj",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-03T17:58:48Z"
+    },
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-03T19:08:11Z"
+    }
+  ],
+  "priority": 0,
+  "status": "closed",
+  "title": "Global trans test 6",
+  "type": "task",
+  "updated_at": "2026-09-10T02:44:31.250448Z"
+}

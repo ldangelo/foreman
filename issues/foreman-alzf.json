@@ -1,0 +1,14 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-10-05T13:55:44.042821Z",
+  "description": "Source: docs/PRD/PRD-2026-72f477ca-foreman-beads-epic-execution.md (v1.0.1), docs/TRD/TRD-2026-72f477ca-foreman-beads-epic-execution.md (v1.0.2). Foreman-side scope only (TRD-002..TRD-007); TRD-001 is an ensemble-repo task tracked separately per the TRD's Cross-Repo Coordination section.",
+  "id": "foreman-alzf",
+  "labels": [],
+  "priority": 2,
+  "status": "open",
+  "title": "[trd:trd-foreman-beads-epic-execution]: Foreman Auto-Execution of implement-trd-beads-Scaffolded Epic Trees",
+  "type": "epic",
+  "updated_at": "2026-10-05T13:55:44.042821Z"
+}

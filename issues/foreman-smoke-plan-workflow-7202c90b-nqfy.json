@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-09T18:12:51.799525Z",
+  "close_reason": "closed by operator: superseded by foreman-l3kd (the active plan bead)",
+  "created": "2026-08-08T22:12:36.514414Z",
+  "description": "End-to-end smoke test for the plan workflow at commit 7202c90b. Verify that:\n\n- Foreman plan task (task_type=plan) is approved and dispatched\n- RunExecutor.claim succeeds via Beads adapter\n- Phase 1 (create-prd) runs /skill:ensemble-full-create-prd --foreman\n  with deterministic planning.prd_path as requiredFile gate\n- Phase 2 (create-trd) runs /skill:ensemble-full-create-trd --foreman\n  only after the PRD exists\n- Draft PRD and Draft TRD appear at their planned paths under docs/\n  with matching correlation_id and slug\n- Both documents are Status: Draft (not interactive)\n\nNon-goals:\n- Plan workflow code changes\n- Task-provider wiring changes\n",
+  "id": "foreman-smoke-plan-workflow-7202c90b-nqfy",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Plan workflow end-to-end smoke 7202c90b",
+  "type": "plan",
+  "updated_at": "2026-08-09T18:12:51.799624Z"
+}

@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-s4kk"
+  ],
+  "blocks": [
+    "foreman-03wi",
+    "foreman-btpo"
+  ],
+  "created": "2026-10-16T00:05:25.898168Z",
+  "description": "## Task: TRD-009\nTRD Reference: docs/TRD/TRD-2026-44b49f94-beads-watcher-model-preflight.md#trd-009\nPRD Reference: docs/PRD/PRD-2026-44b49f94-beads-watcher-model-preflight.md#req-008\n\n--- PRD Context ---\n**Requirement REQ-008**: Bead types outside the dispatch-gated set are explicitly triaged\nBead types outside the dispatch-gated set are explicitly triaged Priority: Should\n\n**Acceptance Criteria:**\n- AC-008-1: Given the full set of bead types the tracker can produce | When dispatch eligibility is evaluated | Then each type is either mapped or named in a documented not-applicable category\nSatisfies: REQ-008\nPRD ACs: AC-008-1\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-008",
+  "id": "foreman-95pt",
+  "labels": [
+    "foreman-exec"
+  ],
+  "priority": 2,
+  "status": "open",
+  "title": "[trd:trd-2026-44b49f94-beads-watcher-model-preflight:task:TRD-009] - [ ] **TRD-009**: Derive the mapped/unmapped bead-type report from `Catalog.type_to_workflow_map/0` and surface it where an operator will look; adding a `task_types:` entry must change the report with no second edit. (2h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

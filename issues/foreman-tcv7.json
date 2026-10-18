@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-fbnf"
+  ],
+  "blocks": [
+    "foreman-ux4i"
+  ],
+  "closed_at": "2026-08-11T22:28:21.152689Z",
+  "close_reason": "TRD-003-TEST complete: commit 2f5d2412 on slices/go-elixir-cqrs adds beads_adapter_create_test.exs with 23 tests across happy path / pre-emptive validation (incl. missing-five-keys regression + exact Map.keys(payload) assertion) / registry resolution failures / br response failures (AC-020-1, AC-021-1, AC-021-3, AC-026-2, AC-026-3)",
+  "created": "2026-08-11T14:16:21.391034Z",
+  "description": "## Test Task: TRD-003-TEST\nTRD Reference: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-003-test\nPRD Reference: docs/PRD/PRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#req-020\nVerifies Task: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-003\nVerifies: TRD-003\nSatisfies: REQ-020\nPRD ACs Proven: AC-020-1, AC-021-1, AC-021-3, AC-026-2, AC-026-3\nProof of requirement: \nTarget Files: packages/foreman_server/test/foreman_server/task_providers/beads_adapter_create_test.exs\nActions:\n\nTest AC:\n\nDependencies: TRD-016-TASK",
+  "id": "foreman-tcv7",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-81315f37-atomic-beads-task-create-and-watcher:task:TRD-003-TEST] TRD-003-TEST — Comprehensive `BeadsAdapter.create/2` test suite covering the canonical seven-key attrs shape (see Architecture Decision #12). The boundary under test is `BrRunner.cmd/3` (the only public API on `ForemanServer.TaskProviders.BrRunner` per `br_runner.ex:28-30`); `BrRunner.run/1` does NOT exist and is NEVER asserted against. Argv construction is delegated to `SystemBrRunner` and is covered by TRD-016-TEST…",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

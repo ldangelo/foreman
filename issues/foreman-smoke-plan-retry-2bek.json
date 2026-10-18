@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-09T19:19:41.831543Z",
+  "close_reason": "done",
+  "created": "2026-08-09T19:16:34.564374Z",
+  "description": "Smoke test of plan workflow with extended failure policy timeout (600s). Verifies create-prd + create-trd phases complete with planning artifacts.",
+  "id": "foreman-smoke-plan-retry-2bek",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Smoke test plan workflow phase retry",
+  "type": "plan",
+  "updated_at": "2026-08-09T19:19:41.831640Z"
+}

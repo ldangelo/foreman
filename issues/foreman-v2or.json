@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-09-02T16:58:31.630104Z",
+  "description": "Ensemble project registered but task_provider not configured. Fix: update ensemble project with --task-provider beads --task-provider-database-path /Users/ldangelo/Development/Sunstone/ensemble/.beads/beads.db",
+  "id": "foreman-v2or",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-15T22:11:18Z"
+    }
+  ],
+  "priority": 0,
+  "status": "deferred",
+  "title": "Bug: Ensemble beads config missing database_path",
+  "type": "bug",
+  "updated_at": "2026-09-16T20:47:30.115052Z"
+}

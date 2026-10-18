@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-1uh"
+  ],
+  "blocks": [
+    "foreman-4nl",
+    "foreman-r5o"
+  ],
+  "closed_at": "2026-08-06T21:58:47.572070Z",
+  "close_reason": "Registry: route/2 returns {:ok, provider} by transition+routing_key; available?/0 filtering at register; contract_version_mismatch rejection at registration",
+  "created": "2026-08-06T19:18:41.880795Z",
+  "description": "## Task: TRD-021\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-021\nPRD Reference: #req-002\nSatisfies: REQ-002\nPRD ACs: AC-002-2, AC-002-3\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-020",
+  "id": "foreman-o7d",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-021] Implement Registry capability routing + contract-version check: `route/2` (transition_atom, routing_key) returns `{:ok, provider}`; `available?/0` filtering per AC-004-2; `contract_version` accepted-range check against `Application.get_env(:foreman_server, :task_provider, [])[:accepted_contract_versions]` returns `{:error, :contract_version_mismatch}` at registration; both `:claim` (RunExecutor-driven) and `:reopen` (BootReconci...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

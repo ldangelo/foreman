@@ -1,0 +1,25 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-03tl",
+    "foreman-3unu",
+    "foreman-7dps"
+  ],
+  "blocks": [
+    "foreman-3jyn",
+    "foreman-7eju",
+    "foreman-ajz6",
+    "foreman-rg5q"
+  ],
+  "closed_at": "2026-08-11T22:48:01.259759Z",
+  "close_reason": "TRD-007-TASK complete: two-stage finalization hook in Actor.do_dispatch/4 implemented. 118 tests passing (actor + registry + beads_adapter), 6 architecture tests passing (no direct EventStore calls). Telemetry events [:foreman_server, :task_provider, :beads, :create, :skipped_watcher_import] and [:create, :failure] registered. Commit f1de0e81 on slices/go-elixir-cqrs.",
+  "created": "2026-08-11T14:16:22.119240Z",
+  "description": "## Task: TRD-007-TASK\nTRD Reference: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-007-task\nPRD Reference: docs/PRD/PRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#req-020\nSatisfies: REQ-020\nPRD ACs: AC-020-1, AC-020-4, AC-020-5, AC-020-6\nTarget File: packages/foreman_server/lib/foreman_server/aggregate/actor.ex\nActions:\n1. Refactor `do_dispatch/4` to call `handle_command/2` first (stage 1); the existing `event_spec` becomes the stage-1 event spec.\n2. Add the per-project gate after stage 1; branch into stage 2, watcher-import branch, or direct stage 4.\n3. Implement stage 2 with in-flight cache lookup; on `BeadsAdapter.create/2` error return the error from `do_dispatch/4` (no `normalize_to_event_data`, no append).\n4. Implement stage 3 with command-payload enrichment; verify the aggregate emits the enriched event.\n5. Implement stage 4 with `normalize_to_event_data` + the existing Actor↔CommandRouter append/ack protocol (`send CommandRouter, {:append, aggregate_id, [event_data], expected_version, ref, self()}` → `receive {:append_ok, ^ref, count, append_latency_ms}` → `commit_event/3` which calls `aggregate.apply_event/2` and bumps `state.version`); clear the cache on terminal success. The Actor NEVER calls `EventStore.append_to_stream/3` directly (architecture test enforces this).\n6. Emit `[:foreman_server, :task_provider, :beads, :create, :skipped_watcher_import]` for the watcher-import branch with `command_id`, `bead_id`, `task_id`, `project_id`.\nImplementation AC:\n\nDependencies: TRD-003-TASK, TRD-005-TASK, TRD-006-TASK",
+  "id": "foreman-holp",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-81315f37-atomic-beads-task-create-and-watcher:task:TRD-007-TASK] TRD-007-TASK — Insert two-stage finalization hook in `do_dispatch/4` (between `aggregate.handle_command/2` returning `{:ok, event_spec}` and the existing Actor↔CommandRouter append/ack protocol). Stage 1: call `aggregate.handle_command/2` with the original command. Per-project gate: if `cmd.payload.external_id` is `nil` AND `BeadsAdapter.capabilities().supports` has `:create` AND `state.in_flight_beads[cmd.command_id…",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

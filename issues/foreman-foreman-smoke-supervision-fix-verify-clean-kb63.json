@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-09T18:12:51.513870Z",
+  "close_reason": "closed by operator: superseded by foreman-l3kd (the active plan bead)",
+  "created": "2026-08-08T22:39:24.602837Z",
+  "description": "Truthful verification: clean controller workspace, JsonSchemaCache in supervision tree (commit 9df62ed7), claim fix in BeadsAdapter (commit 6bd1182a). RunExecutor should advance from claim to workflow phases.",
+  "id": "foreman-foreman-smoke-supervision-fix-verify-clean-kb63",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Plan workflow end-to-end smoke (post-supervision-tree-fix verify, clean workspace)",
+  "type": "plan",
+  "updated_at": "2026-08-09T18:12:51.513973Z"
+}

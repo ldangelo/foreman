@@ -1,0 +1,24 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-thjd"
+  ],
+  "blocks": [
+    "foreman-1rd3",
+    "foreman-3muw",
+    "foreman-rpyx",
+    "foreman-sjj4",
+    "foreman-xp62"
+  ],
+  "closed_at": "2026-08-30T15:20:16.492749Z",
+  "close_reason": "Landed in e7f89e82 (TRD-2026-d306444f PR 1)",
+  "created": "2026-08-30T15:08:46.707657Z",
+  "description": "Delete gated_phase?/1 and the requiredFile raise clause at interpreter.ex:404-408. DELETION, not deprecation — the PRD excludes this mechanism by Non-Goal. Acceptance: a workflow whose phase 0 defers and whose phase 1 declares requiredFile: loads successfully, and no definition or call site of gated_phase? remains. (1h)",
+  "id": "foreman-ke8j",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "TRD-002: Delete the directory-conditioned refusal: gated_phase?/1 and the requiredFile raise",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

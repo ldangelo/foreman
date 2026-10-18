@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-1jgf"
+  ],
+  "blocks": [
+    "foreman-eg6v"
+  ],
+  "closed_at": "2026-09-13T15:05:48.758024Z",
+  "close_reason": "done",
+  "created": "2026-09-12T21:24:01.195370Z",
+  "description": "## Test Task: TRD-018-TEST\nTRD Reference: docs/TRD/TRD-2026-d99cd90d-beads-primary-task-interface.md#trd-018-test\nPRD Reference: docs/PRD/PRD-2026-d99cd90d-beads-primary-task-interface.md#req-006\n\n--- PRD Context ---\n**Requirement REQ-006**: Remove All `task.*` Operator Commands; Keep `run.*` Commands\nRemove All `task.*` Operator Commands; Keep `run.*` Commands Priority: Must | Complexity: High [RISK: removes a currently-shipped, possibly-scripted CLI/API surface] | Depends on: REQ-003, REQ-004 `foreman task create`, `task approve`, `task retry`, and `task get` (the full `task.*` operator surface) are deleted from the CLI entirely — no special-cased guided error, no beads-replacement hint. Invoking any of them produces the CLI's standard \"unknown command\" error, identical to invoking any other nonexistent subcommand, with the CLI's existing exit code for that case. All `run.*` commands (`cancel`, `get`, `list`, `reset`, `remove`) are unaffected — they have no beads equivalent (worktrees, phases, runs are Foreman-internal concepts). Removal behavior: No custom migration message and no distinct exit code are introduced. Operators discover the beads-native replacement (`br create`, `br update --status open`, `br show`/`bv`) via `foreman doctor` and documentation, not via command-invocation error text. dispatches it, then the CLI's standard \"unknown command\" error fires (identical to any other nonexistent subcommand), and no task-lifecycle side effect occurs. dispatches it, then behavior is identical to today.\n\n**Acceptance Criteria:**\n- AC-006-1: Given an operator runs any `task.*` command | When the CLI\n- AC-006-2: Given an operator runs any `run.*` command | When the CLI\nVerifies Task: docs/TRD/TRD-2026-d99cd90d-beads-primary-task-interface.md#trd-018\nVerifies: TRD-018\nSatisfies: REQ-006\nPRD ACs Proven: AC-006-1, AC-006-2\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-018",
+  "id": "foreman-xu2u",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-d99cd90d-beads-primary-task-interface:task:TRD-018-TEST] - [ ] **TRD-018-TEST**: Test invoking any removed `task.*` command produces the CLI's standard \"unknown command\" error with no task-lifecycle side effect; `run.*` commands unaffected Validates PRD ACs: AC-006-1, AC-006-2 (1h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

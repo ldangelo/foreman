@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-21T20:01:41.583988Z",
+  "close_reason": "Fixed three root causes: temp-file cross-boot collision, GenServer.stop teardown timeout causing kill-escalation through Registry link, and BootReconciliation's broken private reimplementation of RunSlotsReset (missing FK retry, clobbered subscribers). Verified 5 consecutive full-suite runs clean including seed 1234.",
+  "created": "2026-09-21T17:09:18.189057Z",
+  "description": "AGENTS.md documents that `mix test` produces 38-43 failures on identical `--seed 1234` runs due to shared singleton GenServer state (ProjectionStore, TaskProvider.Registry, RunSlots) leaking across async/sync test boundaries.\n\nThis is documented as a known root-cause investigation in progress, but AGENTS.md explicitly states: 'A failing test is a failed build, full stop... Citing [the documented flakiness] to justify ignoring or waving off a new failure is a misuse of this section.'\n\nThe test suite MUST pass cleanly before any session is complete. This issue tracks the isolation bug fix:\n\n**Next steps:**\n1. Identify which test files share singleton state\n2. Implement per-file `setup :reset_singletons` for ~20-30 problematic files, OR\n3. Disable `async: true` on leaking test files, OR  \n4. Investigate async/sync interleaving of shared singletons and implement isolation fix\n\n**Verification:** After fix, `mix test --seed 1234` (repeated runs) must produce 0 failures consistently.",
+  "id": "foreman-k7uf",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Fix singleton-state-leak test flakiness (38-43 failures per AGENTS.md)",
+  "type": "bug",
+  "updated_at": "2026-09-21T20:01:41.584438Z"
+}

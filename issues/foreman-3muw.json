@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-ke8j"
+  ],
+  "blocks": [
+    "foreman-1rd3"
+  ],
+  "closed_at": "2026-08-30T15:20:17.111745Z",
+  "close_reason": "Landed in e7f89e82 (TRD-2026-d306444f PR 1)",
+  "created": "2026-08-30T15:08:47.055808Z",
+  "description": "run_executor.ex:1422-1426, run_executor.ex:1868-1872, plan_context.ex:120-124. After TRD-002 these comments claim a deleted guard proves a discovery gate is safe. Per AGENTS.md, when a previous design was wrong, say so plainly rather than quietly editing. (0.5h)",
+  "id": "foreman-3muw",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "TRD-004: Correct three stale comments citing validate_commit_deferral!/2 as a live guarantee",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

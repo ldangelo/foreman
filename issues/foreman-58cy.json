@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-14T18:03:01.010236Z",
+  "close_reason": "§5 verification complete: bef93684 fix verified via live parallel smoke (smoke-iso-1786730476-{1,2,3}) with 3 distinct TRDs, 3 distinct worktrees, .beads/ absent + clean git status in each",
+  "created": "2026-08-14T17:44:16.634560Z",
+  "description": "validates .beads/ exclusion in fresh phase worktree",
+  "id": "foreman-58cy",
+  "labels": [],
+  "priority": 3,
+  "status": "closed",
+  "title": "smoke §5 contract re-verify (3) 1786729456-3",
+  "type": "task",
+  "updated_at": "2026-08-14T18:03:01.013094Z"
+}

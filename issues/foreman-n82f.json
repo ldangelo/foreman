@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-pxai",
+    "foreman-sx5a"
+  ],
+  "closed_at": "2026-10-05T15:03:54.602610Z",
+  "close_reason": "Implemented: ImplementationContext gains optional bead_id field, resolved from task_projection.external_id via build/1's new bead_id_for/2 helper. Universal fail-loud scope confirmed with user: required (never silent nil) for every implement-trd-beads task regardless of origin, per the TRD's own 'no in-flight dependency on old command' compatibility note. Wired in command_gateway.ex's freeze_implementation_context/2. No operator-visible change yet (dispatch command unchanged until TRD-003); no doc updates needed.",
+  "created": "2026-10-05T13:55:58.819899Z",
+  "description": "[Satisfies REQ-003] Derive bead_id at approval time alongside trd_path/beads_database_path. Est: 3h. Implementation AC: bead_id populated for implement_trd_beads workflows; unresolvable bead_id fails loudly, never silent nil.",
+  "id": "foreman-n82f",
+  "labels": [],
+  "parent": "foreman-p94n",
+  "priority": 1,
+  "status": "closed",
+  "title": "TRD-002: Extend ImplementationContext with bead_id field (Option A)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

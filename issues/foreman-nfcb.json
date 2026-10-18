@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-17T00:22:30.597883Z",
+  "close_reason": "Stale pre-existing failure no longer reproduces on current HEAD. system_br_runner_test.exs already canonicalizes temp_dir via 'pwd -P' before composing the spaced absolute path; env SHELL=/bin/zsh mix test test/foreman_server/task_providers/system_br_runner_test.exs -\u003e Result: 10 passed.",
+  "created": "2026-08-09T00:38:35.988207Z",
+  "description": "Pre-existing test failure surfaced by pre-PR gate clean rebuild.\n\nFile: test/foreman_server/task_providers/system_br_runner_test.exs:64\nTest: 'absolute path with spaces passes through unchanged'\nSymptom: br CLI returns 'CONFIG_ERROR: Refusing configured database route with a\nsymlinked parent component' for paths under /var/folders/_9/...\n\nRoot cause: br CLI refuses to operate on a database path whose parent is a\nsymlink. On macOS /var/folders/_9/... is symlinked via /private/var/folders/...\nwhich trips this guard. Test fixture creates a temp directory under /tmp first\nthen moves the database to a path with spaces, but the parent components\ninherit symlinks through /var.\n\nProvenance: Test added by slice commit cc3431a1\n'test(foreman-e26): add SystemBrunner tests'. NOT in the Plan Feature Workflow\n8-commit delivery. Verified pre-existing via 'git stash': same failure on clean\nHEAD.\n\nImpact: 'mix test' exits nonzero (1 failure out of 1029 tests). Gate-blocking\nfor clean rebuild verification despite being unrelated to the delivery.\n\nPossible fixes:\n1. Configure test fixture to use a path under a real (non-symlinked) directory\n   like /var/folders/_9/pvt46w153qd3zk4gcrrplcxc0000gp/T/ resolved to its real path before creating the database.\n2. Patch br CLI to accept symlinked parent paths when running in test mode.\n3. Use System.fetch_env!/1 to resolve /var/folders to /private/var/folders\n   before composing the test path.\n\nReproduction: cd packages/foreman_server \u0026\u0026 MIX_ENV=test mix test\ntest/foreman_server/task_providers/system_br_runner_test.exs:64\n\nAcceptance: 'mix test' exits 0 on a clean rebuild from a fresh clone.",
+  "id": "foreman-nfcb",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Fix SystemBrunnerTest 'absolute path with spaces' pre-existing failure",
+  "type": "task",
+  "updated_at": "2026-08-17T00:22:30.598232Z"
+}

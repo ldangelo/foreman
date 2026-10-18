@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-ke8j"
+  ],
+  "blocks": [
+    "foreman-1rd3"
+  ],
+  "closed_at": "2026-08-30T15:20:16.846831Z",
+  "close_reason": "Landed in e7f89e82 (TRD-2026-d306444f PR 1)",
+  "created": "2026-08-30T15:08:46.941702Z",
+  "description": "REWRITE, NEVER DELETE. The existing tests assert the refusal TRD-002 removes; they must be changed to assert the manifest now loads. Deleting a test to make a change pass is prohibited. (1.5h)",
+  "id": "foreman-sjj4",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "TRD-003: Rewrite Interpreter tests asserting the deleted refusal to pin the new contract",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

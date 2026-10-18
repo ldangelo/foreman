@@ -1,0 +1,22 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-08-17T17:24:33.214007Z",
+  "description": "Add --foreman flag to ensemble skill invocations. When set, after each phase the skill auto-commits and auto-pushes the workspace branch.",
+  "id": "foreman-k0e5.4.1",
+  "labels": [],
+  "parent": "foreman-k0e5.4",
+  "comments": [
+    {
+      "text": "Implemented: ensemble-full-implement-trd SKILL.md modified in ~/SunStone/ensemble worktree (branch foreman-mode, pushed to origin). Changes: Phase 0 detects --foreman flag; Step 6 commits+pushes+prints FOREMAN_BRANCH/FOREMAN_SHA only at final sprint. git town propose skipped entirely in --foreman mode.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-17T18:17:38Z"
+    }
+  ],
+  "priority": 2,
+  "status": "deferred",
+  "title": "TRD-006: Skill-Based Phase Checkpointing",
+  "type": "task",
+  "updated_at": "2026-09-16T19:24:41.688969Z"
+}

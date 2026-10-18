@@ -1,0 +1,24 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-fal",
+    "foreman-hqp"
+  ],
+  "blocks": [
+    "foreman-2oz",
+    "foreman-exi",
+    "foreman-irb",
+    "foreman-r5o"
+  ],
+  "closed_at": "2026-08-07T01:57:54.921455Z",
+  "close_reason": "Implemented BeadsAdapter.reopen/3 support wiring (ALREADY_OPEN code map + reopened_issue schema validation) and added dedicated reopen tests with Registry startup under --no-start. Verified with mix compile, mix format --check-formatted, and DATABASE_URL=postgres://postgres:postgres@127.0.0.1:55432/foreman_test mix test --no-start ... =\u003e 31 tests, 0 failures.",
+  "created": "2026-08-06T19:18:41.671471Z",
+  "description": "## Task: TRD-016\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-016\nPRD Reference: #req-017\nSatisfies: REQ-017\nPRD ACs: AC-017-2, AC-009-5, AC-019-1\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-010, TRD-023",
+  "id": "foreman-sg8",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-016] Implement `ForemanServer.TaskProviders.BeadsAdapter.reopen/3`: invokes `br update --status open` with the transition-comment supplied by the caller (BootReconciliation supplies `\"foreman-run-reconciled\"`); non-already_closed errors route through CodeMap. **This callback exists on the adapter exclusively for BootReconciliation's AC-017-2 invocation; no other in-tree caller invokes it.** **AC-009-5 — consumed cached path**: the `d...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

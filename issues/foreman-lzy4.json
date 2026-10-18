@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-16T20:47:13.755408Z",
+  "close_reason": "live regression test confirmed foreman-fo3k fix",
+  "created": "2026-09-16T20:46:43.627834Z",
+  "description": "Confirming BeadsWatcher dispatches a NEW bead without a server restart, after fixing the stale-fd/inode-rotation bug.",
+  "id": "foreman-lzy4",
+  "labels": [],
+  "priority": 4,
+  "status": "closed",
+  "title": "Live regression test after fo3k fix",
+  "type": "bug",
+  "updated_at": "2026-09-16T20:47:13.755553Z"
+}

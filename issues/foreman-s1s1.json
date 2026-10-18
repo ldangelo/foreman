@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-20T15:10:32.851190Z",
+  "close_reason": "done",
+  "created": "2026-08-21T13:34:14.186873Z",
+  "description": "Update the project README.md so it accurately reflects the current state of the codebase. Reconcile documented architecture, commands, install steps, and feature lists with the actual code. Keep changes surgical and operator-facing.",
+  "id": "foreman-s1s1",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Update README.md to reflect current code state",
+  "type": "chore",
+  "updated_at": "2026-09-20T15:10:32.851330Z"
+}

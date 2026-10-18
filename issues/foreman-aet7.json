@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-16T20:17:20.726669Z",
+  "close_reason": "diagnostic test complete, run cancelled",
+  "created": "2026-09-16T20:07:41.242894Z",
+  "description": "Diagnostic test bead: confirm BeadsWatcher routes issue_type=feature to the prd workflow after wiring task_types: [feature].",
+  "id": "foreman-aet7",
+  "labels": [],
+  "priority": 3,
+  "status": "closed",
+  "title": "Test feature-type auto-dispatch to prd workflow",
+  "type": "feature",
+  "updated_at": "2026-09-16T20:17:20.726814Z"
+}

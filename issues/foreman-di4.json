@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-up8"
+  ],
+  "blocks": [
+    "foreman-cid"
+  ],
+  "closed_at": "2026-08-06T20:59:13.706487Z",
+  "close_reason": "Issue struct: all 11 fields round-trip; first-class slots distinct from metadata",
+  "created": "2026-08-06T19:17:49.587185Z",
+  "description": "## Test Task: TRD-002-TEST\nTRD Reference: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-002-test\nPRD Reference: #req-001\nVerifies Task: docs/TRD/TRD-2026-48f7b420-foreman-beads-task-provider.md#trd-002\nVerifies: TRD-002\nSatisfies: REQ-001\nPRD ACs Proven: AC-001-2, AC-019-5\nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-002",
+  "id": "foreman-di4",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-48f7b420-foreman-beads-task-provider:task:TRD-002-TEST] Issue struct tests: construct a fully-populated Issue with all 11 fields; assert the sensitive fields are explicit (not aliased into `metadata`); assert `metadata` does not contain keys that have a first-class slot",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

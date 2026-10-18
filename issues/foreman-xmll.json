@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-10-14T21:01:44.435075Z",
+  "close_reason": "done",
+  "created": "2026-10-14T21:00:48.905483Z",
+  "description": "Bug (docs): AGENTS.md says `br update \u003cbead-id\u003e --labels foreman-exec` includes a bead in Foreman dispatch. In br 0.7.4 `--labels` is an alias of `--set-labels` and REPLACES all labels.\n\nReproduce: br create -t task -l a,b \"x\"; br update \u003cid\u003e --labels foreman-exec; br show \u003cid\u003e --json -\u003e labels == [foreman-exec] only (a,b lost).\nFix: change AGENTS.md (BeadsWatcher label-gate \"Operator workflow\") and any docs/user-guide.md occurrence to `br update \u003cid\u003e --add-label foreman-exec`. grep for `--labels foreman-exec` across CLAUDE.md, AGENTS.md, README.md, docs/user-guide.md, docs/cli-reference.md.\n",
+  "id": "foreman-xmll",
+  "labels": [],
+  "priority": 3,
+  "status": "closed",
+  "title": "AGENTS.md: br update --labels replaces labels; use --add-label",
+  "type": "bug",
+  "updated_at": "2026-10-14T21:01:44.435411Z"
+}

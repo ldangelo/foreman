@@ -1,0 +1,39 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-53v",
+    "foreman-6py",
+    "foreman-9fv",
+    "foreman-ah3",
+    "foreman-aro",
+    "foreman-be5",
+    "foreman-c18",
+    "foreman-chj",
+    "foreman-dea",
+    "foreman-emb",
+    "foreman-fqq",
+    "foreman-iz2",
+    "foreman-juf",
+    "foreman-mcf",
+    "foreman-nck",
+    "foreman-q2l",
+    "foreman-rfs",
+    "foreman-u7i",
+    "foreman-u8w",
+    "foreman-vdx"
+  ],
+  "blocks": [
+    "foreman-tdf"
+  ],
+  "closed_at": "2026-08-19T19:31:43.698419Z",
+  "close_reason": "Code PR'd: https://github.com/ldangelo/foreman/pull/409",
+  "created": "2026-08-19T08:43:27.114624Z",
+  "description": "PR 2 of TRD: TRD-2026-4212be7e: Jido Agent Ecosystem Migration — Technical Requirements. Contains 20 tasks. Shippable state: Agent receives operator questions, publishes directives, and Foreman inbox reflects signal delivery — within configurable per-workflow timeouts",
+  "id": "foreman-wpt",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-4212be7e-jido-migration:pr:2] PR 2: Communication Infrastructure — Signal Bus, Operator, Agent↔Foreman",
+  "type": "feature",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-ux4i"
+  ],
+  "closed_at": "2026-08-11T21:54:03.111954Z",
+  "close_reason": "TRD-002-TEST complete: commit d63ed436 verifies :create in capabilities().supports with 10-entry list",
+  "created": "2026-08-11T14:11:51.639788Z",
+  "description": "## Test Task: TRD-002-TEST\nTRD Reference: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-002-test\nPRD Reference: docs/PRD/PRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#req-025\nVerifies Task: docs/TRD/TRD-2026-81315f37-atomic-beads-task-create-and-watcher.md#trd-002\nVerifies: TRD-002\nSatisfies: REQ-025\nPRD ACs Proven: AC-025-2\nProof of requirement: \nTarget Files: packages/foreman_server/test/foreman_server/task_providers/beads_adapter_test.exs\nActions:\n\nTest AC:\n\nDependencies: ",
+  "id": "foreman-3q2x",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-81315f37-atomic-beads-task-create-and-watcher:task:TRD-002-TEST] - [ ] **TRD-002-TEST**: Add a capabilities assertion in `beads_adapter_test.exs`: `assert :create in BeadsAdapter.capabilities().supports`; verify the 10-entry support list.",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

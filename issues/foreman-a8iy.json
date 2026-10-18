@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-08T21:27:56.130633Z",
+  "close_reason": "done",
+  "created": "2026-08-08T21:27:45.475710Z",
+  "description": "verify br auto-id",
+  "id": "foreman-a8iy",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "test id assignment",
+  "type": "plan",
+  "updated_at": "2026-08-08T21:27:56.130776Z"
+}

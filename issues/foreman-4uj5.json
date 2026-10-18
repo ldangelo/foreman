@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-18T21:20:16.131806Z",
+  "close_reason": "done",
+  "created": "2026-09-18T13:25:29.952991Z",
+  "description": "## Background\nforeman-1hy4 run-522fa06bd... failed phase 6 (coderabbit-review) with :worker_timeout at exactly the 30-minute mark (started 03:23:04, terminated 03:53:29; coderabbit-review agent itself completed cleanly at 03:52:58, ~31s before timeout fired).\n\n## Failure profile (already verified)\n- Actual code path: wait_for_worker_result/4 (run_executor.ex:1318-1344), specifically the deadline-check at line 1325: \"if deadline_ms != :infinity and System.system_time(:millisecond) \u003e= deadline_ms\" rejects late-arriving results.\n- This is NOT an activation timeout (line 1199 was edited by FIX 1 attempt — wrong target, reverted).\n- Phase 6 declares no timeout_minutes; phase_timeout_opts/1 returns [].\n\n## Source-of-truth precedence (FailurePolicy.resolve/2, agent_runtime/failure_policy.ex:9-15)\n1. Per-call opts\n2. :foreman_server, :agent_runtime, :failure_policies[task_type]\n3. :foreman_server, :agent_runtime, :default_timeout_ms\n4. @default_timeout_ms :infinity\n\nNo shipped config file (config.exs, dev.exs, prod.exs, test.exs) sets :default_timeout_ms or :failure_policies. So the resolved timeout_ms is :infinity at every precedence level — yet the runtime finite 30-min deadline was observed.\n\n## Hypotheses\n1. Application.put_env/3 at boot from runtime.exs not in checkout\n2. persistent_term set by earlier boot\n3. --config flag overriding shipped config\n4. Compiled BEAM differs from checkout (stale-binary trap per AGENTS.md §3)\n5. Some other code path bypasses FailurePolicy.resolve/2\n\n## Required investigation\n- Live IEx probe of running server (PID 31620): Application.get_env(:foreman_server, :agent_runtime), Application.get_all_env(:foreman_server), persistent_term sweep for any timeout_ms / failure_policies keys\n- Server was started with mix phx.server (not --name), so requires either restart with --name flag or adding a debug endpoint\n- Once source confirmed, reconcile AGENTS.md §3 claim (\"FailurePolicy default is :infinity\") against actual config path\n\n## Acceptance\n- 30-min ceiling source identified and documented\n- AGENTS.md §3 reconciled if claim turns out wrong\n- Either FailurePolicy precedence becomes canonical or override path documented\n- New test pins resolved policy at integration level so future divergence is caught",
+  "id": "foreman-4uj5",
+  "labels": [],
+  "priority": 1,
+  "status": "closed",
+  "title": "Investigate 30-min worker_timeout ceiling source",
+  "type": "bug",
+  "updated_at": "2026-09-18T21:20:16.131971Z"
+}

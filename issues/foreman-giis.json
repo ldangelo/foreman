@@ -1,0 +1,22 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-4v9y",
+    "foreman-75p0",
+    "foreman-ha5w",
+    "foreman-p6lq",
+    "foreman-s4e0"
+  ],
+  "closed_at": "2026-08-16T22:59:25.571329Z",
+  "close_reason": "jido_harness Integration Phase 1 complete: all 14 implementation tasks + verification tests closed; jido_harness suite 314/314 green on slices/go-elixir-cqrs.",
+  "created": "2026-08-16T18:23:01.332465Z",
+  "description": "Foreman implementation of PRD-2026-016 (refined to v1.1.0). Architecture Option B: add JidoHarnessAdapter as a new BackendAdapter against the existing ForemanServer.AgentRuntime (TRD-2026-6af02293). Vendor jido_harness as packages/jido_harness. Add claude provider, sessions, doctor integration, parity tests, telemetry events, FOREMAN_USE_JIDO_HARNESS flag. 5 PRs, 14 impl tasks, 13 test tasks, design readiness 4.5.\n\nSource PRD: docs/PRD/PRD-2026-016-jido-harness-integration.md (v1.1.0)\nSource TRD: docs/TRD/TRD-2026-8a1f3c2e-jido-harness-integration.md (v1.0.1)",
+  "id": "foreman-giis",
+  "labels": [],
+  "priority": 1,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration] jido_harness Integration — Phase 1",
+  "type": "epic",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

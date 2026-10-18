@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-17T00:21:04.391437Z",
+  "close_reason": "Added a literal fixture-backed project.update payload regression: packages/foreman_cli/cmd/foreman/testdata/project_update_payload.json plus TestProjectUpdatePayloadFixture in project_test.go. go test ./cmd/foreman -run TestProjectUpdate(PayloadFixture|Envelope|JSONOutput|IdempotencyKeyDerivation)$ passes.",
+  "created": "2026-08-09T21:37:52.999269Z",
+  "description": "",
+  "id": "foreman-test-update-fixture-7ofy",
+  "labels": [],
+  "priority": 1,
+  "status": "closed",
+  "title": "Test update payload fixture",
+  "type": "task",
+  "updated_at": "2026-08-17T00:21:04.391798Z"
+}

@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-18T15:10:11.475975Z",
+  "close_reason": "done",
+  "created": "2026-09-18T14:23:24.248517Z",
+  "description": "PR #513 (docs/PRD/PRD-2026-fe2a98dc-autopr-task-pr-summary.md + docs/TRD/TRD-2026-fe2a98dc-autopr-task-pr-summary.md) closed without implementation because run foreman-1x2k failed at phase 4 (refine-trd) on transient GitHub API error, before implement-trd ever ran.\n\nDesign specs remain valuable as investigation artifacts but should NOT ship to main without the implementation they describe.\n\nImplementation must:\n- Thread Task.title and Task.description into the AutoPR context map (currently only run_id, base_branch, artifact_path, head_branch, cwd).\n- Use Task.title as PR title (with phase prefix override? TBD)\n- Use Task.description as PR body\n- Per AGENTS.md: Foreman commits with fixed message, own author identity, --no-verify\n- Test with a real Task aggregate + an AutoPR call\n\nRe-dispatch via: br update foreman-1x2k --status=open (which triggers auto-approval and dispatch through BeadsWatcher per TRD-007). Or new bead if subject changed.\n\nThis is a SEPARATE bug from foreman-2jru (PhasePR per-phase title/push skip in phase_pr.ex). PR #513 covers AutoPR final-run PR title/body, not per-phase PR titles.",
+  "id": "foreman-djan",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "AutoPR PR title/description: actual implementation",
+  "type": "feature",
+  "updated_at": "2026-09-18T15:10:11.476141Z"
+}

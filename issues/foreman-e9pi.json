@@ -1,0 +1,27 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-1qz"
+  ],
+  "blocks": [
+    "foreman-vxc"
+  ],
+  "closed_at": "2026-08-07T23:12:08.971150Z",
+  "close_reason": "Retry exhaustion contract proven",
+  "created": "2026-08-07T18:19:28.163876Z",
+  "description": "## Synthesized Test Task: TRD-024-TEST-TEST-S1\nDerived from a nested test sub-item of TRD-024-TEST (no explicit TRD-NNN-TEST task existed).\nVerifies Task: TRD-024-TEST\nVerifies: TRD-024-TEST\nSatisfies: REQ-003\nTest objective: Assert: real `Aggregate.Actor` — start the actor with a deterministic `command_id` stream version, then append a successful event (advance stream version to N+1), then inject a sustained `wrong_expected_version` failure (e.g., disable the event store append or attach a stub that always returns `{:error, :wrong_expected_version}` to the append path), then dispatch a command that triggers the bounded retry path. After `@max_conflict_retries` (default 3) the actor returns `{:error, {:wrong_expected_version, current_version}}` where `current_version` matches the actor's stream version AT THE POINT OF RETRY EXHAUSTION (the value the actor already has in scope from its last `Aggregate.load/2` reload — verified by inspecting the actor's state via `:sys.get_state/1`).\nTarget Files: \nParent impl task: TRD-024-TEST",
+  "id": "foreman-e9pi",
+  "labels": [],
+  "comments": [
+    {
+      "text": "Tightened the existing real-actor retry-exhaustion test in test/foreman_server/ac1_aggregate_actor_test.exs so it now captures the live actor pid across all conflict retries and asserts :sys.get_state(actor_pid).version == 3 when Task.await returns {:error, {:wrong_expected_version, 3}}. Verified with: mix test test/foreman_server/ac1_aggregate_actor_test.exs:575. Evidence: the bounded retry path exhausted after four externally-forced BlockEvent appends, returned {:error, {:wrong_expected_version, 3}}, and the actor's internal version matched the last reloaded stream version at exhaustion.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-07T23:12:08Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-002184c6-projects-crud:task:TRD-024-TEST-TEST-S1] Assert: real `Aggregate.Actor` — start the actor with a deterministic `command_id` stream version, then append a successful event (advance stream version to N+1), then inject a sustained `wrong_expected_version` failure (e.g., disable the event store append or attach a stub that always returns `{:error, :wrong_expected_version}` to the append path), then dispatch a command that triggers the bounded retry path. After `@max_conflic...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

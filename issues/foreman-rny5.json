@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-31T14:25:56.649083Z",
+  "close_reason": "Fixed: from_br_envelope unwraps nested error envelopes; NOT_IN_WORKSPACE and WORKSPACE_NOT_FOUND added to CodeMap; 5 regression tests added",
+  "created": "2026-08-31T02:14:28.387007Z",
+  "description": "Original body did not survive the corruption and was never exported to issues.jsonl, so only the title is authoritative. Re-derive the defect from source before acting: BeadsAdapter's build_preflight_error path loses detail when `br` returns an error nested inside an outer envelope. Related open bead: foreman-ua14 (beads-adapter-envelope-shape-mismatch). Note there is a skill, `verify-bads-adapter-envelope-bugs`, warning that some issues in this area are ALREADY FIXED via fetch_value/2 guards — verify before dispatching.\n\nRECOVERED 2026-08-30 after SQLite b-tree corruption. This row existed only in the corrupt DB (never in issues.jsonl); title taken from a `br list` snapshot earlier in the same session. Body is a reconstruction, not the original.\n\n---\nRECOVERED 2026-08-30 after SQLite b-tree corruption in .beads/beads.db (pages 3383-3385 multiply-referenced). This issue's row sat on a destroyed page and did not survive `sqlite3 .recover`; body restored verbatim from the git-tracked issues.jsonl at 45ff4d78. Issue ID differs from the original.",
+  "id": "foreman-rny5",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "BeadsAdapter.build_preflight_error: lossy error parsing when br wraps errors in nested envelope",
+  "type": "bug",
+  "updated_at": "2026-08-31T14:25:56.649436Z"
+}

@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-14T17:49:46.009209Z",
+  "close_reason": "implemented",
+  "created": "2026-08-14T17:44:45.852703Z",
+  "description": "validates .beads/ exclusion in fresh phase worktree",
+  "id": "foreman-fc02",
+  "labels": [],
+  "comments": [
+    {
+      "text": "Implemented in f93971c3. Fixed bundled plan create-trd command; added smoke regression covering create-prd/create-trd byte-zero forwarding, requiredFile gates, and 600000ms timeouts. Validation: mix deps.get; mix test test/foreman_server/workflow/catalog_test.exs test/foreman_server/workflow/run_executor_command_test.exs test/foreman_server/agent_runtime/failure_policy_test.exs (48 tests, 0 failures); mix format --check-formatted. foreman init --force attempted and failed with HTTP 404 Not Found.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-14T17:49:46Z"
+    }
+  ],
+  "priority": 3,
+  "status": "closed",
+  "title": "smoke §5 contract re-verify (4) 1786729485-3",
+  "type": "task",
+  "updated_at": "2026-08-14T17:49:46.010168Z"
+}

@@ -1,0 +1,33 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-18n",
+    "foreman-26bu",
+    "foreman-6m5u",
+    "foreman-q7g"
+  ],
+  "closed_at": "2026-09-20T15:10:11.619517Z",
+  "close_reason": "done",
+  "created": "2026-09-03T04:10:11Z",
+  "description": "",
+  "id": "foreman-0ll",
+  "labels": [],
+  "comments": [
+    {
+      "text": "Blocked by immutable bead order: TRD-016 smoke test requires production implementations for ProjectController.show/2 (foreman-28e) and ProjectController.index/2 (foreman-t9o). Advisory requires those beads remain open until reached, so I cannot edit their scope while foreman-0ll is current. No code changes made; proceeding to next bead where dependencies allow.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-07T18:52:28Z"
+    },
+    {
+      "text": "Implemented focused live-server smoke coverage in packages/foreman_server/test/integration/project_read_routes_test.exs and fixed CommandController project/task serialization for the documented 201 envelope. Verified with: mix test test/integration/project_read_routes_test.exs test/foreman_server_web/controllers/command_controller_test.exs (8 tests, 0 failures). Evidence: GET /api/projects returned 200-empty then 200 with X-Total-Count=1, GET /api/projects/:id returned 200 and 404, unauthorized GET returned 401, POST /api/commands project.register returned 201 {status:\"accepted\", result:{project_id:...}}.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-07T22:14:41Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "2026-09-03T04:08:50.160114+00:00",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

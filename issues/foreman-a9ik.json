@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-31T15:43:02.394032Z",
+  "close_reason": "Empty placeholder task (title 'x').",
+  "created": "2026-08-31T13:59:04.015801Z",
+  "description": "",
+  "id": "foreman-a9ik",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "x",
+  "type": "task",
+  "updated_at": "2026-08-31T15:43:02.394216Z"
+}

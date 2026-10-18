@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-10T02:44:10.591990Z",
+  "close_reason": "done",
+  "created": "2026-09-01T17:47:08.913362Z",
+  "description": "Test v4",
+  "id": "foreman-l587",
+  "labels": [],
+  "comments": [
+    {
+      "text": "foreman-run-reconciled",
+      "author": "ldangelo",
+      "timestamp": "2026-09-01T17:55:25Z"
+    }
+  ],
+  "priority": 0,
+  "status": "closed",
+  "title": "Add stack_pr phase tag for stacked PRs v4",
+  "type": "feature",
+  "updated_at": "2026-09-10T02:44:10.592119Z"
+}

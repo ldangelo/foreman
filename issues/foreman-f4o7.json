@@ -1,0 +1,17 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [
+    "foreman-37x1"
+  ],
+  "created": "2026-10-05T13:56:15.436541Z",
+  "description": "[Satisfies REQ-011] No Foreman dependency; can run in parallel with TRD-004/TRD-005. Note: [Depends: TRD-001] is a cross-repo (ensemble) documentation-only reference per the TRD's Cross-Repo Coordination section, not enforced here. Est: 4h.",
+  "id": "foreman-f4o7",
+  "labels": [],
+  "parent": "foreman-2e5m",
+  "priority": 2,
+  "status": "open",
+  "title": "TRD-006a: Build fixture TRD + fixture beads DB (synthetic 3-bead tree)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

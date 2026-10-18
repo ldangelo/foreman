@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-5tal"
+  ],
+  "blocks": [
+    "foreman-w9us"
+  ],
+  "closed_at": "2026-09-13T16:10:40.161886Z",
+  "close_reason": "Added beads_watcher_lease_test.exs (new file): watcher boot_replay and a concurrent BeadsDbLease.with_lease holder (simulating a RunExecutor-dispatched br update) serialize through the real BeadsDbLease aggregate - proven via an Agent-ordered event log (agent mailbox serialization gives true cross-process temporal order) showing the runner only starts holding the lease after the watcher's pass fully released it, with the runner's attempt genuinely overlapping the watcher's still-in-flight dispatch window.",
+  "created": "2026-09-12T21:23:59.307277Z",
+  "description": "## Test Task: TRD-010-TEST\nTRD Reference: docs/TRD/TRD-2026-d99cd90d-beads-primary-task-interface.md#trd-010-test\nPRD Reference: docs/PRD/PRD-2026-d99cd90d-beads-primary-task-interface.md#req-004\n\n--- PRD Context ---\n**Requirement REQ-004**: Eventually-Consistent Watcher Catch-Up\nEventually-Consistent Watcher Catch-Up Priority: Must | Complexity: Medium | Depends on: REQ-003 Watcher downtime or lag delays, but never loses, a `draft -\u003e open` transition. This generalizes the watcher's existing full-replay-on-boot design (TRD-81315f37 §2.2.6) to the new status gate. `open`, when the watcher restarts, then its boot replay still creates and approves the corresponding task.\nVerifies Task: docs/TRD/TRD-2026-d99cd90d-beads-primary-task-interface.md#trd-010\nVerifies: TRD-010\nSatisfies: REQ-004\nPRD ACs Proven: \nProof of requirement: \nTarget Files: \nActions:\n\nTest AC:\n\nDependencies: TRD-010",
+  "id": "foreman-qwad",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-d99cd90d-beads-primary-task-interface:task:TRD-010-TEST] - [ ] **TRD-010-TEST**: Test watcher and a concurrent `RunExecutor`-dispatched `br update` serialize through the lease (no interleaved reads/writes) (2h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

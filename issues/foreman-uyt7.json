@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-dt49"
+  ],
+  "blocks": [
+    "foreman-6pmz",
+    "foreman-h8ef",
+    "foreman-w9us",
+    "foreman-wsvl"
+  ],
+  "closed_at": "2026-09-13T15:56:44.489916Z",
+  "close_reason": "trd_path extraction implemented: check_trd_path/3 gates implement-trd/implement-trd-beads workflows on agent_context.trd_path; missing/empty moves the bead to blocked via br update --transition-comment with the exact architecture §8.4 text (bead id substituted for \u003cid\u003e) and emits [:watcher, :trd_path_missing] telemetry, returning :skipped. Present trd_path flows into the task.create payload; non-trd-requiring workflows pass through with trd_path: nil untouched.",
+  "created": "2026-09-12T21:23:58.010365Z",
+  "description": "## Task: TRD-006\nTRD Reference: docs/TRD/TRD-2026-d99cd90d-beads-primary-task-interface.md#trd-006\nPRD Reference: docs/PRD/PRD-2026-d99cd90d-beads-primary-task-interface.md#req-007\n\n--- PRD Context ---\n**Requirement REQ-007**: `trd_path` Delivery via `agent_context`\n`trd_path` Delivery via `agent_context` Priority: Must | Complexity: Medium | Depends on: REQ-001, REQ-008 For workflows requiring `ImplementationContext` (`implement-trd`, `implement-trd-beads`), the watcher reads `trd_path` from the bead's `agent_context` JSON object (set via `br create --agent-context` / `br update --agent-context`) before creating+approving the task. Missing `trd_path` handling: When a workflow requires `trd_path` but it is absent or empty in `agent_context`, Foreman does not create a task. Instead, it emits a distinct telemetry outcome and optionally writes a comment to the bead. Ratified default: Foreman moves the bead to `blocked` with a transition comment naming the missing field, so the gap is immediately visible in `br show` / `bv --robot-triage`; the operator re-runs `br update \u003cid\u003e --agent-context '{\"trd_path\":\"...\"}' --status open` to retry. `agent_context.trd_path` is a non-empty string, when the watcher dispatches, then `trd_path` flows into the task exactly as `foreman task create --trd-path` does today. from `agent_context`, when the watcher processes the `open` transition, then no task is created; the bead is moved to `blocked` with a transition comment explaining the missing `trd_path` (operator-visible in `br show`/`bv --robot-triage`); an internal telemetry event is emitted.\nSatisfies: REQ-007\nPRD ACs: \nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-005",
+  "id": "foreman-uyt7",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-d99cd90d-beads-primary-task-interface:task:TRD-006] - [ ] **TRD-006**: Implement `trd_path` extraction from `agent_context`; missing/empty when required moves the bead to `blocked` + transition comment (exact text per architecture §8.4) (3h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

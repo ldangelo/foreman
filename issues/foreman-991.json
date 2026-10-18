@@ -1,0 +1,33 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-1o6",
+    "foreman-35z",
+    "foreman-36c",
+    "foreman-5j0",
+    "foreman-8me",
+    "foreman-9xw",
+    "foreman-brm",
+    "foreman-fjy",
+    "foreman-hvl",
+    "foreman-m27",
+    "foreman-mkp",
+    "foreman-si9",
+    "foreman-vdm",
+    "foreman-zl3"
+  ],
+  "blocks": [
+    "foreman-yr1"
+  ],
+  "closed_at": "2026-08-08T03:14:03.693559Z",
+  "close_reason": "Phase 4 complete: Go CLI project create/get/update/delete/list commands, JSON/NDJSON/table formats, include-archived, help, and exit codes 0-5 are covered by passing go test ./...; live Phoenix smoke exercised create/get/update/list/delete and archived NDJSON output.",
+  "created": "2026-08-07T18:16:21.910943Z",
+  "description": "PR 4 of TRD: TRD: Project CRUD — HTTP Resource Read + Command-Gateway Mutations. Contains 14 tasks. Shippable state: `foreman project {create,get,update,delete,list}` all run end-to-end against a running server; exit codes 0/1/2/3/4/5 are documented and exercised; `foreman project list` defaults to a table with columns `ID, PATH, ARCHIVED, REGISTERED, VERSION`, accepts `--include-archived` and `--format=json|ndjson`; user guide and CLI reference reflect the new surface.",
+  "id": "foreman-991",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-002184c6-projects-crud:pr:4] PR 4: Go CLI, Exit Codes, Docs",
+  "type": "feature",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

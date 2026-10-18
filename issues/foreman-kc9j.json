@@ -1,0 +1,32 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-5aa"
+  ],
+  "blocks": [
+    "foreman-vxc"
+  ],
+  "closed_at": "2026-08-07T21:25:34.598683Z",
+  "close_reason": "done",
+  "created": "2026-08-07T18:19:27.804408Z",
+  "description": "## Synthesized Test Task: TRD-011-TEST-S1\nDerived from a nested test sub-item of TRD-011 (no explicit TRD-NNN-TEST task existed).\nVerifies Task: TRD-011\nVerifies: TRD-011\nSatisfies: REQ-004\nTest objective: Given the test contract enumerates the run aggregate's terminal states (from `run.ex`), when the test runs, then for every non-terminal state the archive is rejected (the active-run check is \"are there reservations?\", not \"are runs running?\" — reservations are released by the reconciler when runs terminate).\nTarget Files: \nParent impl task: TRD-011",
+  "id": "foreman-kc9j",
+  "labels": [],
+  "comments": [
+    {
+      "text": "Focused non-terminal archive rejection coverage is present and passing; see latest comment for evidence.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-07T21:25:34Z"
+    },
+    {
+      "text": "Focused verification passed for TRD-011-TEST-S1. packages/foreman_server/test/foreman_server/aggregates/project_test.exs covers archive rejection for every non-terminal run status while reservations remain via the \"rejects archive for every non-terminal run status while reservations remain\" case. Evidence: mix test test/foreman_server/aggregates/project_test.exs",
+      "author": "ldangelo",
+      "timestamp": "2026-08-07T21:25:34Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-002184c6-projects-crud:task:TRD-011-TEST-S1] Given the test contract enumerates the run aggregate's terminal states (from `run.ex`), when the test runs, then for every non-terminal state the archive is rejected (the active-run check is \"are there reservations?\", not \"are runs running?\" — reservations are released by the reconciler when runs terminate).",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

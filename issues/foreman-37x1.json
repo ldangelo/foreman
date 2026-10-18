@@ -1,0 +1,21 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-f4o7",
+    "foreman-jvpp",
+    "foreman-ne11"
+  ],
+  "blocks": [
+    "foreman-26x9"
+  ],
+  "created": "2026-10-05T13:56:15.776490Z",
+  "description": "[Satisfies REQ-011] [Depends: TRD-006a, TRD-004, TRD-005] RISK: MEDIUM - harness wiring is the largest remaining unknown. Est: 4h.",
+  "id": "foreman-37x1",
+  "labels": [],
+  "parent": "foreman-2e5m",
+  "priority": 1,
+  "status": "open",
+  "title": "TRD-006b: Wire test Foreman instance against TRD-006a fixtures, exercise full chain e2e",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

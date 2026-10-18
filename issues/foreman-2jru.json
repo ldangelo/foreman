@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-09-18T14:08:32.295514Z",
+  "close_reason": "done",
+  "created": "2026-09-18T13:47:09.551703Z",
+  "description": "## Bug (deterministic, not intermittent)\n\n`PhasePR.create_or_reuse/1` (phase_pr.ex:152-167) `with` chain short-circuits when matching OPEN PR found, skipping `push_head` entirely:\n\n```elixir\nwith ...matching_pr(open)...  # finds existing PR for same base/head\n     matching_pr(closed)...  # never reached\n     push_head...            # NEVER REACHED on reuse path\n```\n\n**Every workflow with 2+`stack_pr: true` phases hits this on every run.** Current offender: `prd.yaml` declares `stack_pr: true` on 3 phases (refine-prd, refine-trd, implement-trd).\n\n## Concrete evidence (foreman-1hy4 / run-522fa06b...)\n\n- Phase 2 (refine-prd): stack_pr=true → push_head fires → PR #512 created with phase 1+2 cumulative diff (1 file, +409)\n- Phase 4 (refine-trd): stack_pr=true → matching open PR found → push_head SKIPPED → phase_pr recorded status=existing → diff STILL shows only 2 commits (+409)\n- Phase 5 (implement-trd): same path → push_head SKIPPED → phase_pr recorded status=existing\n- Run failed at phase 6 (coderabbit-review), so finalize_run/1's AutoPR.maybe_create_pr/1 (different path, git push -u origin) ALSO never fired\n- Result: PR #512 stuck at 1-file diff despite phase_prs claiming PR records for phases 2/4/5 and 5 actual commits on local branch\n\n## Impact\n\n- Every prd.yaml run delivers 1 PR worth of diff instead of cumulative 5+ PR worth\n- Operators reading run projection see \"phase recorded PR\" and assume push succeeded (plausible-looking success, AGENTS.md §3 class)\n- until I manually `git push` the missing commits, PRs look like single-phase work\n- Silent: no log line, no error, no event records failure\n\n## Fix shape\n\nEither:\n1. Call `push_head` unconditionally before matching check (commits_ahead \u003e 0 vs origin)\n2. Call `push_head` whenever matching_pr found AND local HEAD differs from PR's recorded head SHA\n3. Reorder `with` chain so push_head runs first, then matching/check/record\n\nRecommend option 1 — push unconditionally forces idempotency, if remote already has the commits, push is no-op, if behind, fixes silently-stale PR.\n\n## Acceptance\n\n- New test: phase_pr_test with 3 sequential stack_pr phases, asserts push_head fires 3 times and remote branch carries all 3 phases' commits\n- Test verifies PR diff at end matches cumulative 3-phase work, not just first\n- Edge case: no-op push when remote already matches\n- Edge case: forced push vs history rewrite (we use --force-with-lease?)\n- This rule needs to also document the \"plausible-looking success\" failure mode in PhasePR doc\n\n## Priority\n\n**P0 / P1** — every multi-phase stack_pr workflow hits this; the projection misleads operators into believing the PR is correct; rescue requires manual git push",
+  "id": "foreman-2jru",
+  "labels": [],
+  "priority": 1,
+  "status": "closed",
+  "title": "BUG: stack_pr silently skips push_head on subsequent phase matches",
+  "type": "bug",
+  "updated_at": "2026-09-18T14:08:32.295703Z"
+}

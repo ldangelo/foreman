@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-3db"
+  ],
+  "blocks": [
+    "foreman-qe1"
+  ],
+  "closed_at": "2026-08-17T00:06:10.179610Z",
+  "close_reason": "TRD-006-TEST-S1 verified: admission_facade_bypass_test.exs scans lib/**/*.ex and allows direct CommandRouter.dispatch_run_start callsites only in RunAdmission and CommandRouter; positive-control callsite asserted.",
+  "created": "2026-08-07T18:19:26.997346Z",
+  "description": "## Synthesized Test Task: TRD-006-TEST-S1\nDerived from a nested test sub-item of TRD-006 (no explicit TRD-NNN-TEST task existed).\nVerifies Task: TRD-006\nVerifies: TRD-006\nSatisfies: REQ-004\nTest objective: Given the admission-facade-bypass architecture test (`event_store_web_enforcement_test.exs` or a sibling `admission_facade_enforcement_test.exs`), when it scans `lib/foreman_server/aggregates/`, `lib/foreman_server/workflow/`, `lib/foreman_server_web/`, and any other caller modules, then a direct call to `CommandRouter.dispatch_run_start/2` (other than from `ForemanServer.RunAdmission`) fails the test. The allowlist contains only `run_admission.ex`.\nTarget Files: \nParent impl task: TRD-006",
+  "id": "foreman-58j",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-002184c6-projects-crud:task:TRD-006-TEST-S1] Given the admission-facade-bypass architecture test (`event_store_web_enforcement_test.exs` or a sibling `admission_facade_enforcement_test.exs`), when it scans `lib/foreman_server/aggregates/`, `lib/foreman_server/workflow/`, `lib/foreman_server_web/`, and any other caller modules, then a direct call to `CommandRouter.dispatch_run_start/2` (other than from `ForemanServer.RunAdmission`) fails the test. The allowlist contains only `run...",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

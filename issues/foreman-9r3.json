@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-21T17:46:49.964258Z",
+  "close_reason": "README.md aligned with current package layout (foreman_server, foreman_cli, jido_harness); duplicate Build \u0026 test section removed; agent-runtime example updated to JidoHarnessAdapter with link to adding-a-jido-harness-provider.md guide. Added scripts/test-readme-accuracy to fail loud on future README drift.",
+  "created": "2026-08-21T13:39:24.208367Z",
+  "description": "Update README.md to reflect the current state of the codebase. The current README references outdated paths (e.g., dist/), missing packages (jido_harness, foreman_cli), and may have stale content. Bring it in line with the actual codebase in /Users/ldangelo/Development/Fortium/foreman.jido-migration.",
+  "id": "foreman-9r3",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "Update the project README.md to reflect the current state of the code",
+  "type": "task",
+  "updated_at": "2026-08-21T17:46:49.964397Z"
+}

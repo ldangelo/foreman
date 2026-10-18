@@ -1,0 +1,27 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-rx0"
+  ],
+  "blocks": [
+    "foreman-qe1"
+  ],
+  "closed_at": "2026-08-08T00:23:52.636943Z",
+  "close_reason": "completed",
+  "created": "2026-08-07T18:19:27.250623Z",
+  "description": "## Synthesized Test Task: TRD-006-TEST-TEST-S3\nDerived from a nested test sub-item of TRD-006-TEST (no explicit TRD-NNN-TEST task existed).\nVerifies Task: TRD-006-TEST\nVerifies: TRD-006-TEST\nSatisfies: REQ-004\nTest objective: Assert: bypass test fails when a stub web module calls `RunAdmission.start/2` directly.\nTarget Files: \nParent impl task: TRD-006-TEST",
+  "id": "foreman-hig",
+  "labels": [],
+  "comments": [
+    {
+      "text": "Verified with mix test test/foreman_server/admission_facade_enforcement_test.exs in packages/foreman_server: 5 tests, 0 failures. The self-test for forbidden web-layer RunAdmission.start/2 direct calls still fails the bypass check as required.",
+      "author": "ldangelo",
+      "timestamp": "2026-08-08T00:23:52Z"
+    }
+  ],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-002184c6-projects-crud:task:TRD-006-TEST-TEST-S3] Assert: bypass test fails when a stub web module calls `RunAdmission.start/2` directly.",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-08-17T17:25:21.404037Z",
+  "description": "At run dispatch, verify the selected backend (e.g. pi) is reachable. If unreachable, do not start run, surface clear error to operator.",
+  "id": "foreman-k0e5.8.1",
+  "labels": [],
+  "parent": "foreman-k0e5.8",
+  "priority": 2,
+  "status": "deferred",
+  "title": "TRD-013: Backend Availability Check",
+  "type": "task",
+  "updated_at": "2026-09-16T19:24:36.464769Z"
+}

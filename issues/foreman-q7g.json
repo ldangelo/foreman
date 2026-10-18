@@ -1,0 +1,30 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-0ll",
+    "foreman-18n",
+    "foreman-26bu",
+    "foreman-28e",
+    "foreman-6m5u",
+    "foreman-f4nc",
+    "foreman-puk",
+    "foreman-pvce",
+    "foreman-rex",
+    "foreman-t9o",
+    "foreman-xrz0"
+  ],
+  "blocks": [
+    "foreman-yr1"
+  ],
+  "closed_at": "2026-08-08T03:13:57.249498Z",
+  "close_reason": "Phase 3 complete: authenticated project show/list endpoints return 404/401 correctly, enforce 1000-row cap, X-Total-Count, empty 200 responses, archive filtering, truncation metadata, and projection integration; focused controller and integration tests pass.",
+  "created": "2026-08-07T18:16:21.853580Z",
+  "description": "PR 3 of TRD: TRD: Project CRUD — HTTP Resource Read + Command-Gateway Mutations. Contains 6 tasks. Shippable state: `GET /api/projects/:id` returns the projection behind Bearer auth with `200 OK` or `404 not_found` / `401 unauthorized`; `GET /api/projects?include_archived=\u003cbool\u003e` returns the list with default hard cap 1000 and `X-Total-Count` header; empty list is `200 OK + {projects: []}` (NOT an error); `meta.truncated: true` is set when the cap is hit; all four list responses (`GET /:id`, `GET /`, the bearer-auth plug, and the existing `POST /api/commands`) are exercised end-to-end against a running server with both happy-path and failure cases.",
+  "id": "foreman-q7g",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-002184c6-projects-crud:pr:3] PR 3: HTTP Read Routes",
+  "type": "feature",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

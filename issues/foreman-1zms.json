@@ -1,0 +1,19 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-sx5a"
+  ],
+  "blocks": [
+    "foreman-fwq6"
+  ],
+  "created": "2026-10-05T13:56:17.137227Z",
+  "description": "[Satisfies REQ-012, REQ-013] [Depends: TRD-003] Est: 2h.",
+  "id": "foreman-1zms",
+  "labels": [],
+  "parent": "foreman-2e5m",
+  "priority": 2,
+  "status": "open",
+  "title": "TRD-007: Update AGENTS.md/user-guide.md/cli-reference.md; confirm PRD-2026-d3051d4b supersession note",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

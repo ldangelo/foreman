@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-08-17T17:25:00.860943Z",
+  "description": "On foreman run resume, reconnect to existing worktree, reload workflow snapshot from run projection, continue from last checkpoint.",
+  "id": "foreman-k0e5.6.2",
+  "labels": [],
+  "parent": "foreman-k0e5.6",
+  "priority": 2,
+  "status": "deferred",
+  "title": "TRD-010b: Run Recovery — Restart/Resume",
+  "type": "task",
+  "updated_at": "2026-09-16T19:24:38.552718Z"
+}

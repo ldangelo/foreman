@@ -1,0 +1,23 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-giis"
+  ],
+  "blocks": [
+    "foreman-03my",
+    "foreman-05uw",
+    "foreman-5p9j",
+    "foreman-trsl"
+  ],
+  "closed_at": "2026-08-16T22:59:25.390527Z",
+  "close_reason": "PR 5 epic complete: TRD-011/011-TEST (flag) + TRD-012/012-TEST (telemetry) + TRD-013/013-TEST (integration) + TRD-014/014-TEST (docs) closed.",
+  "created": "2026-08-16T18:24:51.874697Z",
+  "description": "PR 5: Backward Compatibility Flag, Telemetry, and Documentation\n\nShippable State: FOREMAN_USE_JIDO_HARNESS=false (default) routes through PiAdapter; FOREMAN_USE_JIDO_HARNESS=true routes through JidoHarnessAdapter; [:foreman, :dispatch, :run, :stop] and [:foreman, :dispatch, :provider, :check] telemetry events emit on every run; PRD-2026-016 is updated with the integration architecture and a new provider onboarding document is added.\n\nTasks in this PR: TRD-011, TRD-012, TRD-013, TRD-014, TRD-011-TEST, TRD-012-TEST, TRD-013-TEST, TRD-014-TEST",
+  "id": "foreman-75p0",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:jido-harness-integration:pr:5] PR 5: Backward Compatibility Flag, Telemetry, and Documentation",
+  "type": "story",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

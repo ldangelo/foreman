@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-14T17:09:41.323883Z",
+  "close_reason": "Implemented in b35d674a: restored bundled plan create-trd command, pinned catalog assertion, and covered byte-zero command forwarding with 600s policy.",
+  "created": "2026-08-14T17:03:34.154306Z",
+  "description": "",
+  "id": "foreman-mn66",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "pareto beads 1",
+  "type": "chore",
+  "updated_at": "2026-08-14T17:09:41.323983Z"
+}

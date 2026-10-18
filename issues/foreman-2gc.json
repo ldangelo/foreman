@@ -1,0 +1,20 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-3db"
+  ],
+  "blocks": [
+    "foreman-qe1"
+  ],
+  "closed_at": "2026-08-17T00:09:50.668066Z",
+  "close_reason": "TRD-006-TEST-S2 verified: admission_facade_enforcement_test.exs scans source for RunAdmission.start/* and fails any non-allowlisted caller; file -\u003e 6 passed.",
+  "created": "2026-08-07T18:19:27.074435Z",
+  "description": "## Synthesized Test Task: TRD-006-TEST-S2\nDerived from a nested test sub-item of TRD-006 (no explicit TRD-NNN-TEST task existed).\nVerifies Task: TRD-006\nVerifies: TRD-006\nSatisfies: REQ-004\nTest objective: Given the bypass test, when it scans the same set, then a direct call to `RunAdmission.start/2` from `lib/foreman_server_web/` also fails (the facade is server-internal; web must use `CommandGateway.dispatch_operator/2`).\nTarget Files: \nParent impl task: TRD-006",
+  "id": "foreman-2gc",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-002184c6-projects-crud:task:TRD-006-TEST-S2] Given the bypass test, when it scans the same set, then a direct call to `RunAdmission.start/2` from `lib/foreman_server_web/` also fails (the facade is server-internal; web must use `CommandGateway.dispatch_operator/2`).",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

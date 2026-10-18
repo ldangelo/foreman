@@ -1,0 +1,16 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "closed_at": "2026-08-15T15:07:22.706518Z",
+  "close_reason": "scaffold corrupted, recreating",
+  "created": "2026-08-15T15:06:16.845833Z",
+  "description": "PR 5 of TRD: TRD: Foreman MCP Work Ingress and Global Run-Slot Queue. Contains 14 tasks. Shippable state: MCP clients can list, read, and validate workflows, and — when writes are explicitly enabled — add, edit, and remove them. Manifests are emitted by a canonical serializer restricted to the exact YAML subset  parses, validated before any filesystem move, and installed by atomic rename. The five Task command handlers with zero production dispatch sites are removed from the write path while every  clause and codec entry is retained, so historical streams stay decodable.",
+  "id": "foreman-eful",
+  "labels": [],
+  "priority": 2,
+  "status": "closed",
+  "title": "[trd:trd-2026-0eac69b3-foreman-mcp-work-ingress-and-global-run-slot-queue:pr:5] PR 5: Workflow Catalog Management and Task Pruning",
+  "type": "feature",
+  "updated_at": "2026-08-15T15:07:22.706617Z"
+}

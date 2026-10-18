@@ -1,0 +1,22 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-l9d3"
+  ],
+  "blocks": [
+    "foreman-54zt",
+    "foreman-7uxo",
+    "foreman-btpo"
+  ],
+  "created": "2026-10-16T00:05:25.203842Z",
+  "description": "## Task: TRD-007\nTRD Reference: docs/TRD/TRD-2026-44b49f94-beads-watcher-model-preflight.md#trd-007\nPRD Reference: docs/PRD/PRD-2026-44b49f94-beads-watcher-model-preflight.md#req-005\n\n--- PRD Context ---\n**Requirement REQ-005**: Preflight failure evidence is complete without re-running\nPreflight failure evidence is complete without re-running Priority: Must\n\n**Acceptance Criteria:**\n- AC-005-1: Given a preflight failure | When the run is inspected afterward | Then the record contains the phase name, the declared model string exactly as written, the resolved provider, and the failure class\n- AC-005-2: Given a run that passed preflight | When inspected | Then the evidence shows which model each phase actually ran with, so a later mismatch can be attributed\n- AC-006-1: Given a phase declaring no model | When it runs | Then the model used comes from a precedence with one named winner, and that winner is recorded on the run\nSatisfies: REQ-005\nPRD ACs: AC-005-1, AC-005-2, AC-006-1\nTarget File: \nActions:\n\nImplementation AC:\n\nDependencies: TRD-002",
+  "id": "foreman-88us",
+  "labels": [
+    "foreman-exec"
+  ],
+  "priority": 2,
+  "status": "open",
+  "title": "[trd:trd-2026-44b49f94-beads-watcher-model-preflight:task:TRD-007] - [ ] **TRD-007**: Record per-phase model resolution plus workflow name and manifest source root on the run, at the single place that already holds both the declaration and the resolved provider (`phase_model/1`, `run_executor.ex:2025`). Log/run-state only unless OTD-2 decides otherwise; do not add an event for a diagnostic by default. (3h)",
+  "type": "task",
+  "updated_at": "2026-10-18T15:24:57Z"
+}

@@ -1,0 +1,18 @@
+{
+  "assignee": "",
+  "blocked_by": [
+    "foreman-7b8b",
+    "foreman-btpo",
+    "foreman-k9zf"
+  ],
+  "blocks": [],
+  "created": "2026-10-16T00:05:22.223529Z",
+  "description": "",
+  "id": "foreman-pfta",
+  "labels": [],
+  "priority": 2,
+  "status": "open",
+  "title": "[trd:trd-2026-44b49f94-beads-watcher-model-preflight] Implement TRD: TRD: Fix BeadsWatcher Preflight `:model_not_found` for `minimax/MiniMax-M2.7`",
+  "type": "epic",
+  "updated_at": "2026-10-18T15:24:57Z"
+}
