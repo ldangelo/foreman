@@ -831,11 +831,6 @@ defmodule ForemanServer.Workflow.Dispatcher do
       :ok
   end
 
-  # Releases the run's slot on ITS project's stream (`run_slots:<project_id>`). The project comes
-  # from the run projection, else the task that owns the run (a deleted run's projection can be
-  # gone). A run whose project cannot be resolved (legacy run, nil project) is warned about and
-  # left alone: nothing here may guess a stream, and the backstop sweep over every project stream
-  # (`RunLifecycleReconciler`) releases the slot later.
   # The run's Overwatch worker (the agent process) must not outlive the run.
   # `RunControl.cancel_agent/1` cannot be relied on: `RunExecutor.terminate/2`
   # clears the RunControl ETS table before the terminal event reaches this
@@ -859,6 +854,11 @@ defmodule ForemanServer.Workflow.Dispatcher do
     :ok
   end
 
+  # Releases the run's slot on ITS project's stream (`run_slots:<project_id>`). The project comes
+  # from the run projection, else the task that owns the run (a deleted run's projection can be
+  # gone). A run whose project cannot be resolved (legacy run, nil project) is warned about and
+  # left alone: nothing here may guess a stream, and the backstop sweep over every project stream
+  # (`RunLifecycleReconciler`) releases the slot later.
   defp terminate_slot(run_id, reason) do
     case resolve_run_project(run_id) do
       nil ->

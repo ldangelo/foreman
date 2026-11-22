@@ -177,12 +177,37 @@ defmodule ForemanServer.Overwatch.WorkerSupervisor do
 
     {stopped, unstopped} =
       Enum.reduce(pids, {[], []}, fn pid, {stopped, unstopped} ->
-        case DynamicSupervisor.terminate_child(__MODULE__, pid) do
-          :ok -> {[pid | stopped], unstopped}
-          {:error, _reason} -> if Process.alive?(pid), do: {stopped, [pid | unstopped]}, else: {[pid | stopped], unstopped}
+        case terminate_worker(pid) do
+          :ok ->
+            {[pid | stopped], unstopped}
+
+          {:error, _reason} ->
+            if Process.alive?(pid) do
+              {stopped, [pid | unstopped]}
+            else
+              {[pid | stopped], unstopped}
+            end
         end
       end)
 
-    %StopReport{run_id: run_id, stopped: Enum.reverse(stopped), unstopped: Enum.reverse(unstopped)}
+    %StopReport{
+      run_id: run_id,
+      stopped: Enum.reverse(stopped),
+      unstopped: Enum.reverse(unstopped)
+    }
+  end
+
+  # `DynamicSupervisor.terminate_child/2` exits when the supervisor process is
+  # not running, so it is resolved first — the same guard `terminate_loop/3`
+  # uses. Overwatch can be disabled in a deployment; a stop request must report
+  # the worker as not stopped instead of taking the caller down with it.
+  defp terminate_worker(pid) do
+    case Process.whereis(__MODULE__) do
+      nil ->
+        {:error, :not_running}
+
+      supervisor ->
+        DynamicSupervisor.terminate_child(supervisor, pid)
+    end
   end
 end
