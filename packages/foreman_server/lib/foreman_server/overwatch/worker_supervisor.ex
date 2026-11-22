@@ -34,6 +34,7 @@ defmodule ForemanServer.Overwatch.WorkerSupervisor do
   use DynamicSupervisor
 
   alias ForemanServer.Overwatch.LaunchWorker
+  alias ForemanServer.Overwatch.StopReport
 
   def start_link(opts \\ []) do
     case Keyword.get(opts, :name, __MODULE__) do
@@ -162,4 +163,26 @@ defmodule ForemanServer.Overwatch.WorkerSupervisor do
   end
 
   def list_pids_for_run(_), do: []
+
+  @doc """
+  Terminates every worker registered for `run_id`.
+
+  Returns a `StopReport` listing the pids that are no longer alive and the
+  pids that could not be stopped. Never raises: a worker that refuses to die
+  is reported, not retried forever.
+  """
+  @spec stop_run_workers(String.t()) :: StopReport.t()
+  def stop_run_workers(run_id) when is_binary(run_id) do
+    pids = list_pids_for_run(run_id)
+
+    {stopped, unstopped} =
+      Enum.reduce(pids, {[], []}, fn pid, {stopped, unstopped} ->
+        case DynamicSupervisor.terminate_child(__MODULE__, pid) do
+          :ok -> {[pid | stopped], unstopped}
+          {:error, _reason} -> if Process.alive?(pid), do: {stopped, [pid | unstopped]}, else: {[pid | stopped], unstopped}
+        end
+      end)
+
+    %StopReport{run_id: run_id, stopped: Enum.reverse(stopped), unstopped: Enum.reverse(unstopped)}
+  end
 end

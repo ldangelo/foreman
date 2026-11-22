@@ -68,6 +68,7 @@ defmodule ForemanServer.Workflow.Dispatcher do
   }
 
   alias ForemanServer.RunControl
+  alias ForemanServer.Overwatch.WorkerSupervisor
 
   @spec start_link(term()) :: GenServer.on_start()
   def start_link(init_arg \\ []) do
@@ -647,6 +648,7 @@ defmodule ForemanServer.Workflow.Dispatcher do
       if event_type in @agent_killing_terminal_event_types do
         RunControl.request(run_id, :cancel)
         RunControl.cancel_agent(run_id)
+        stop_run_workers_async(run_id, event_type)
       end
 
       if event_type == "RunDeleted", do: Worktree.clean_for_run(run_id)
@@ -692,6 +694,8 @@ defmodule ForemanServer.Workflow.Dispatcher do
             "ForemanServer.Workflow.Dispatcher: run.pause for #{run_id} had no active agent to cancel"
           )
       end
+
+      stop_run_workers_async(run_id, "RunPaused")
 
       terminate_lease(run_id, "run_paused")
       terminate_slot(run_id, "run_paused")
@@ -832,6 +836,29 @@ defmodule ForemanServer.Workflow.Dispatcher do
   # gone). A run whose project cannot be resolved (legacy run, nil project) is warned about and
   # left alone: nothing here may guess a stream, and the backstop sweep over every project stream
   # (`RunLifecycleReconciler`) releases the slot later.
+  # The run's Overwatch worker (the agent process) must not outlive the run.
+  # `RunControl.cancel_agent/1` cannot be relied on: `RunExecutor.terminate/2`
+  # clears the RunControl ETS table before the terminal event reaches this
+  # dispatcher, so the agent lookup finds nothing and the worker keeps running.
+  # Stopping the worker by pid is the only reliable kill path.
+  #
+  # The stop runs in a detached Task so a projection subscriber is never blocked
+  # on worker termination.
+  defp stop_run_workers_async(run_id, reason) do
+    Task.start(fn ->
+      report = WorkerSupervisor.stop_run_workers(run_id)
+
+      if report.unstopped != [] do
+        Logger.error(
+          "ForemanServer.Workflow.Dispatcher: could not stop #{length(report.unstopped)} worker(s) " <>
+            "for run #{run_id} after #{reason}: #{inspect(report.unstopped)}"
+        )
+      end
+    end)
+
+    :ok
+  end
+
   defp terminate_slot(run_id, reason) do
     case resolve_run_project(run_id) do
       nil ->
