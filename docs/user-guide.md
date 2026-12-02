@@ -363,7 +363,11 @@ lifecycle and steering, approvals, `threads/*` writes, memory, library,
 environment and secret writes, `/admin/*`. (Command types are refused by the command
 gateway itself, so the same rule covers every caller; other writes are refused
 before the controller. A `task.create` that asks for `auto_approve` is refused too:
-the approval it would issue is operator-only.) The seat token is not
+the approval it would issue is operator-only.) A seat therefore submits with
+`foreman run submit --auto-approve=false ...` (the task is created, not started),
+and an operator, with the operator token, starts it with
+`foreman task approve <task-id>` (see [`foreman task approve`](#foreman-task-approve)).
+The seat token is not
 accepted on `/mcp` or the browser dashboard, which take the operator token
 only.
 
@@ -1072,9 +1076,11 @@ description, a `task_type` (legacy classification field) and/or
 `workflow_type` (the workflow manifest selector), and — for ad-hoc
 work — a free-text `prompt`.
 
-`foreman task create`/`approve`/`get`/`retry` are REMOVED (TRD-018,
+`foreman task create`/`get`/`retry` are REMOVED (TRD-018,
 2026-09-13) — invoking any of them now produces the CLI's standard
-"unknown command" error. Task creation is driven by Beads instead of
+"unknown subcommand" error. (`foreman task approve <task-id>` exists again, on
+its own: it approves a task a seat created with
+`foreman run submit --auto-approve=false`; see its section.) Task creation is driven by Beads instead of
 an operator-invoked CLI verb:
 
 ```bash
@@ -1672,11 +1678,12 @@ Current behavior:
 ### `foreman run submit`
 
 ```text
-foreman run submit --workflow <name> --prompt <text> --project-id <id> [--work-id <id>] [--backend <backend>] [--base-branch <branch>]
+foreman run submit --workflow <name> --prompt <text> --project-id <id> [--work-id <id>] [--backend <backend>] [--base-branch <branch>] [--auto-approve[=false]]
 ```
 
 `foreman run submit` posts a `task.create` envelope with
-`provider_tracked: false` and `auto_approve: true` — this is the CLI's
+`provider_tracked: false` and `auto_approve: true` (the default; see
+`--auto-approve` below) — this is the CLI's
 ad-hoc dispatch verb, unified onto the task path described above.
 
 - `--workflow` is required. Workflow names are validated server-side by
@@ -1688,6 +1695,13 @@ ad-hoc dispatch verb, unified onto the task path described above.
   CLI generates `adhoc-<hex>` when omitted (minted client-side so the
   server's no-id `task.create` flow, which resolves the ID through the
   task provider, is never triggered for an untracked task).
+- `--auto-approve[=false]` is optional and defaults to `true`.
+  `--auto-approve=false` creates the task without approving or starting it
+  (no `task.approve`, no run). A **seat** credential must pass it: the gateway
+  refuses a `task.create` with a truthy `auto_approve` from a seat
+  (`403 role_forbidden`; the approval is operator-only), after which an
+  operator runs `foreman task approve <task-id>` (the `--work-id` you passed,
+  or the minted `adhoc-<hex>`).
 - `--backend` is optional. The CLI accepts `pi`, `claude`, `codex`, and
   `opencode`; it omits the field when the value is the default `pi`.
   This is a client-side readiness label only — see the caveat below.
@@ -1714,8 +1728,9 @@ For arbitrary server workflow manifests (e.g. `implement-trd`,
 `implement-trd-beads`), `run submit` cannot help — those need a
 `--trd-path`, which it does not accept. `foreman task create
 --workflow-type ...` followed by `foreman task approve` used to be
-the way to run them, but both verbs are REMOVED (TRD-018,
-2026-09-13). Create a bead instead, with `--agent-context
+the way to run them; `task create` is REMOVED (TRD-018,
+2026-09-13) and `task approve` now only approves tasks that
+`run submit --auto-approve=false` created. Create a bead instead, with `--agent-context
 '{"trd_path":"<project-relative-path>"}'` and a `--type` that maps to
 the target workflow, then transition it to `status: open`;
 BeadsWatcher reads `agent_context.trd_path` and dispatches the
@@ -1723,12 +1738,26 @@ internal `task.create` + `task.approve` pair automatically (a bead
 missing a required `trd_path` is instead moved to `blocked` with an
 explanatory comment).
 
+### `foreman task approve`
+
+```text
+foreman task approve <task-id> [--approved-by <name>]
+```
+
+Approves (starts) an open task by posting a `task.approve` command with
+`{"task_id": ..., "approved_by": ...}` (`--approved-by` defaults to
+`operator`) and printing the JSON response (`approval_id`, `run_id`). It is
+operator-only: with the seat token the server answers
+`403 {"error":"role_forbidden","role":"seat","type":"task.approve"}`, which the CLI
+prints and exits non-zero on. It is the second half of the seat workflow:
+the seat runs `foreman run submit --auto-approve=false ...`, the operator then
+runs `foreman task approve <task-id>`.
+
 ### Task dependencies at approval
 
-`foreman task approve` is REMOVED (TRD-018, 2026-09-13). The guard
-behavior below still describes the internal `task.approve` command,
-exercised automatically by BeadsWatcher's auto-approval — not a CLI
-verb an operator can invoke directly.
+The guard behavior below describes the `task.approve` command, whether
+issued by `foreman task approve`, or automatically by BeadsWatcher's
+auto-approval.
 
 A task may carry a `dependencies` list of other task ids. The internal `task.approve` command
 refuses while any of them is not `closed`, reporting
@@ -1750,11 +1779,10 @@ A malformed value stored before that validation existed refuses the approval as
 dependencies".
 
 This is a guard, not a scheduler. Nothing dispatches the task
-automatically when its last dependency closes. `foreman task approve`
-is REMOVED (TRD-018, 2026-09-13); BeadsWatcher dispatches
+automatically when its last dependency closes. BeadsWatcher dispatches
 `task.approve` only once, at bead import (TRD-007), so there is
-currently no `foreman` CLI path to retry approval after a
-dependency later closes (the Herdr sidebar's `approve` button,
+no automatic retry of approval after a dependency later closes;
+`foreman task approve <task-id>` re-sends it by hand (as does the Herdr sidebar's `approve` button,
 `ops/herdr-sidebar/`, sends `task.approve` through `POST /api/commands`
 for a task that is still `open`, after a confirmation) — the same
 category of gap as `task.retry` below. There is also no ordering or cycle detection.
@@ -3002,8 +3030,9 @@ foreman project create --id my-project --path /path/to/repo --task-provider kata
 
 ### 3. Create and approve a task
 
-`foreman task create` and `foreman task approve` are REMOVED
-(TRD-018, 2026-09-13). Create a bead instead — BeadsWatcher dispatches
+`foreman task create` is REMOVED (TRD-018, 2026-09-13), and
+`foreman task approve` only approves a task created by
+`foreman run submit --auto-approve=false`. Create a bead instead — BeadsWatcher dispatches
 the internal `task.create` + `task.approve` pair automatically the
 moment it transitions to `status: open`:
 

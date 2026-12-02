@@ -21,7 +21,7 @@ func generateID(prefix string) string {
 var validBackends = map[string]bool{"pi": true, "claude": true, "codex": true, "opencode": true}
 
 func runRun(c *client.Client, args []string) error {
-	usage := "Usage:\n  foreman run list [--status <status>] [--project-id <id>] [--limit <n>]\n  foreman run get <id>\n  foreman run cancel --id <run-id> [--reason <reason>]\n  foreman run pause --id <run-id> [--reason <reason>]\n  foreman run resume --id <run-id>\n  foreman run remove --id <run-id>\n  foreman run reset --id <run-id>\n  foreman run approve-merge --id <run-id> --approver <name> --identity <github:login> --head-sha <sha> [--repo-id <repo-id>] [--acknowledge-gate-off]\n  foreman run waive-evidence --id <run-id> --approver <name> --identity <github:login> --head-sha <sha> --waive <codes> --reason <text> [--repo-id <repo-id>]\n  foreman run merge --id <run-id> [--repo-id <repo-id>]\n  foreman run prs <id>\n  foreman run phases <id>\n  foreman run fix-ci <id> [--pr <url>] [--note <text>]\n  foreman run address-comments <id> [--pr <url>] [--note <text>]\n  foreman run resolve-conflicts <id> [--pr <url>] [--note <text>]\n  foreman run create-pr <id>\n  foreman run retry-pr <id> --repo-id <repo-id>\n  foreman run watch-stop <id> [--pr <url>]\n  foreman run watch-start <id> [--pr <url>]\n  foreman run publish-report <id> [--pr <url>] [--repo-id <repo-id>]\n  foreman run submit --workflow <name> --prompt <text> --project-id <id> [--work-id <id>] [--backend <backend>]"
+	usage := "Usage:\n  foreman run list [--status <status>] [--project-id <id>] [--limit <n>]\n  foreman run get <id>\n  foreman run cancel --id <run-id> [--reason <reason>]\n  foreman run pause --id <run-id> [--reason <reason>]\n  foreman run resume --id <run-id>\n  foreman run remove --id <run-id>\n  foreman run reset --id <run-id>\n  foreman run approve-merge --id <run-id> --approver <name> --identity <github:login> --head-sha <sha> [--repo-id <repo-id>] [--acknowledge-gate-off]\n  foreman run waive-evidence --id <run-id> --approver <name> --identity <github:login> --head-sha <sha> --waive <codes> --reason <text> [--repo-id <repo-id>]\n  foreman run merge --id <run-id> [--repo-id <repo-id>]\n  foreman run prs <id>\n  foreman run phases <id>\n  foreman run fix-ci <id> [--pr <url>] [--note <text>]\n  foreman run address-comments <id> [--pr <url>] [--note <text>]\n  foreman run resolve-conflicts <id> [--pr <url>] [--note <text>]\n  foreman run create-pr <id>\n  foreman run retry-pr <id> --repo-id <repo-id>\n  foreman run watch-stop <id> [--pr <url>]\n  foreman run watch-start <id> [--pr <url>]\n  foreman run publish-report <id> [--pr <url>] [--repo-id <repo-id>]\n  foreman run submit --workflow <name> --prompt <text> --project-id <id> [--work-id <id>] [--backend <backend>] [--base-branch <branch>] [--auto-approve[=false]]"
 
 	if len(args) == 0 {
 		return usageTextError(
@@ -360,9 +360,10 @@ func runReset(c *client.Client, args []string) error {
 }
 
 // runSubmit dispatches `foreman run submit --workflow <name> --prompt <text>
-// --project-id <id> [--work-id <id>] [--backend <backend>] [--base-branch <branch>]`.
+// --project-id <id> [--work-id <id>] [--backend <backend>] [--base-branch <branch>]
+// [--auto-approve[=false]]`.
 // Posts a `task.create` command envelope (provider_tracked: false,
-// auto_approve: true) to /api/commands, unifying ad-hoc dispatch onto the
+// auto_approve: <--auto-approve>, default true) to /api/commands, unifying ad-hoc dispatch onto the
 // task path. `--work-id` survives as an alias for the minted task_id so
 // existing invocations keep working; when omitted, a `task_id` is minted
 // client-side as `adhoc-<hex>` to avoid the server's no-id `task.create`
@@ -374,6 +375,11 @@ func runReset(c *client.Client, args []string) error {
 // (PlanContext derivation, plan_base_branch nil fallback, AutoPR skip-when-nil)
 // is forthcoming per TRD-2026-80ba0665. When the flag is omitted the key is
 // absent from the payload; when supplied, it is forwarded verbatim.
+//
+// --auto-approve=false creates the task without approving or starting it. The
+// server refuses `auto_approve` on a seat credential (the approval is
+// operator-only), so a seat submits with --auto-approve=false and an operator
+// then runs `foreman task approve <task-id>`.
 func runSubmit(c *client.Client, args []string) error {
 	fs := newFlagSet("run submit")
 	workID := fs.String("work-id", "", "Task ID (auto-generated if omitted)")
@@ -383,6 +389,7 @@ func runSubmit(c *client.Client, args []string) error {
 	backend := fs.String("backend", "pi", "Backend to use (pi, claude, codex, opencode; default: pi)")
 	baseBranch := fs.String("base-branch", "",
 		"Parent branch for the new task's worktree and PR. Protocol-level capture only; server-side consumption forthcoming per TRD-2026-80ba0665.")
+	autoApprove := fs.Bool("auto-approve", true, "Auto-approve the created task (use --auto-approve=false to create it without starting it; a seat credential must, then an operator runs 'foreman task approve <task-id>')")
 
 	if err := fs.parse(args); err != nil {
 		return err
@@ -425,7 +432,7 @@ func runSubmit(c *client.Client, args []string) error {
 		"prompt":           *prompt,
 		"title":            title,
 		"provider_tracked": false,
-		"auto_approve":     true,
+		"auto_approve":     *autoApprove,
 	}
 	if *backend != "pi" {
 		payload["backend"] = *backend

@@ -29,6 +29,7 @@
 //	run resume          Resume a paused run
 //	run remove          Remove a run and clean worktree/branch
 //	run reset           Reset a failed or stuck run projection
+//	task approve <id>   POST /api/commands with type=task.approve
 //	thread list|get|stop|resolve|reopen|steer|rereview  Inspect and act on threads
 //	workflow install    Install workflow assets from --source or --remote
 //	init --force        Refresh the installed runtime copy of bundled prompts/workflows
@@ -92,7 +93,7 @@ Commands:
   run resume          Resume a paused run
   run remove          Remove a run and clean worktree/branch
   run reset           Reset a failed or stuck run projection
-  run submit          Submit an ad-hoc run (--project-id --workflow --prompt --work-id --backend)
+  run submit          Submit an ad-hoc run (--project-id --workflow --prompt --work-id --backend --base-branch [--auto-approve[=false]])
   run approve-merge   Record the operator's merge approval for a run (--id --approver --identity --head-sha [--repo-id] [--acknowledge-gate-off])
   run waive-evidence  Waive named PR evidence reasons for a run (--id --approver --identity --head-sha --waive --reason [--repo-id])
   run merge           Merge an approved run's PR (--id [--repo-id])
@@ -113,6 +114,7 @@ Commands:
   thread reopen <id>  Reopen a resolved thread
   thread steer <id>   Send an operator message to a thread (--message)
   thread rereview <id> Re-run an undetermined review (workflow run)
+  task approve <id>   Approve (start) an open task (operator credential; --approved-by)
   workflow install    Install workflow assets
   workflow remove     Remove installed workflow assets (--all)
   init --force        Refresh the installed runtime copy of bundled prompts/workflows
@@ -154,6 +156,8 @@ func main() {
 		err = runRun(c, args)
 	case "thread":
 		err = runThread(c, args)
+	case "task":
+		err = runTask(c, args)
 	case "workflow":
 		err = runWorkflow(c, args)
 	case "init":

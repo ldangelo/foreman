@@ -44,7 +44,7 @@ Project-aware operator commands (`run`, `status`, `reset`, and `retry`) accept `
 > foreman project chat      --m --no-wait --since --history --format --restart --timeout   # exit 2 usage, 3 unhealthy coordinator
 >
 > foreman task create       --description --id --project --status --task-type --title --trd-path --workflow-type  # REMOVED (TRD-018)
-> foreman task approve      --approved-by --command-id --id  # REMOVED (TRD-018)
+> foreman task approve <task-id> --approved-by   # operator credential only; re-added after TRD-018, see `### foreman task approve`
 > foreman task retry        --id --reason  # REMOVED (TRD-018)
 > foreman task get          (no flags)  # REMOVED (TRD-018)
 > foreman task list        --project --status  # REMOVED (TRD-018)
@@ -86,14 +86,15 @@ Project-aware operator commands (`run`, `status`, `reset`, and `retry`) accept `
 > foreman workflow install  --remote --retries --retry-delay-ms --source --target
 > foreman workflow remove   --all
 >
-> `foreman task create`, `foreman task approve`, `foreman task
-> retry`, `foreman task get`, `foreman task list`, and `foreman task
-> update` are REMOVED (TRD-018, 2026-09-13) — the `task` dispatch
-> case and its handler functions were deleted from
-> `packages/foreman_cli/cmd/foreman/task.go` (51 lines remain: shared
-> HTTP envelope/JSON helpers used by other command files, not
-> task-verb handlers); invoking any of them now produces the CLI's
-> standard "unknown command" error.
+> `foreman task create`, `foreman task retry`, `foreman task get`,
+> `foreman task list`, and `foreman task update` are REMOVED (TRD-018,
+> 2026-09-13) — the `task` dispatch case and its handler functions were
+> deleted from `packages/foreman_cli/cmd/foreman/task.go`; invoking any of
+> them produces the CLI's standard "unknown subcommand" error. The one verb
+> in that group that exists today is `foreman task approve <task-id>`, added
+> back (alone) so a seat that created a task with `foreman run submit
+> --auto-approve=false` can have an operator start it; it is documented in
+> its own section below.
 >
 > Every verb that has subcommands REQUIRES one: bare `foreman run`,
 > `foreman thread`, `foreman project` or `foreman workflow` returns
@@ -124,10 +125,10 @@ Project-aware operator commands (`run`, `status`, `reset`, and `retry`) accept `
 > (unattended-run-control: no default phase timeout, real pause/resume/kill —
 > `run cancel` now also kills the dispatched agent's OS-level process via
 > `RunControl.cancel_agent/1`, not just the run projection). `foreman task
-> approve`, `task get`, `task retry`, `task list`, and `task update` used to
+> get`, `task retry`, `task list`, and `task update` used to
 > round out that list; TRD-018 (2026-09-13) deleted them — along with `task
-> create`, which did have a section below — from the Go CLI (see the
-> corrected inventory above). The block above is authoritative; `docs/lessons/operator-reference.md`
+> create`, which did have a section below — from the Go CLI (`task approve`
+> was later re-added on its own; see the corrected inventory above). The block above is authoritative; `docs/lessons/operator-reference.md`
 > (Task Lifecycle / Go CLI Commands) reflects the same
 > TRD-018 removal and remains accurate against the Go source.
 >
@@ -168,7 +169,7 @@ This repository's Devbox/direnv setup starts Docker Compose services before you 
 > spelling in the table below — including the `Use instead` column — is
 > unroutable. Of the 23 distinct verbs listed in the groups, three exist —
 > `init`, `run`, `doctor`; `reset` exists only as the subcommand `run reset`
-> (`task` and `task retry` were removed, TRD-018).
+> (`task retry` was removed, TRD-018; `task approve` exists, see its section).
 >
 > `foreman server start` in the closing line does not exist either; use
 > `mix phx.server`.
@@ -585,8 +586,10 @@ The workflow task shortcuts create tasks that require later approval. The `forem
 >
 > **NOT IMPLEMENTED as of TRD-018.** This section used to say "To
 > start work, use `foreman task create` + `foreman task approve`, or
-> `foreman run submit`" — the first two verbs were deleted on
-> 2026-09-13 (see the note at the top of this file). Start work today
+> `foreman run submit`" — `task create` was deleted on
+> 2026-09-13 (see the note at the top of this file); `task approve` was
+> later re-added, but without `task create` it only approves a task that
+> `foreman run submit --auto-approve=false` created. Start work today
 > by creating or opening a bead (`br create`, or `br update <id>
 > --status=open`) and labeling it for Foreman (`br update <id> --add-label
 > foreman-exec` — `--labels` would REPLACE all existing labels) — BeadsWatcher dispatches the internal `task.create` +
@@ -710,7 +713,7 @@ foreman run remove --id run-f971378012da4da2fec3ec74dbac325d
 |--------|-------------|
 | `--id <run-id>` | Run ID (required). |
 
-### `foreman run submit --workflow <name> --prompt <text> --project-id <id> [--work-id <id>] [--backend <backend>] [--base-branch <branch>]`
+### `foreman run submit --workflow <name> --prompt <text> --project-id <id> [--work-id <id>] [--backend <backend>] [--base-branch <branch>] [--auto-approve[=false]]`
 
 > **PARTLY INCORRECT.** The flag is `--base-branch`, not `--base`, and there is
 > no `--short`. Real set: `--workflow --prompt --project-id --work-id --backend
@@ -719,7 +722,7 @@ foreman run remove --id run-f971378012da4da2fec3ec74dbac325d
 > run's work was cut from.
 
 Posts a `task.create` envelope (`provider_tracked: false`, `auto_approve:
-true`) rather than a separate `work.submit` ingress — the `work.*` command
+true` unless `--auto-approve=false`) rather than a separate `work.submit` ingress — the `work.*` command
 types have been retired; ad-hoc dispatch is unified onto the task path.
 
 - `--workflow` (required) — the workflow name to execute. Validated
@@ -745,6 +748,14 @@ types have been retired; ad-hoc dispatch is unified onto the task path.
   `jido_harness` provider readiness, and `foreman doctor` reports the same rows.
   AgentRuntime's own `:backend` opt is a separate, internal manual-strategy
   parameter with no CLI surface.
+- `--auto-approve[=false]` (optional, default `true`) — whether the created
+  task is approved (started) in the same call. `--auto-approve=false` creates
+  the task and stops there: no `task.approve` is issued and no run starts. A
+  **seat** credential must pass it, because the gateway refuses `task.create`
+  with a truthy `auto_approve` from a seat (`403 role_forbidden`, the approval
+  is operator-only); an operator then starts the task with
+  `foreman task approve <task-id>` (the `task_id` is the `--work-id` you passed
+  or the `adhoc-<hex>` id in the response).
 - `--base-branch <branch>` (optional, half-consumed per
   [TRD-2026-80ba0665](TRD/completed/TRD-2026-80ba0665-branch-parent-resolution.md))
   — parent branch for the new task's worktree and PR. **The default now
@@ -768,6 +779,13 @@ Example:
 
 ```text
 foreman run submit --workflow implement-trd --prompt "Fix the CLI submit bug" --project-id foreman
+```
+
+Seat credential (create now, an operator approves later):
+
+```text
+foreman run submit --auto-approve=false --work-id fix-submit --workflow implement-trd --prompt "Fix the CLI submit bug" --project-id foreman
+foreman task approve fix-submit            # operator credential
 ```
 
 ```bash
@@ -1852,6 +1870,27 @@ foreman sling trd docs/TRD.md --close-completed  # Create and close [x] items
 | `--force` | Recreate tasks even if they exist |
 | `--no-risks` | Skip risk register items |
 | `--no-quality` | Skip quality requirements |
+
+### `foreman task approve`
+
+```text
+foreman task approve <task-id> [--approved-by <name>]
+```
+
+Approves (starts) an open task: posts a `task.approve` command to
+`POST /api/commands` with `{"task_id": "<task-id>", "approved_by": "<name>"}`
+and prints the server's JSON response (it carries the minted `approval_id` and
+`run_id`). The server resolves the workflow snapshot from the task, so the CLI
+sends nothing else. `task.approve` is **operator-only**: with the seat
+credential the server answers `403 {"error":"role_forbidden","role":"seat","type":"task.approve"}`,
+the CLI prints that body to stderr and exits non-zero. This is the second half
+of the seat workflow: `foreman run submit --auto-approve=false ...` (allowed for
+a seat) creates the task, then an operator runs `foreman task approve <task-id>`.
+
+| Option | Description |
+|--------|-------------|
+| `<task-id>` | Task to approve (required, first argument; a missing id is a usage error). |
+| `--approved-by <name>` | Approver name recorded on the `TaskApproved` event (default `operator`; the Task aggregate requires it). |
 
 ### `foreman task create`
 
