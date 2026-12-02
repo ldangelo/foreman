@@ -57,12 +57,19 @@ defmodule ForemanServer.TaskProviders.BeadsWatcherReopenTest do
     bead_id = "watcher-reopen-bead-#{suffix}"
 
     assert {:ok, _} =
-             CommandGateway.dispatch_operator(%{
-               command_id: "register-#{project_id}",
-               aggregate_id: "project:#{project_id}",
-               type: "project.register",
-               payload: %{project_id: project_id, name: "Watcher reopen", path: System.tmp_dir!()}
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 command_id: "register-#{project_id}",
+                 aggregate_id: "project:#{project_id}",
+                 type: "project.register",
+                 payload: %{
+                   project_id: project_id,
+                   name: "Watcher reopen",
+                   path: System.tmp_dir!()
+                 }
+               },
+               CommandGateway.Caller.operator()
+             )
 
     task_id = "beads:#{project_id}:#{bead_id}"
     state = %BeadsWatcher{project_id: project_id}

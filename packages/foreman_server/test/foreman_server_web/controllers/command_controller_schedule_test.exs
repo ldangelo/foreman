@@ -133,12 +133,15 @@ defmodule ForemanServerWeb.CommandControllerScheduleTest do
 
     for type <- ~w(schedule.mark_fired schedule.skip_fire) do
       assert {:error, {:command_not_allowed, ^type}} =
-               ForemanServer.CommandGateway.dispatch_operator(%{
-                 command_id: "x-#{EventStore.UUID.uuid4()}",
-                 type: type,
-                 aggregate_id: "schedule:#{p}:s",
-                 payload: %{project_id: p, schedule_id: "s", slot: 1}
-               })
+               ForemanServer.CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "x-#{EventStore.UUID.uuid4()}",
+                   type: type,
+                   aggregate_id: "schedule:#{p}:s",
+                   payload: %{project_id: p, schedule_id: "s", slot: 1}
+                 },
+                 ForemanServer.CommandGateway.Caller.operator()
+               )
     end
   end
 

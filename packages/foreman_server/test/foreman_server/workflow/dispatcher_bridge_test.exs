@@ -243,44 +243,53 @@ defmodule ForemanServer.Workflow.DispatcherBridgeTest do
       # validate_project_allows_tasks guard). Pre-create one via raw
       # command dispatch — `project.register` is an operator type.
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "test-#{project_id}",
-                 aggregate_id: "project:#{project_id}",
-                 type: "project.register",
-                 payload: %{
-                   project_id: project_id,
-                   name: "Dispatcher Bridge #{project_id}",
-                   path: System.tmp_dir!()
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "test-#{project_id}",
+                   aggregate_id: "project:#{project_id}",
+                   type: "project.register",
+                   payload: %{
+                     project_id: project_id,
+                     name: "Dispatcher Bridge #{project_id}",
+                     path: System.tmp_dir!()
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       wait_for_project(project_id)
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "test-#{task_id}",
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   task_type: "implement",
-                   title: "bridge test"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "test-#{task_id}",
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     task_type: "implement",
+                     title: "bridge test"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       _ = wait_for_status(task_id, "open")
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: approval_id,
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{
-                   task_id: task_id,
-                   approved_by: "dispatcher-bridge-test"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: approval_id,
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{
+                     task_id: task_id,
+                     approved_by: "dispatcher-bridge-test"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       approved = wait_for_status(task_id, "ready")
       assert approved.approval_id

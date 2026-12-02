@@ -193,7 +193,10 @@ defmodule ForemanServer.Workflow.PrReadyFailedSitesTest do
       assert {:error,
               {:pr_ready_signal_failed,
                {:head_read_failed, {:gh_failed, 1, "GraphQL: could not resolve"}}}} =
-               CommandGateway.dispatch_operator(create_command(run.run_id))
+               CommandGateway.dispatch_operator(
+                 create_command(run.run_id),
+                 CommandGateway.Caller.operator()
+               )
 
       assert [%{"stage" => "head_read", "reason" => "gh_failed:1", "pr_url" => ^pr_url}] =
                failed_events(run.run_id)
@@ -204,7 +207,13 @@ defmodule ForemanServer.Workflow.PrReadyFailedSitesTest do
 
       # the retry resumes the open PR, signals again, and the record clears
       Agent.update(view, fn _ -> PrReadyGithub.view_reply(@head_sha) end)
-      assert {:ok, _} = CommandGateway.dispatch_operator(create_command(run.run_id))
+
+      assert {:ok, _} =
+               CommandGateway.dispatch_operator(
+                 create_command(run.run_id),
+                 CommandGateway.Caller.operator()
+               )
+
       assert "PrReady" in Support.run_event_types(run.run_id)
       assert delivery_issue(run.run_id, pr_url) == nil
     end

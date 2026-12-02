@@ -18,12 +18,15 @@ defmodule ForemanServer.ProjectSettingsReadModelTest do
   end
 
   defp dispatch(id, type, payload) do
-    CommandGateway.dispatch_operator(%{
-      command_id: "#{type}-#{System.unique_integer([:positive])}",
-      aggregate_id: "project:#{id}",
-      type: type,
-      payload: Map.put(payload, :project_id, id)
-    })
+    CommandGateway.dispatch_operator(
+      %{
+        command_id: "#{type}-#{System.unique_integer([:positive])}",
+        aggregate_id: "project:#{id}",
+        type: type,
+        payload: Map.put(payload, :project_id, id)
+      },
+      CommandGateway.Caller.operator()
+    )
   end
 
   defp config(id), do: ProjectionStore.project_projection(id).config

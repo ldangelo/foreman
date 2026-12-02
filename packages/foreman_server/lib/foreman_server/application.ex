@@ -229,6 +229,9 @@ defmodule ForemanServer.Application do
 
   @impl true
   def start(_type, _args) do
+    # Fails the boot (loudly) when the seat API token equals the operator token.
+    :ok = ForemanServer.ApiCredentials.validate!()
+
     # Fixed before any child can take a BeadsDbLease hold, so every hold of
     # this VM carries the same incarnation (see `ForemanServer.Incarnation`).
     _ = ForemanServer.Incarnation.id()

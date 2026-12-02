@@ -93,12 +93,15 @@ defmodule ForemanServerWeb.AgentPermissionListenerTest do
     assert %{status: "requested"} = ProjectionStore.tool_call(run_id, "inflight-toolu_idle")
 
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        type: "tool.approve",
-        command_id: "op:listener:#{run_id}",
-        aggregate_id: ToolCall.stream_id(run_id, "inflight-toolu_idle"),
-        payload: %{run_id: run_id, tool_call_id: "inflight-toolu_idle"}
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: "tool.approve",
+          command_id: "op:listener:#{run_id}",
+          aggregate_id: ToolCall.stream_id(run_id, "inflight-toolu_idle"),
+          payload: %{run_id: run_id, tool_call_id: "inflight-toolu_idle"}
+        },
+        CommandGateway.Caller.operator()
+      )
 
     answer = read_until(socket, ~S(\"behavior\":\"allow\"), acc)
     assert answer =~ ~S(\"behavior\":\"allow\")

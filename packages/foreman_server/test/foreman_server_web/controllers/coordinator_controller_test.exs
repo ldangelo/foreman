@@ -65,12 +65,15 @@ defmodule ForemanServerWeb.CoordinatorControllerTest do
 
   defp gateway_message(p, id, text) do
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        command_id: "gw-#{id}",
-        aggregate_id: "coordinator:#{p}",
-        type: "coordinator.message",
-        payload: %{project_id: p, message_id: id, text: text, source: "cli"}
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          command_id: "gw-#{id}",
+          aggregate_id: "coordinator:#{p}",
+          type: "coordinator.message",
+          payload: %{project_id: p, message_id: id, text: text, source: "cli"}
+        },
+        CommandGateway.Caller.operator()
+      )
   end
 
   test "the posted message text is not written to the server log (foreman-mw5rz)", %{
@@ -183,12 +186,15 @@ defmodule ForemanServerWeb.CoordinatorControllerTest do
     assert {:ok, %{messages: []}} = ProjectionStore.coordinator_conversation(p)
 
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        command_id: "arch-#{p}",
-        aggregate_id: "project:#{p}",
-        type: "project.archive",
-        payload: %{project_id: p}
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          command_id: "arch-#{p}",
+          aggregate_id: "project:#{p}",
+          type: "project.archive",
+          payload: %{project_id: p}
+        },
+        CommandGateway.Caller.operator()
+      )
 
     assert %{"error" => "project_archived"} =
              post_message(p, %{"text" => "x"}) |> json_response(409)

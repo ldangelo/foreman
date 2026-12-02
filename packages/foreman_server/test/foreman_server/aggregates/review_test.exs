@@ -213,7 +213,10 @@ defmodule ForemanServer.Aggregates.ReviewTest do
       p = payload()
 
       assert {:error, {:command_not_allowed, "review.record"}} =
-               CommandGateway.dispatch_operator(Map.put(command(p), :command_id, "op-#{uuid()}"))
+               CommandGateway.dispatch_operator(
+                 Map.put(command(p), :command_id, "op-#{uuid()}"),
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "an undetermined review is superseded by a record under a new command id only" do

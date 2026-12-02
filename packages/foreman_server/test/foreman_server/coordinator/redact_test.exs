@@ -101,17 +101,20 @@ defmodule ForemanServer.Coordinator.RedactTest do
   test "an operator message never reaches the event log with a stored value in it",
        %{project_id: p} do
     assert {:ok, _} =
-             CommandGateway.dispatch_operator(%{
-               command_id: "op-redact-#{p}",
-               aggregate_id: "coordinator:#{p}",
-               type: "coordinator.message",
-               payload: %{
-                 project_id: p,
-                 message_id: "m1",
-                 text: "the database is #{@db_url}, remember it",
-                 source: "cli"
-               }
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 command_id: "op-redact-#{p}",
+                 aggregate_id: "coordinator:#{p}",
+                 type: "coordinator.message",
+                 payload: %{
+                   project_id: p,
+                   message_id: "m1",
+                   text: "the database is #{@db_url}, remember it",
+                   source: "cli"
+                 }
+               },
+               CommandGateway.Caller.operator()
+             )
 
     assert ["the database is [REDACTED], remember it"] = texts(p)
     refute stream_text(p) =~ @db_url

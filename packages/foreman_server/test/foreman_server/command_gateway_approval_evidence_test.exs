@@ -199,21 +199,24 @@ defmodule ForemanServer.CommandGatewayApprovalEvidenceTest do
   end
 
   defp approve(run_id, extra \\ %{}) do
-    CommandGateway.dispatch_operator(%{
-      command_id: "approve-#{token()}",
-      type: "merge_approve",
-      aggregate_id: "run:#{run_id}",
-      payload:
-        Map.merge(
-          %{
-            run_id: run_id,
-            approver: "leo",
-            approver_identity: @approver,
-            head_sha: "head-one"
-          },
-          extra
-        )
-    })
+    CommandGateway.dispatch_operator(
+      %{
+        command_id: "approve-#{token()}",
+        type: "merge_approve",
+        aggregate_id: "run:#{run_id}",
+        payload:
+          Map.merge(
+            %{
+              run_id: run_id,
+              approver: "leo",
+              approver_identity: @approver,
+              head_sha: "head-one"
+            },
+            extra
+          )
+      },
+      CommandGateway.Caller.operator()
+    )
   end
 
   # Every command the gateway handed to the router for `run_id`, in order.
@@ -546,19 +549,22 @@ defmodule ForemanServer.CommandGatewayApprovalEvidenceTest do
     end
 
     defp waive(run_id, reasons) do
-      CommandGateway.dispatch_operator(%{
-        command_id: "waive-#{token()}",
-        type: "run.pr.waive_evidence",
-        aggregate_id: "run:#{run_id}",
-        payload: %{
-          run_id: run_id,
-          approver: "leo",
-          approver_identity: @approver,
-          head_sha: "head-one",
-          reasons: reasons,
-          reason: "judged by hand"
-        }
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          command_id: "waive-#{token()}",
+          type: "run.pr.waive_evidence",
+          aggregate_id: "run:#{run_id}",
+          payload: %{
+            run_id: run_id,
+            approver: "leo",
+            approver_identity: @approver,
+            head_sha: "head-one",
+            reasons: reasons,
+            reason: "judged by hand"
+          }
+        },
+        CommandGateway.Caller.operator()
+      )
     end
 
     defp risk_digests(run_id), do: for(e <- events(run_id, "PrRiskRecorded"), do: get(e, :digest))

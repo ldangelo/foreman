@@ -42,7 +42,9 @@ defmodule ForemanServer.CommandGatewayRequiredChecksGuardTest do
     }
   end
 
-  defp send_via(:operator, command), do: CommandGateway.dispatch_operator(command)
+  defp send_via(:operator, command),
+    do: CommandGateway.dispatch_operator(command, CommandGateway.Caller.operator())
+
   defp send_via(:system, command), do: CommandGateway.dispatch_system(command)
 
   defp events(id, type) do
@@ -94,7 +96,8 @@ defmodule ForemanServer.CommandGatewayRequiredChecksGuardTest do
 
         assert {:error, {:store_not_durable, note}} =
                  CommandGateway.dispatch_operator(
-                   command("project.update", id, %{required_checks: []})
+                   command("project.update", id, %{required_checks: []}),
+                   CommandGateway.Caller.operator()
                  )
 
         assert note =~ "must be a boolean"
@@ -141,7 +144,8 @@ defmodule ForemanServer.CommandGatewayRequiredChecksGuardTest do
                  command("project.register", new_id, %{
                    path: System.tmp_dir!(),
                    max_concurrent_runs: 2
-                 })
+                 }),
+                 CommandGateway.Caller.operator()
                )
     end
   end

@@ -319,7 +319,7 @@ defmodule ForemanServerWeb.OperatorRunDashboardUITest do
 
   defmodule Gateway do
     @moduledoc false
-    def dispatch_operator(envelope) do
+    def dispatch_operator(envelope, _caller) do
       send(
         Application.fetch_env!(:foreman_server, :operator_dashboard_ui_test_pid),
         {:dashboard_command, envelope}

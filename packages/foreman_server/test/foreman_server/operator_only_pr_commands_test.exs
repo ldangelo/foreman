@@ -23,24 +23,30 @@ defmodule ForemanServer.OperatorOnlyPrCommandsTest do
     for type <- @operator_only do
       refute match?(
                {:error, {:command_not_allowed, ^type}},
-               CommandGateway.dispatch_operator(%{
-                 type: type,
-                 command_id: "c-#{type}",
-                 aggregate_id: "run:none",
-                 payload: %{run_id: "none", repo_id: "b"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   type: type,
+                   command_id: "c-#{type}",
+                   aggregate_id: "run:none",
+                   payload: %{run_id: "none", repo_id: "b"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
              ),
              "#{type} must be an allowed operator command"
     end
 
     for type <- @system_only do
       assert {:error, {:command_not_allowed, ^type}} =
-               CommandGateway.dispatch_operator(%{
-                 type: type,
-                 command_id: "c-#{type}",
-                 aggregate_id: "run:none",
-                 payload: %{run_id: "none", repo_id: "b", reason: "x", at: 1}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   type: type,
+                   command_id: "c-#{type}",
+                   aggregate_id: "run:none",
+                   payload: %{run_id: "none", repo_id: "b", reason: "x", at: 1}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
   end
 
@@ -104,18 +110,21 @@ defmodule ForemanServer.OperatorOnlyPrCommandsTest do
 
     test "the operator envelope refuses it" do
       assert {:error, {:command_not_allowed, @type_name}} =
-               CommandGateway.dispatch_operator(%{
-                 type: @type_name,
-                 command_id: "c-ready-failed",
-                 aggregate_id: "run:none",
-                 payload: %{
-                   run_id: "none",
-                   pr_url: "https://github.com/a/b/pull/1",
-                   stage: "head_read",
-                   reason: "x",
-                   failed_at: 1
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   type: @type_name,
+                   command_id: "c-ready-failed",
+                   aggregate_id: "run:none",
+                   payload: %{
+                     run_id: "none",
+                     pr_url: "https://github.com/a/b/pull/1",
+                     stage: "head_read",
+                     reason: "x",
+                     failed_at: 1
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "no MCP tool is, or is named after, it; calling it is an unknown tool" do
@@ -157,19 +166,22 @@ defmodule ForemanServer.OperatorOnlyPrCommandsTest do
 
     test "the operator envelope refuses it" do
       assert {:error, {:command_not_allowed, @findings_type}} =
-               CommandGateway.dispatch_operator(%{
-                 type: @findings_type,
-                 command_id: "c-findings",
-                 aggregate_id: "run:none",
-                 payload: %{
-                   run_id: "none",
-                   pr_url: "https://github.com/a/b/pull/1",
-                   head_sha: "h1",
-                   status: "absent",
-                   findings: [],
-                   recorded_at: 1
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   type: @findings_type,
+                   command_id: "c-findings",
+                   aggregate_id: "run:none",
+                   payload: %{
+                     run_id: "none",
+                     pr_url: "https://github.com/a/b/pull/1",
+                     head_sha: "h1",
+                     status: "absent",
+                     findings: [],
+                     recorded_at: 1
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "no MCP tool is, or is named after, it; calling it is an unknown tool" do
@@ -210,17 +222,20 @@ defmodule ForemanServer.OperatorOnlyPrCommandsTest do
 
     test "the operator envelope refuses it, even naming every field" do
       assert {:error, {:command_not_allowed, @risk_type}} =
-               CommandGateway.dispatch_operator(%{
-                 type: @risk_type,
-                 command_id: "c-risk",
-                 aggregate_id: "run:none",
-                 payload: %{
-                   run_id: "none",
-                   pr_url: "https://github.com/a/b/pull/1",
-                   head_sha: "h1",
-                   level: "LOW"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   type: @risk_type,
+                   command_id: "c-risk",
+                   aggregate_id: "run:none",
+                   payload: %{
+                     run_id: "none",
+                     pr_url: "https://github.com/a/b/pull/1",
+                     head_sha: "h1",
+                     level: "LOW"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "no MCP tool is, or is named after, it" do
@@ -262,21 +277,24 @@ defmodule ForemanServer.OperatorOnlyPrCommandsTest do
 
     test "the operator envelope refuses it, even naming every field" do
       assert {:error, {:command_not_allowed, @published_type}} =
-               CommandGateway.dispatch_operator(%{
-                 type: @published_type,
-                 command_id: "c-published",
-                 aggregate_id: "run:none",
-                 payload: %{
-                   run_id: "none",
-                   pr_url: "https://github.com/a/b/pull/1",
-                   head_sha: "h1",
-                   digest: "d1",
-                   status: "published",
-                   comment_id: 1,
-                   comment_url: "https://github.com/a/b/pull/1#issuecomment-1",
-                   recorded_at: 1
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   type: @published_type,
+                   command_id: "c-published",
+                   aggregate_id: "run:none",
+                   payload: %{
+                     run_id: "none",
+                     pr_url: "https://github.com/a/b/pull/1",
+                     head_sha: "h1",
+                     digest: "d1",
+                     status: "published",
+                     comment_id: 1,
+                     comment_url: "https://github.com/a/b/pull/1#issuecomment-1",
+                     recorded_at: 1
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "no MCP tool is, or is named after, it" do
@@ -330,12 +348,15 @@ defmodule ForemanServer.OperatorOnlyPrCommandsTest do
 
     test "the operator envelope addresses it to the run stream" do
       assert {:error, {:invalid_envelope, :aggregate_id_mismatch}} =
-               CommandGateway.dispatch_operator(%{
-                 type: @waive,
-                 command_id: "c-waive-mismatch",
-                 aggregate_id: "run:other",
-                 payload: %{run_id: "none"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   type: @waive,
+                   command_id: "c-waive-mismatch",
+                   aggregate_id: "run:other",
+                   payload: %{run_id: "none"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
   end
 
@@ -382,12 +403,15 @@ defmodule ForemanServer.OperatorOnlyPrCommandsTest do
 
     test "the operator envelope addresses it to the run stream" do
       assert {:error, {:invalid_envelope, :aggregate_id_mismatch}} =
-               CommandGateway.dispatch_operator(%{
-                 type: @publish_report,
-                 command_id: "c-publish-report-mismatch",
-                 aggregate_id: "run:other",
-                 payload: %{run_id: "none"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   type: @publish_report,
+                   command_id: "c-publish-report-mismatch",
+                   aggregate_id: "run:other",
+                   payload: %{run_id: "none"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
   end
 

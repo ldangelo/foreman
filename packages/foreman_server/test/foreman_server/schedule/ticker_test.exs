@@ -99,12 +99,15 @@ defmodule ForemanServer.Schedule.TickerTest do
       )
 
     assert {:ok, _} =
-             CommandGateway.dispatch_operator(%{
-               command_id: "create-#{id}",
-               type: "schedule.create",
-               aggregate_id: "schedule:#{project_id}:#{id}",
-               payload: payload
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 command_id: "create-#{id}",
+                 type: "schedule.create",
+                 aggregate_id: "schedule:#{project_id}:#{id}",
+                 payload: payload
+               },
+               CommandGateway.Caller.operator()
+             )
 
     id
   end
@@ -117,12 +120,15 @@ defmodule ForemanServer.Schedule.TickerTest do
 
   defp operator(ctx, type, id, extra \\ %{}) do
     assert {:ok, _} =
-             CommandGateway.dispatch_operator(%{
-               command_id: "#{type}-#{id}-#{System.unique_integer([:positive])}",
-               type: type,
-               aggregate_id: "schedule:#{ctx.p}:#{id}",
-               payload: Map.merge(%{project_id: ctx.p, schedule_id: id}, extra)
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 command_id: "#{type}-#{id}-#{System.unique_integer([:positive])}",
+                 type: type,
+                 aggregate_id: "schedule:#{ctx.p}:#{id}",
+                 payload: Map.merge(%{project_id: ctx.p, schedule_id: id}, extra)
+               },
+               CommandGateway.Caller.operator()
+             )
   end
 
   defp task_id(id, slot), do: "sched-#{id}-#{slot}"

@@ -1595,12 +1595,15 @@ defmodule ForemanServer.MCP.Tools do
     start_us = System.monotonic_time(:microsecond)
 
     result =
-      CommandGateway.dispatch_operator(%{
-        type: type,
-        command_id: "mcp:#{tool}:#{run_id}:#{System.unique_integer([:positive])}",
-        aggregate_id: "run:#{run_id}",
-        payload: payload
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: type,
+          command_id: "mcp:#{tool}:#{run_id}:#{System.unique_integer([:positive])}",
+          aggregate_id: "run:#{run_id}",
+          payload: payload
+        },
+        CommandGateway.Caller.operator()
+      )
 
     duration_us = System.monotonic_time(:microsecond) - start_us
 
@@ -2203,7 +2206,8 @@ defmodule ForemanServer.MCP.Tools do
     with :ok <- authorize_write_tool("foreman_inbox_send"),
          {:ok, command} <- build_inbox_send_command(args),
          :ok <- require_run_exists(command.payload.run_id),
-         {:ok, _result} <- CommandGateway.dispatch_operator(command) do
+         {:ok, _result} <-
+           CommandGateway.dispatch_operator(command, CommandGateway.Caller.operator()) do
       duration_us = System.monotonic_time(:microsecond) - start_us
       Telemetry.mcp_tool_call(duration_us, "foreman_inbox_send", :ok)
 
@@ -2711,12 +2715,15 @@ defmodule ForemanServer.MCP.Tools do
     start_us = System.monotonic_time(:microsecond)
 
     result =
-      CommandGateway.dispatch_operator(%{
-        type: type,
-        command_id: command_id,
-        aggregate_id: "schedule:#{project_id}:#{schedule_id}",
-        payload: payload
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: type,
+          command_id: command_id,
+          aggregate_id: "schedule:#{project_id}:#{schedule_id}",
+          payload: payload
+        },
+        CommandGateway.Caller.operator()
+      )
 
     duration_us = System.monotonic_time(:microsecond) - start_us
 
@@ -2769,7 +2776,7 @@ defmodule ForemanServer.MCP.Tools do
       payload: payload
     }
 
-    result = CommandGateway.dispatch_operator(envelope)
+    result = CommandGateway.dispatch_operator(envelope, CommandGateway.Caller.operator())
     duration_us = System.monotonic_time(:microsecond) - start_us
 
     case result do
@@ -3453,7 +3460,7 @@ defmodule ForemanServer.MCP.Tools do
         payload: payload
       }
 
-      case CommandGateway.dispatch_operator(envelope) do
+      case CommandGateway.dispatch_operator(envelope, CommandGateway.Caller.operator()) do
         {:ok, result} ->
           duration_us = System.monotonic_time(:microsecond) - start_us
           Telemetry.mcp_tool_call(duration_us, "foreman_task_create", :ok)
@@ -3543,7 +3550,7 @@ defmodule ForemanServer.MCP.Tools do
         payload: Map.put(payload, :task_id, task_id)
       }
 
-      case CommandGateway.dispatch_operator(envelope) do
+      case CommandGateway.dispatch_operator(envelope, CommandGateway.Caller.operator()) do
         {:ok, result} ->
           duration_us = System.monotonic_time(:microsecond) - start_us
           Telemetry.mcp_tool_call(duration_us, "foreman_task_update", :ok)
@@ -3787,7 +3794,7 @@ defmodule ForemanServer.MCP.Tools do
       payload: payload
     }
 
-    case CommandGateway.dispatch_operator(envelope) do
+    case CommandGateway.dispatch_operator(envelope, CommandGateway.Caller.operator()) do
       {:ok, result} ->
         duration_us = System.monotonic_time(:microsecond) - start_us
         Telemetry.mcp_tool_call(duration_us, "foreman_run_cancel", :ok)
@@ -3824,7 +3831,7 @@ defmodule ForemanServer.MCP.Tools do
       payload: payload
     }
 
-    case CommandGateway.dispatch_operator(envelope) do
+    case CommandGateway.dispatch_operator(envelope, CommandGateway.Caller.operator()) do
       {:ok, result} ->
         duration_us = System.monotonic_time(:microsecond) - start_us
         Telemetry.mcp_tool_call(duration_us, "foreman_run_pause", :ok)
@@ -3848,7 +3855,7 @@ defmodule ForemanServer.MCP.Tools do
       payload: %{run_id: run_id}
     }
 
-    case CommandGateway.dispatch_operator(envelope) do
+    case CommandGateway.dispatch_operator(envelope, CommandGateway.Caller.operator()) do
       {:ok, result} ->
         duration_us = System.monotonic_time(:microsecond) - start_us
         Telemetry.mcp_tool_call(duration_us, "foreman_run_resume", :ok)

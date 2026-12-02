@@ -58,6 +58,10 @@ export async function foremanDo(args, timeout = 15000) {
   await foremanText(args, timeout);
 }
 
+// With no token at all the request still goes out (a server that opted in to unauthenticated local use
+// accepts it), but the shell says so on stderr, so a 401 can be reported as what it is: this client has no
+// credential, not a wrong one. It never silently stays an anonymous client that shows an opaque "unauthorized".
+const NO_TOKEN_MARK = "foreman-sidebar:no-token";
 // GET <server>/api/... as parsed JSON, for what the CLI does not offer (docs/cli-reference.md lists
 // thread transcripts as HTTP/MCP only). The server is FOREMAN_API_URL, as for the CLI. The bearer
 // token travels on a pipe into curl's header file (-H @-): never in an argument list. curl's -w puts
@@ -66,13 +70,13 @@ export async function foremanDo(args, timeout = 15000) {
 const API_SCRIPT =
   `${LOAD_TOKEN} url="\${FOREMAN_API_URL:-http://127.0.0.1:4766}$1"; ` +
   'if [ -n "$FOREMAN_API_TOKEN" ]; then printf "Authorization: Bearer %s\\n" "$FOREMAN_API_TOKEN" | curl -sS --max-time 10 -w "\\n%{http_code}" -H @- "$url"; ' +
-  'else curl -sS --max-time 10 -w "\\n%{http_code}" "$url"; fi';
+  `else echo ${NO_TOKEN_MARK} >&2; curl -sS --max-time 10 -w "\\n%{http_code}" "$url"; fi`;
 // The same, for a JSON POST (the command boundary: POST /api/commands). The body travels as an argument: it carries ids
 // and names, never a secret; the token still goes by pipe.
 const POST_SCRIPT =
   `${LOAD_TOKEN} url="\${FOREMAN_API_URL:-http://127.0.0.1:4766}$1"; ` +
   'if [ -n "$FOREMAN_API_TOKEN" ]; then printf "Authorization: Bearer %s\\n" "$FOREMAN_API_TOKEN" | curl -sS --max-time 15 -X POST -H @- -H "Content-Type: application/json" --data "$2" -w "\\n%{http_code}" "$url"; ' +
-  'else curl -sS --max-time 15 -X POST -H "Content-Type: application/json" --data "$2" -w "\\n%{http_code}" "$url"; fi';
+  `else echo ${NO_TOKEN_MARK} >&2; curl -sS --max-time 15 -X POST -H "Content-Type: application/json" --data "$2" -w "\\n%{http_code}" "$url"; fi`;
 
 // An Error that carries the HTTP status (null when there was none) and, for a JSON {error: code} body, the code.
 // A body's `error` field is an error only on an HTTP error status: a 200 body may carry one as data (the
@@ -90,6 +94,14 @@ async function callApi(script, path, extraArgs, timeout) {
   let body;
   try { body = JSON.parse(r.stdout.slice(0, cut)); } catch { throw apiError(`unexpected response from ${route} (HTTP ${status})`, status); }
   const httpError = status >= 400;
+  if (status === 401 && r.stderr.includes(NO_TOKEN_MARK)) {
+    throw apiError(
+      `HTTP 401 from ${route}: the server requires a token and FOREMAN_API_TOKEN is not set for the sidebar ` +
+        `(set it in the Herdr app's environment, or as FOREMAN_API_TOKEN= in ${ENV_FILE})`,
+      401,
+      "token_required",
+    );
+  }
   if (body?.error && (httpError || !Number.isFinite(status))) throw apiError(`${body.error}${body.detail ? `: ${body.detail}` : body.cause ? `: ${body.cause}` : ""}`, status, String(body.error));
   if (httpError) throw apiError(`HTTP ${status} from ${route}`, status);
   return body;

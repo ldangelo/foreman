@@ -183,12 +183,15 @@ defmodule ForemanServer.Projects.AdoptionService do
           "adopt-continue:#{payload.new_task_id}"
       end
 
-    CommandGateway.dispatch_operator(%{
-      command_id: command_id,
-      aggregate_id: "project:" <> payload.project_id,
-      type: "project.adopt",
-      payload: payload
-    })
+    CommandGateway.dispatch_operator(
+      %{
+        command_id: command_id,
+        aggregate_id: "project:" <> payload.project_id,
+        type: "project.adopt",
+        payload: payload
+      },
+      CommandGateway.Caller.operator()
+    )
     |> normalize_dispatch()
   end
 
@@ -239,17 +242,20 @@ defmodule ForemanServer.Projects.AdoptionService do
   # made unique among the target's repositories, so the operator never has to name one.
   defp attach_repo(target, repo_path, kind, subject_id) do
     with {:ok, repo_id} <- repo_id_for(target, repo_path) do
-      CommandGateway.dispatch_operator(%{
-        command_id: "adopt-add-repo:#{target}:" <> Ecto.UUID.generate(),
-        aggregate_id: "project:" <> target,
-        type: "project.repo.add",
-        payload: %{
-          project_id: target,
-          repo_id: repo_id,
-          path: repo_path,
-          added_by: "adoption:#{kind}:#{subject_id}"
-        }
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          command_id: "adopt-add-repo:#{target}:" <> Ecto.UUID.generate(),
+          aggregate_id: "project:" <> target,
+          type: "project.repo.add",
+          payload: %{
+            project_id: target,
+            repo_id: repo_id,
+            path: repo_path,
+            added_by: "adoption:#{kind}:#{subject_id}"
+          }
+        },
+        CommandGateway.Caller.operator()
+      )
       |> normalize_dispatch()
     end
   end
@@ -419,27 +425,30 @@ defmodule ForemanServer.Projects.AdoptionService do
            %{fork_provider: provider, fork_session_id: session_id}}
       end
 
-    CommandGateway.dispatch_operator(%{
-      command_id: "adopt-continue-task:#{new_task_id}",
-      aggregate_id: "task:" <> new_task_id,
-      type: "task.create",
-      payload:
-        Map.merge(
-          %{
-            task_id: new_task_id,
-            project_id: target,
-            title: "Continue: " <> (fallback.title || subject_id),
-            prompt: prompt,
-            workflow_type: fallback.workflow_type,
-            source: "adoption",
-            # Explicit operator command: dispatch the new thread in one round
-            # trip, like `run submit` / the MCP task tool. Not an agent approval path.
-            auto_approve: true,
-            provider_tracked: false
-          },
-          put_present(fork_fields, :source_branch, source_branch)
-        )
-    })
+    CommandGateway.dispatch_operator(
+      %{
+        command_id: "adopt-continue-task:#{new_task_id}",
+        aggregate_id: "task:" <> new_task_id,
+        type: "task.create",
+        payload:
+          Map.merge(
+            %{
+              task_id: new_task_id,
+              project_id: target,
+              title: "Continue: " <> (fallback.title || subject_id),
+              prompt: prompt,
+              workflow_type: fallback.workflow_type,
+              source: "adoption",
+              # Explicit operator command: dispatch the new thread in one round
+              # trip, like `run submit` / the MCP task tool. Not an agent approval path.
+              auto_approve: true,
+              provider_tracked: false
+            },
+            put_present(fork_fields, :source_branch, source_branch)
+          )
+      },
+      CommandGateway.Caller.operator()
+    )
     |> normalize_dispatch()
   end
 
@@ -555,12 +564,15 @@ defmodule ForemanServer.Projects.AdoptionService do
       |> put_present(:goal, goal)
       |> put_present(:name, opts[:name])
 
-    CommandGateway.dispatch_operator(%{
-      command_id: "adopt-mint:#{kind}:#{subject_id}:register",
-      aggregate_id: "project:" <> project_id,
-      type: "project.register",
-      payload: payload
-    })
+    CommandGateway.dispatch_operator(
+      %{
+        command_id: "adopt-mint:#{kind}:#{subject_id}:register",
+        aggregate_id: "project:" <> project_id,
+        type: "project.register",
+        payload: payload
+      },
+      CommandGateway.Caller.operator()
+    )
     |> normalize_dispatch()
   end
 

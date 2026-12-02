@@ -224,7 +224,10 @@ defmodule ForemanServerWeb.OperatorDashboard do
   # "unknown", not "failed", and must NOT rotate any retry/idempotency key
   # tied to this dispatch.
   defp safe_dispatch(envelope) do
-    case command_gateway().dispatch_operator(envelope) do
+    case command_gateway().dispatch_operator(
+           envelope,
+           ForemanServer.CommandGateway.Caller.operator()
+         ) do
       {:error, %CommandTimeout{}} -> {:error, :dispatch_timeout}
       result -> result
     end

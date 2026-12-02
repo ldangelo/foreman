@@ -135,12 +135,15 @@ defmodule ForemanServer.Threads.IdleResolverTest do
     thread = run_thread(p, :completed)
 
     assert {:ok, _} =
-             CommandGateway.dispatch_operator(%{
-               type: "thread.resolve",
-               command_id: "op-#{uid()}",
-               aggregate_id: "thread:" <> thread.id,
-               payload: %{thread_id: thread.id, project_id: p, reason: "manual"}
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 type: "thread.resolve",
+                 command_id: "op-#{uid()}",
+                 aggregate_id: "thread:" <> thread.id,
+                 payload: %{thread_id: thread.id, project_id: p, reason: "manual"}
+               },
+               CommandGateway.Caller.operator()
+             )
 
     sweep(start_resolver(thread.updated_at + 30 * @day_ms))
 
@@ -159,12 +162,15 @@ defmodule ForemanServer.Threads.IdleResolverTest do
     reopened_at = (t0 + 7 * @day_ms) |> DateTime.from_unix!(:millisecond) |> DateTime.to_iso8601()
 
     assert {:ok, _} =
-             CommandGateway.dispatch_operator(%{
-               type: "thread.reopen",
-               command_id: "op-#{uid()}",
-               aggregate_id: "thread:" <> thread.id,
-               payload: %{thread_id: thread.id, project_id: p, at: reopened_at}
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 type: "thread.reopen",
+                 command_id: "op-#{uid()}",
+                 aggregate_id: "thread:" <> thread.id,
+                 payload: %{thread_id: thread.id, project_id: p, at: reopened_at}
+               },
+               CommandGateway.Caller.operator()
+             )
 
     # 8 days after the last activity but only 1 day after the reopen: untouched.
     sweep(start_resolver_named(:idle_a, t0 + 8 * @day_ms))

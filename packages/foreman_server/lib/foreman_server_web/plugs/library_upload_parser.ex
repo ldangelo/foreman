@@ -30,11 +30,23 @@ defmodule ForemanServerWeb.Plugs.LibraryUploadParser do
     if Regex.match?(@path, path) and multipart?(conn) do
       # Authenticate BEFORE reading a byte of the (up to `upload_max_bytes`) body: this
       # plug runs ahead of the router's `:api` pipeline, so an unauthenticated caller
-      # would otherwise get a large multipart parse for free.
+      # would otherwise get a large multipart parse for free. The seat role gate runs
+      # here too: a seat may not upload, and must not get the parse either.
       # `?token=` is read from the query string only; the body stays untouched.
-      case conn |> Plug.Conn.fetch_query_params() |> ForemanServerWeb.Plugs.BearerAuth.call([]) do
-        %Plug.Conn{halted: true} = denied -> denied
-        authed -> parse(authed)
+      authed =
+        conn
+        |> Plug.Conn.fetch_query_params()
+        |> ForemanServerWeb.Plugs.BearerAuth.call([])
+
+      case authed do
+        %Plug.Conn{halted: true} = denied ->
+          denied
+
+        authed ->
+          case ForemanServerWeb.Plugs.SeatRoleGate.call(authed, []) do
+            %Plug.Conn{halted: true} = forbidden -> forbidden
+            permitted -> parse(permitted)
+          end
       end
     else
       conn

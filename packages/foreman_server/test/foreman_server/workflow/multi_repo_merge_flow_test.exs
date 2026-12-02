@@ -98,31 +98,37 @@ defmodule ForemanServer.Workflow.MultiRepoMergeFlowTest do
   # an operator passes `--head-sha`. The project has no `required_checks` (the gate is off), so
   # every approval is acknowledged (`--acknowledge-gate-off`, AC-001-3).
   defp approve(run_id, repo_id, identity \\ @approver, head_sha \\ nil) do
-    CommandGateway.dispatch_operator(%{
-      command_id: "approve-#{System.unique_integer([:positive])}",
-      type: "merge_approve",
-      aggregate_id: "run:#{run_id}",
-      payload:
-        put_repo(
-          %{
-            run_id: run_id,
-            approver: "leo",
-            approver_identity: identity,
-            acknowledge_gate_off: true,
-            head_sha: head_sha || if(repo_id == "b", do: @sha_b, else: @sha_a)
-          },
-          repo_id
-        )
-    })
+    CommandGateway.dispatch_operator(
+      %{
+        command_id: "approve-#{System.unique_integer([:positive])}",
+        type: "merge_approve",
+        aggregate_id: "run:#{run_id}",
+        payload:
+          put_repo(
+            %{
+              run_id: run_id,
+              approver: "leo",
+              approver_identity: identity,
+              acknowledge_gate_off: true,
+              head_sha: head_sha || if(repo_id == "b", do: @sha_b, else: @sha_a)
+            },
+            repo_id
+          )
+      },
+      CommandGateway.Caller.operator()
+    )
   end
 
   defp merge(run_id, repo_id, overrides \\ %{}) do
-    CommandGateway.dispatch_operator(%{
-      command_id: "merge-#{System.unique_integer([:positive])}",
-      type: "run.pr.merge",
-      aggregate_id: "run:#{run_id}",
-      payload: put_repo(Map.merge(%{run_id: run_id}, overrides), repo_id)
-    })
+    CommandGateway.dispatch_operator(
+      %{
+        command_id: "merge-#{System.unique_integer([:positive])}",
+        type: "run.pr.merge",
+        aggregate_id: "run:#{run_id}",
+        payload: put_repo(Map.merge(%{run_id: run_id}, overrides), repo_id)
+      },
+      CommandGateway.Caller.operator()
+    )
   end
 
   defp events(run_id, type) do

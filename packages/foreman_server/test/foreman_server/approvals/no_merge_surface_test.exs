@@ -43,12 +43,15 @@ defmodule ForemanServer.Approvals.NoMergeSurfaceTest do
   test "operator tool/question commands cannot be aimed at a run's merge gate" do
     for type <- ["tool.approve", "tool.deny", "question.answer"] do
       assert {:error, {:invalid_envelope, :aggregate_id_mismatch}} =
-               ForemanServer.CommandGateway.dispatch_operator(%{
-                 type: type,
-                 command_id: "nm-#{type}",
-                 aggregate_id: "run:r1",
-                 payload: %{run_id: "r1", tool_call_id: "t", question_id: "q", text: "x"}
-               })
+               ForemanServer.CommandGateway.dispatch_operator(
+                 %{
+                   type: type,
+                   command_id: "nm-#{type}",
+                   aggregate_id: "run:r1",
+                   payload: %{run_id: "r1", tool_call_id: "t", question_id: "q", text: "x"}
+                 },
+                 ForemanServer.CommandGateway.Caller.operator()
+               )
     end
   end
 end

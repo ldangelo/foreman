@@ -59,12 +59,15 @@ defmodule ForemanServer.TaskDependencyGuardTest do
   end
 
   defp approve(task_id) do
-    CommandGateway.dispatch_operator(%{
-      command_id: "cid-#{System.unique_integer([:positive])}",
-      aggregate_id: "task:#{task_id}",
-      type: "task.approve",
-      payload: %{task_id: task_id}
-    })
+    CommandGateway.dispatch_operator(
+      %{
+        command_id: "cid-#{System.unique_integer([:positive])}",
+        aggregate_id: "task:#{task_id}",
+        type: "task.approve",
+        payload: %{task_id: task_id}
+      },
+      CommandGateway.Caller.operator()
+    )
   end
 
   describe "the projection carries dependencies" do
@@ -97,18 +100,21 @@ defmodule ForemanServer.TaskDependencyGuardTest do
   describe "a non-list dependencies value" do
     test "is refused by task.create at the envelope boundary" do
       assert {:error, {:invalid_envelope, :invalid_dependencies}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-bad-deps-#{System.unique_integer([:positive])}",
-                 aggregate_id: "task:dep-bad-create",
-                 type: "task.create",
-                 payload: %{
-                   task_id: "dep-bad-create",
-                   project_id: "project-dep",
-                   title: "bad",
-                   task_type: "task",
-                   dependencies: false
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-bad-deps-#{System.unique_integer([:positive])}",
+                   aggregate_id: "task:dep-bad-create",
+                   type: "task.create",
+                   payload: %{
+                     task_id: "dep-bad-create",
+                     project_id: "project-dep",
+                     title: "bad",
+                     task_type: "task",
+                     dependencies: false
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "an absent declaration is still accepted, since absent is not malformed" do
@@ -116,17 +122,20 @@ defmodule ForemanServer.TaskDependencyGuardTest do
       # would break every task ever created, which is nearly all of them.
       refute match?(
                {:error, {:invalid_envelope, :invalid_dependencies}},
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-no-deps-#{System.unique_integer([:positive])}",
-                 aggregate_id: "task:dep-absent-create",
-                 type: "task.create",
-                 payload: %{
-                   task_id: "dep-absent-create",
-                   project_id: "project-dep",
-                   title: "fine",
-                   task_type: "task"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-no-deps-#{System.unique_integer([:positive])}",
+                   aggregate_id: "task:dep-absent-create",
+                   type: "task.create",
+                   payload: %{
+                     task_id: "dep-absent-create",
+                     project_id: "project-dep",
+                     title: "fine",
+                     task_type: "task"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
              )
     end
 
@@ -290,12 +299,15 @@ defmodule ForemanServer.TaskDependencyGuardTest do
       seed_task("dep-reopened", "open")
 
       retry =
-        CommandGateway.dispatch_operator(%{
-          command_id: "cid-committed-approval",
-          aggregate_id: "task:dep-waiter-retry",
-          type: "task.approve",
-          payload: %{task_id: "dep-waiter-retry"}
-        })
+        CommandGateway.dispatch_operator(
+          %{
+            command_id: "cid-committed-approval",
+            aggregate_id: "task:dep-waiter-retry",
+            type: "task.approve",
+            payload: %{task_id: "dep-waiter-retry"}
+          },
+          CommandGateway.Caller.operator()
+        )
 
       refute match?({:error, {:task_dependencies_unsatisfied, _}}, retry)
     end
@@ -345,12 +357,15 @@ defmodule ForemanServer.TaskDependencyGuardTest do
       seed_task("dep-waiter-11", "open", dependencies: ["dep-open"])
 
       assert {:error, {:invalid_envelope, :aggregate_id_mismatch}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-env",
-                 aggregate_id: "task:wrong",
-                 type: "task.approve",
-                 payload: %{task_id: "dep-waiter-11"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-env",
+                   aggregate_id: "task:wrong",
+                   type: "task.approve",
+                   payload: %{task_id: "dep-waiter-11"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
   end
 end

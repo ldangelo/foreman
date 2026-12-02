@@ -54,12 +54,15 @@ defmodule ForemanServer.Approvals.PermissionPromptTest do
 
   defp decide!(type, run_id, id) do
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        type: type,
-        command_id: "op:#{type}:#{run_id}:#{id}",
-        aggregate_id: ToolCall.stream_id(run_id, id),
-        payload: %{run_id: run_id, tool_call_id: id}
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: type,
+          command_id: "op:#{type}:#{run_id}:#{id}",
+          aggregate_id: ToolCall.stream_id(run_id, id),
+          payload: %{run_id: run_id, tool_call_id: id}
+        },
+        CommandGateway.Caller.operator()
+      )
   end
 
   defp field(data, key) do
@@ -204,12 +207,15 @@ defmodule ForemanServer.Approvals.PermissionPromptTest do
   end
 
   defp approve(run_id, id) do
-    CommandGateway.dispatch_operator(%{
-      type: "tool.approve",
-      command_id: "late-approve:#{run_id}:#{id}",
-      aggregate_id: ToolCall.stream_id(run_id, id),
-      payload: %{run_id: run_id, tool_call_id: id}
-    })
+    CommandGateway.dispatch_operator(
+      %{
+        type: "tool.approve",
+        command_id: "late-approve:#{run_id}:#{id}",
+        aggregate_id: ToolCall.stream_id(run_id, id),
+        payload: %{run_id: run_id, tool_call_id: id}
+      },
+      CommandGateway.Caller.operator()
+    )
   end
 
   test "a restart expires the in-flight requests the previous run left, and only those" do

@@ -28,12 +28,15 @@ defmodule ForemanServerWeb.UsageControllerTest do
     assert {:ok, _} = ProjectStore.save(%{project_id: id, path: "/tmp/#{id}", name: "Usage"})
 
     assert {:ok, _} =
-             CommandGateway.dispatch_operator(%{
-               command_id: "cap-#{id}",
-               aggregate_id: "project:#{id}",
-               type: "project.update",
-               payload: %{project_id: id, daily_thread_cap: 10}
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 command_id: "cap-#{id}",
+                 aggregate_id: "project:#{id}",
+                 type: "project.update",
+                 payload: %{project_id: id, daily_thread_cap: 10}
+               },
+               CommandGateway.Caller.operator()
+             )
 
     {:ok, id: id}
   end

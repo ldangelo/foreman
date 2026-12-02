@@ -20,7 +20,11 @@
 #                                  (verify RunStarted landed)
 #
 # Requirements:
-#   - Phoenix server reachable at FOREMAN_API_URL
+#   - Phoenix server reachable at FOREMAN_API_URL (default http://127.0.0.1:4766)
+#   - FOREMAN_API_TOKEN set to the server's OPERATOR token, in this shell (the CLI and the
+#     curl calls below both send it). Dev requires a token now; a seat token is refused
+#     (task.approve is operator-only). Only a server that opted in to unauthenticated local
+#     use (FOREMAN_API_ALLOW_INSECURE_LOCAL=true) runs without one.
 #   - Workflow catalog installed under the server's workflow dir
 #   - Postgres reachable on the server's DATABASE_URL
 #   - jq, curl, shasum (or sha256sum)
@@ -33,7 +37,7 @@
 
 set -euo pipefail
 
-API="${FOREMAN_API_URL:-http://127.0.0.1:4000}"
+API="${FOREMAN_API_URL:-http://127.0.0.1:4766}"  # the dev server and CLI default (4000 was stale)
 CLINAME="${FOREMAN_CLI:-./foreman}"
 say() { printf '\n\033[1;34m== %s ==\033[0m\n' "$*"; }
 die() { echo "fatal: $*" >&2; exit "${2:-1}"; }
@@ -67,10 +71,26 @@ if [[ ! -x "$CLINAME" ]]; then
   fi
 fi
 
+# curl with the operator token when one is set. The token goes in on stdin (`-H @-`), never in an
+# argument list.
+curl_api() {
+  if [[ -n "${FOREMAN_API_TOKEN:-}" ]]; then
+    printf 'Authorization: Bearer %s\n' "$FOREMAN_API_TOKEN" | curl -H @- "$@"
+  else
+    curl "$@"
+  fi
+}
+
 # ---- server liveness ----
-code=$(curl -s -o /dev/null -w "%{http_code}" "${API}/api/tasks/__no_such_id__" || echo "000")
+code=$(curl_api -s -o /dev/null -w "%{http_code}" "${API}/api/tasks/__no_such_id__" || echo "000")
 case "$code" in
-  200|201|400|401|404) ;; # reachable
+  401)
+    if [[ -z "${FOREMAN_API_TOKEN:-}" ]]; then
+      die "${API} requires a token and FOREMAN_API_TOKEN is not set: export the server's operator token"
+    fi
+    die "${API} refused FOREMAN_API_TOKEN (HTTP 401): it must match the server's operator token"
+    ;;
+  200|201|400|404) ;; # reachable
   *) die "cannot reach ${API} (HTTP $code)" ;;
 esac
 
@@ -111,7 +131,7 @@ require_field() {
 # project.register, which the Go CLI does not yet expose.
 post_command() {
   local body="$1"
-  curl -sS -X POST "${API}/api/commands" \
+  curl_api -sS -X POST "${API}/api/commands" \
     -H "Content-Type: application/json" \
     -d "$body"
 }
@@ -198,7 +218,7 @@ deadline=$(( $(date +%s) + 15 ))
 run_body=""
 code=000
 while [[ $(date +%s) -lt $deadline ]]; do
-  code=$(curl -s -o /tmp/e2e-run.json -w "%{http_code}" \
+  code=$(curl_api -s -o /tmp/e2e-run.json -w "%{http_code}" \
     "${API}/api/runs/${EXPECTED_RUN_ID}" || echo "000")
   run_body=$(cat /tmp/e2e-run.json 2>/dev/null || true)
   if [[ "$code" == "200" ]]; then break; fi

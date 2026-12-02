@@ -194,12 +194,15 @@ defmodule ForemanServer.Workflow.RunSlotsMigrationTest do
     id = H.register_project(System.tmp_dir!(), config: %{})
 
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        type: "project.update",
-        aggregate_id: "project:#{id}",
-        command_id: "u-#{System.unique_integer([:positive])}",
-        payload: %{project_id: id, max_concurrent_runs: limit}
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: "project.update",
+          aggregate_id: "project:#{id}",
+          command_id: "u-#{System.unique_integer([:positive])}",
+          payload: %{project_id: id, max_concurrent_runs: limit}
+        },
+        CommandGateway.Caller.operator()
+      )
 
     id
   end

@@ -68,12 +68,15 @@ defmodule ForemanServer.Coordinator.UsageRecordingTest do
 
   defp say(p, id, text) do
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        command_id: "op-#{System.unique_integer([:positive])}",
-        aggregate_id: "coordinator:#{p}",
-        type: "coordinator.message",
-        payload: %{project_id: p, message_id: id, text: text, source: "cli"}
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          command_id: "op-#{System.unique_integer([:positive])}",
+          aggregate_id: "coordinator:#{p}",
+          type: "coordinator.message",
+          payload: %{project_id: p, message_id: id, text: text, source: "cli"}
+        },
+        CommandGateway.Caller.operator()
+      )
   end
 
   defp completed(p), do: H.await_event("CoordinatorTurnCompleted", &(&1.project_id == p))

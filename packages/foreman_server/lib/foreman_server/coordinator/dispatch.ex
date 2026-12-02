@@ -54,7 +54,7 @@ defmodule ForemanServer.Coordinator.Dispatch do
         {:error, {:forbidden_setting, :required_checks}}
 
       type in @operator_grade ->
-        gateway.dispatch_operator(command)
+        gateway.dispatch_operator(command, ForemanServer.CommandGateway.Caller.operator())
 
       true ->
         gateway.dispatch_system(command)

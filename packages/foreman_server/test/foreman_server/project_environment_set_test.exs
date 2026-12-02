@@ -198,12 +198,15 @@ defmodule ForemanServer.ProjectEnvironmentSetTest do
       register(id)
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 type: "project.environment.set",
-                 command_id: "env-#{id}",
-                 aggregate_id: "project:#{id}",
-                 payload: %{project_id: id, vars: %{"A" => "1"}}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   type: "project.environment.set",
+                   command_id: "env-#{id}",
+                   aggregate_id: "project:#{id}",
+                   payload: %{project_id: id, vars: %{"A" => "1"}}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert %{"vars" => %{"A" => "1"}} = ProjectEnvironment.environment(id)
     end

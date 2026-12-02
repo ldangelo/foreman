@@ -13,14 +13,17 @@ defmodule ForemanServerWeb.Plugs.BearerAuthTest do
 
   setup do
     previous_token = Application.get_env(:foreman_server, :api_bearer_token)
+    previous_seat = Application.get_env(:foreman_server, :api_seat_token)
     previous_api = Application.get_env(:foreman_server, :api)
 
     on_exit(fn ->
       restore(:api_bearer_token, previous_token)
+      restore(:api_seat_token, previous_seat)
       restore(:api, previous_api)
     end)
 
     Application.delete_env(:foreman_server, :api_bearer_token)
+    Application.delete_env(:foreman_server, :api_seat_token)
     Application.put_env(:foreman_server, :api, allow_insecure_local: false)
     :ok
   end
@@ -145,6 +148,143 @@ defmodule ForemanServerWeb.Plugs.BearerAuthTest do
       Application.put_env(:foreman_server, :api, allow_insecure_local: true)
       conn = get(build_conn(), "/api/projects")
       refute conn.status == 401
+    end
+  end
+
+  describe "roles" do
+    @seat_token "bearer-auth-test-seat-token"
+
+    test "the operator token resolves to :operator (header and ?token=)" do
+      Application.put_env(:foreman_server, :api_bearer_token, @token)
+      Application.put_env(:foreman_server, :api_seat_token, @seat_token)
+
+      by_header =
+        Plug.Test.conn(:get, "/api/x")
+        |> put_req_header("authorization", "Bearer #{@token}")
+        |> run()
+
+      by_query = Plug.Test.conn(:get, "/api/x?token=#{@token}") |> run()
+
+      for conn <- [by_header, by_query] do
+        refute conn.halted
+        assert conn.assigns.api_role == :operator
+      end
+    end
+
+    test "the seat token resolves to :seat via the Authorization header" do
+      Application.put_env(:foreman_server, :api_bearer_token, @token)
+      Application.put_env(:foreman_server, :api_seat_token, @seat_token)
+
+      conn =
+        Plug.Test.conn(:get, "/api/x")
+        |> put_req_header("authorization", "Bearer #{@seat_token}")
+        |> run()
+
+      refute conn.halted
+      assert conn.assigns.api_role == :seat
+    end
+
+    test "the seat token in ?token= is refused with the plain 401, like any wrong token" do
+      for operator <- [@token, nil] do
+        if operator,
+          do: Application.put_env(:foreman_server, :api_bearer_token, operator),
+          else: Application.delete_env(:foreman_server, :api_bearer_token)
+
+        Application.put_env(:foreman_server, :api_seat_token, @seat_token)
+
+        wrong = Plug.Test.conn(:get, "/api/x?token=not-a-token") |> run()
+        seat = Plug.Test.conn(:get, "/api/x?token=#{@seat_token}") |> run()
+
+        assert seat.status == 401
+        assert seat.resp_body == wrong.resp_body
+        refute Map.has_key?(seat.assigns, :api_role)
+      end
+    end
+
+    test "?token= still takes the operator token" do
+      Application.put_env(:foreman_server, :api_bearer_token, @token)
+      Application.put_env(:foreman_server, :api_seat_token, @seat_token)
+
+      conn = Plug.Test.conn(:get, "/api/x?token=#{@token}") |> run()
+
+      assert conn.assigns.api_role == :operator
+    end
+
+    test "a wrong token is the plain 401 whether or not a seat token is configured" do
+      Application.put_env(:foreman_server, :api_bearer_token, @token)
+      Application.put_env(:foreman_server, :api_seat_token, @seat_token)
+
+      conn =
+        Plug.Test.conn(:get, "/api/x") |> put_req_header("authorization", "Bearer nope") |> run()
+
+      assert_unauthorized(conn, %{"error" => "unauthorized"})
+      refute Map.has_key?(conn.assigns, :api_role)
+    end
+
+    test "an identical operator/seat pair resolves to :operator, never :seat" do
+      Application.put_env(:foreman_server, :api_bearer_token, @token)
+      Application.put_env(:foreman_server, :api_seat_token, @token)
+
+      conn =
+        Plug.Test.conn(:get, "/api/x")
+        |> put_req_header("authorization", "Bearer #{@token}")
+        |> run()
+
+      assert conn.assigns.api_role == :operator
+    end
+
+    test "no seat token configured: nothing authenticates as :seat" do
+      Application.put_env(:foreman_server, :api_bearer_token, @token)
+
+      for candidate <- [@seat_token, "", "nil"] do
+        conn =
+          Plug.Test.conn(:get, "/api/x")
+          |> put_req_header("authorization", "Bearer #{candidate}")
+          |> run()
+
+        assert_unauthorized(conn, %{"error" => "unauthorized"})
+      end
+
+      # An empty seat token counts as not configured: an empty bearer must not match it.
+      Application.put_env(:foreman_server, :api_seat_token, "")
+
+      for conn <- [
+            Plug.Test.conn(:get, "/api/x") |> put_req_header("authorization", "Bearer ") |> run(),
+            Plug.Test.conn(:get, "/api/x?token=") |> run()
+          ] do
+        assert_unauthorized(conn, %{"error" => "unauthorized"})
+      end
+    end
+
+    test "a seat token with no operator token configured is :seat and never :operator" do
+      Application.put_env(:foreman_server, :api_seat_token, @seat_token)
+
+      conn =
+        Plug.Test.conn(:get, "/api/x")
+        |> put_req_header("authorization", "Bearer #{@seat_token}")
+        |> run()
+
+      assert conn.assigns.api_role == :seat
+
+      # Without the opt-in the missing operator token still answers with the no-token detail.
+      assert_unauthorized(run(Plug.Test.conn(:get, "/api/x")), %{
+        "error" => "unauthorized",
+        "detail" => @no_token_detail
+      })
+    end
+
+    test "the insecure-local path assigns :operator" do
+      Application.put_env(:foreman_server, :api, allow_insecure_local: true)
+
+      assert run(Plug.Test.conn(:get, "/api/x")).assigns.api_role == :operator
+    end
+
+    test "a configured operator token is still required when the seat token is configured and opt-in is on" do
+      Application.put_env(:foreman_server, :api, allow_insecure_local: true)
+      Application.put_env(:foreman_server, :api_bearer_token, @token)
+      Application.put_env(:foreman_server, :api_seat_token, @seat_token)
+
+      assert_unauthorized(run(Plug.Test.conn(:get, "/api/x")), %{"error" => "unauthorized"})
     end
   end
 

@@ -157,19 +157,22 @@ defmodule ForemanServer.Workflow.ImplementFixCharacterizationTest do
       end)
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("cmd"),
-                 aggregate_id: "project:#{project_id}",
-                 type: "project.register",
-                 payload: %{
-                   project_id: project_id,
-                   path: project_root,
-                   task_provider: %{
-                     provider: :beads,
-                     config: %{"database_path" => db_path}
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("cmd"),
+                   aggregate_id: "project:#{project_id}",
+                   type: "project.register",
+                   payload: %{
+                     project_id: project_id,
+                     path: project_root,
+                     task_provider: %{
+                       provider: :beads,
+                       config: %{"database_path" => db_path}
+                     }
                    }
-                 }
-               })
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       :ok =
         ForemanServer.TaskProvider.Registry.register_for_project(
@@ -194,28 +197,34 @@ defmodule ForemanServer.Workflow.ImplementFixCharacterizationTest do
 
       # Create and approve task
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("cmd"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   task_type: "task",
-                   workflow_type: "implement-trd",
-                   trd_path: trd_path,
-                   priority: 2,
-                   title: "implement test"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("cmd"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     task_type: "task",
+                     workflow_type: "implement-trd",
+                     trd_path: trd_path,
+                     priority: 2,
+                     title: "implement test"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert {:ok, %{"payload" => payload}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("approval"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{task_id: task_id, approved_by: "operator-1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("approval"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{task_id: task_id, approved_by: "operator-1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       snapshot = payload["workflow_snapshot"]
       phase = hd(snapshot["phases"])
@@ -234,28 +243,34 @@ defmodule ForemanServer.Workflow.ImplementFixCharacterizationTest do
       task_id = unique_id("task")
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("cmd"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   task_type: "task",
-                   workflow_type: "implement-trd",
-                   trd_path: trd_path,
-                   priority: 2,
-                   title: "implement test"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("cmd"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     task_type: "task",
+                     workflow_type: "implement-trd",
+                     trd_path: trd_path,
+                     priority: 2,
+                     title: "implement test"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert {:ok, %{"payload" => payload}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("approval"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{task_id: task_id, approved_by: "operator-1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("approval"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{task_id: task_id, approved_by: "operator-1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       phase = hd(payload["workflow_snapshot"]["phases"])
 
@@ -275,28 +290,34 @@ defmodule ForemanServer.Workflow.ImplementFixCharacterizationTest do
       task_id = unique_id("task")
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("cmd"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   task_type: "task",
-                   workflow_type: "implement-trd",
-                   trd_path: trd_path,
-                   priority: 2,
-                   title: "implement test"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("cmd"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     task_type: "task",
+                     workflow_type: "implement-trd",
+                     trd_path: trd_path,
+                     priority: 2,
+                     title: "implement test"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert {:ok, %{"payload" => payload}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("approval"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{task_id: task_id, approved_by: "operator-1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("approval"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{task_id: task_id, approved_by: "operator-1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       impl = get_in(payload, ["workflow_snapshot", "implementation"])
 
@@ -328,28 +349,34 @@ defmodule ForemanServer.Workflow.ImplementFixCharacterizationTest do
       task_id = unique_id("task")
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("cmd"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   task_type: "task",
-                   workflow_type: "implement-trd",
-                   trd_path: trd_path,
-                   priority: 2,
-                   title: "implement test"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("cmd"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     task_type: "task",
+                     workflow_type: "implement-trd",
+                     trd_path: trd_path,
+                     priority: 2,
+                     title: "implement test"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert {:ok, %{"payload" => payload}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("approval"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{task_id: task_id, approved_by: "operator-1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("approval"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{task_id: task_id, approved_by: "operator-1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       # The block is WORKFLOW-level, beside "phases", so it is read off the
       # snapshot rather than off a phase.
@@ -519,19 +546,22 @@ defmodule ForemanServer.Workflow.ImplementFixCharacterizationTest do
       end)
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("cmd"),
-                 aggregate_id: "project:#{project_id}",
-                 type: "project.register",
-                 payload: %{
-                   project_id: project_id,
-                   path: ".",
-                   task_provider: %{
-                     provider: :beads,
-                     config: %{"database_path" => db_path}
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("cmd"),
+                   aggregate_id: "project:#{project_id}",
+                   type: "project.register",
+                   payload: %{
+                     project_id: project_id,
+                     path: ".",
+                     task_provider: %{
+                       provider: :beads,
+                       config: %{"database_path" => db_path}
+                     }
                    }
-                 }
-               })
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       :ok =
         ForemanServer.TaskProvider.Registry.register_for_project(
@@ -555,27 +585,33 @@ defmodule ForemanServer.Workflow.ImplementFixCharacterizationTest do
 
       # Create and approve task with fix workflow
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("cmd"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   task_type: "task",
-                   workflow_type: "fix",
-                   priority: 2,
-                   title: "fix issue"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("cmd"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     task_type: "task",
+                     workflow_type: "fix",
+                     priority: 2,
+                     title: "fix issue"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert {:ok, %{"payload" => payload}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("approval"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{task_id: task_id, approved_by: "operator-1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("approval"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{task_id: task_id, approved_by: "operator-1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       snapshot = payload["workflow_snapshot"]
       phase = hd(snapshot["phases"])
@@ -594,27 +630,33 @@ defmodule ForemanServer.Workflow.ImplementFixCharacterizationTest do
       task_id = unique_id("task")
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("cmd"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   task_type: "task",
-                   workflow_type: "fix",
-                   priority: 2,
-                   title: "fix issue"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("cmd"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     task_type: "task",
+                     workflow_type: "fix",
+                     priority: 2,
+                     title: "fix issue"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert {:ok, %{"payload" => payload}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("approval"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{task_id: task_id, approved_by: "operator-1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("approval"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{task_id: task_id, approved_by: "operator-1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       snapshot = payload["workflow_snapshot"]
 
@@ -640,27 +682,33 @@ defmodule ForemanServer.Workflow.ImplementFixCharacterizationTest do
       task_id = unique_id("task")
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("cmd"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   task_type: "task",
-                   workflow_type: "fix",
-                   priority: 2,
-                   title: "fix issue"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("cmd"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     task_type: "task",
+                     workflow_type: "fix",
+                     priority: 2,
+                     title: "fix issue"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert {:ok, %{"payload" => payload}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("approval"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{task_id: task_id, approved_by: "operator-1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("approval"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{task_id: task_id, approved_by: "operator-1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       snapshot = payload["workflow_snapshot"]
 

@@ -214,12 +214,15 @@ defmodule ForemanServer.Aggregates.CoordinatorUsageTest do
       start_turn(p)
 
       assert {:error, {:command_not_allowed, @record}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "op-#{System.unique_integer([:positive])}",
-                 aggregate_id: "coordinator:#{p}",
-                 type: @record,
-                 payload: Map.put(usage(), :project_id, p)
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "op-#{System.unique_integer([:positive])}",
+                   aggregate_id: "coordinator:#{p}",
+                   type: @record,
+                   payload: Map.put(usage(), :project_id, p)
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert usage_events(p) == []
     end

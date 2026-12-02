@@ -98,9 +98,9 @@ defmodule ForemanServer.TestSupport.CoordinatorHelpers do
       CommandGateway.dispatch_system_approval(command)
     end
 
-    def dispatch_operator(command) do
+    def dispatch_operator(command, _caller) do
       note(command)
-      CommandGateway.dispatch_operator(command)
+      CommandGateway.dispatch_operator(command, CommandGateway.Caller.operator())
     end
 
     defp note(command) do

@@ -103,31 +103,37 @@ defmodule ForemanServer.RunPrMergeTest do
   # has no `required_checks` (the gate is off), so the operator acknowledges that on every
   # approval (`--acknowledge-gate-off`, AC-001-3).
   defp approve(run_id, overrides \\ %{}) do
-    CommandGateway.dispatch_operator(%{
-      command_id: "approve-#{System.unique_integer([:positive])}",
-      type: "merge_approve",
-      aggregate_id: "run:#{run_id}",
-      payload:
-        Map.merge(
-          %{
-            run_id: run_id,
-            approver: "leo",
-            approver_identity: @approver,
-            head_sha: @approved_sha,
-            acknowledge_gate_off: true
-          },
-          overrides
-        )
-    })
+    CommandGateway.dispatch_operator(
+      %{
+        command_id: "approve-#{System.unique_integer([:positive])}",
+        type: "merge_approve",
+        aggregate_id: "run:#{run_id}",
+        payload:
+          Map.merge(
+            %{
+              run_id: run_id,
+              approver: "leo",
+              approver_identity: @approver,
+              head_sha: @approved_sha,
+              acknowledge_gate_off: true
+            },
+            overrides
+          )
+      },
+      CommandGateway.Caller.operator()
+    )
   end
 
   defp merge(run_id, payload_overrides \\ %{}) do
-    CommandGateway.dispatch_operator(%{
-      command_id: "merge-#{System.unique_integer([:positive])}",
-      type: "run.pr.merge",
-      aggregate_id: "run:#{run_id}",
-      payload: Map.merge(%{run_id: run_id}, payload_overrides)
-    })
+    CommandGateway.dispatch_operator(
+      %{
+        command_id: "merge-#{System.unique_integer([:positive])}",
+        type: "run.pr.merge",
+        aggregate_id: "run:#{run_id}",
+        payload: Map.merge(%{run_id: run_id}, payload_overrides)
+      },
+      CommandGateway.Caller.operator()
+    )
   end
 
   defp pr_status(head_sha, extra \\ []) do
@@ -266,12 +272,15 @@ defmodule ForemanServer.RunPrMergeTest do
 
       # an absent key is the same refusal
       assert {:error, {:missing_or_invalid, :head_sha}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "approve-nohead-#{System.unique_integer([:positive])}",
-                 type: "merge_approve",
-                 aggregate_id: "run:#{run_id}",
-                 payload: %{run_id: run_id, approver: "leo", approver_identity: @approver}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "approve-nohead-#{System.unique_integer([:positive])}",
+                   type: "merge_approve",
+                   aggregate_id: "run:#{run_id}",
+                   payload: %{run_id: run_id, approver: "leo", approver_identity: @approver}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert receive_all([]) == [], "a malformed approval is refused before any gh call"
       assert {:pending, nil} = gate(run_id)
@@ -731,12 +740,15 @@ defmodule ForemanServer.RunPrMergeTest do
       assert {:ok, _} = approve(run_id)
 
       assert {:error, {:command_not_allowed, "run.pr.rehold"}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "rehold-#{System.unique_integer([:positive])}",
-                 type: "run.pr.rehold",
-                 aggregate_id: "run:#{run_id}",
-                 payload: %{run_id: run_id, pr_url: "u", head_sha: "x"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "rehold-#{System.unique_integer([:positive])}",
+                   type: "run.pr.rehold",
+                   aggregate_id: "run:#{run_id}",
+                   payload: %{run_id: run_id, pr_url: "u", head_sha: "x"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert {:approved, @approved_sha} = gate(run_id)
     end

@@ -71,7 +71,7 @@ defmodule ForemanServer.TaskProviders.BeadsWatcherPipelineTest do
 
     def dispatch_system_approval(command, timeout), do: dispatch_system(command, timeout)
 
-    def dispatch_operator(_command, _timeout) do
+    def dispatch_operator(_command, _caller, _timeout) do
       prev = :persistent_term.get({__MODULE__, :operator_calls}, [])
       :persistent_term.put({__MODULE__, :operator_calls}, prev ++ [:invoked])
       {:error, :dispatch_operator_must_not_be_used_by_watcher}

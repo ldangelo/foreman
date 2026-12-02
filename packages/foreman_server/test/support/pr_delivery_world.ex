@@ -1033,7 +1033,7 @@ defmodule ForemanServer.TestSupport.PrDeliveryWorld do
       type: type,
       aggregate_id: aggregate_id,
       payload: payload
-    })
+    }, CommandGateway.Caller.operator())
   end
 
   # -- the publisher and the webhook --------------------------------------------------------

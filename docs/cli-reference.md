@@ -1532,18 +1532,21 @@ config :foreman_server, :mcp,
   enabled: true,
   mount: "/mcp",
   allow_workflow_writes: false,
-  allow_insecure_local: true
+  allow_insecure_local: false
 ```
 
 | Key | Default (dev) | Description |
 |--------|--------|-------------|
 | `enabled` | `true` | Start the MCP server child |
 | `mount` | `/mcp` | Path on the Phoenix endpoint |
-| `allow_workflow_writes` | `false` | Advertise and permit write tools |
-| `allow_insecure_local` | `true` | Accept requests with no bearer token |
+| `allow_workflow_writes` | `false` (`true` in `dev.exs`) | Advertise and permit write tools |
+| `allow_insecure_local` | `false` | Accept requests with no bearer token, only while no `FOREMAN_API_TOKEN` is configured |
 
-With `allow_insecure_local: false`, requests must send
-`Authorization: Bearer <token>` matching `:foreman_server, :api_bearer_token`.
+Requests must send `Authorization: Bearer <token>` matching the operator token,
+`:foreman_server, :api_bearer_token` (`FOREMAN_API_TOKEN`); dev no longer opts in,
+so set it in the shell that runs the server. A configured token is required even
+with `allow_insecure_local: true`. The restricted seat token
+(`FOREMAN_API_SEAT_TOKEN`) is rejected on `/mcp`.
 
 The HTTP transport starts whenever `enabled: true`, however the server was booted
 (`mix phx.server`, `mix run --no-halt`, a release); it does not need `PHX_SERVER`.

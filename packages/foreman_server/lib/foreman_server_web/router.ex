@@ -13,6 +13,7 @@ defmodule ForemanServerWeb.Router do
   pipeline :api do
     plug(:accepts, ["json"])
     plug(ForemanServerWeb.Plugs.BearerAuth)
+    plug(ForemanServerWeb.Plugs.SeatRoleGate)
   end
 
   pipeline :require_authenticated do

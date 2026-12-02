@@ -246,11 +246,14 @@ defmodule ForemanServer.Aggregates.ProjectTaskProviderUpdateTest do
   # The shape `ForemanServerWeb.CommandController` hands the gateway: atom envelope keys, the
   # JSON body's string-keyed payload.
   defp dispatch(project_id, type, payload) do
-    CommandGateway.dispatch_operator(%{
-      type: type,
-      command_id: "#{type}:#{project_id}:#{System.unique_integer([:positive])}",
-      aggregate_id: "project:#{project_id}",
-      payload: payload
-    })
+    CommandGateway.dispatch_operator(
+      %{
+        type: type,
+        command_id: "#{type}:#{project_id}:#{System.unique_integer([:positive])}",
+        aggregate_id: "project:#{project_id}",
+        payload: payload
+      },
+      CommandGateway.Caller.operator()
+    )
   end
 end

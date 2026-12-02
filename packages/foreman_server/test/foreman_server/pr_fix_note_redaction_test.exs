@@ -62,16 +62,19 @@ defmodule ForemanServer.PrFixNoteRedactionTest do
         %{run_id: run_id, pr_url: pr_url} = watched_run!(tmp)
 
         assert {:ok, _} =
-                 CommandGateway.dispatch_operator(%{
-                   type: unquote(type),
-                   command_id: "fix:#{run_id}",
-                   aggregate_id: "run:#{run_id}",
-                   payload: %{
-                     run_id: run_id,
-                     pr_url: pr_url,
-                     note: "retry with #{@secret} as the database"
-                   }
-                 })
+                 CommandGateway.dispatch_operator(
+                   %{
+                     type: unquote(type),
+                     command_id: "fix:#{run_id}",
+                     aggregate_id: "run:#{run_id}",
+                     payload: %{
+                       run_id: run_id,
+                       pr_url: pr_url,
+                       note: "retry with #{@secret} as the database"
+                     }
+                   },
+                   CommandGateway.Caller.operator()
+                 )
 
         assert [event] = fix_requested(run_id)
         assert event.data.kind == unquote(kind)
@@ -85,12 +88,15 @@ defmodule ForemanServer.PrFixNoteRedactionTest do
       %{run_id: run_id, pr_url: pr_url} = watched_run!(tmp)
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 type: "run.pr.fix_ci",
-                 command_id: "fix:#{run_id}",
-                 aggregate_id: "run:#{run_id}",
-                 payload: %{run_id: run_id, pr_url: pr_url}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   type: "run.pr.fix_ci",
+                   command_id: "fix:#{run_id}",
+                   aggregate_id: "run:#{run_id}",
+                   payload: %{run_id: run_id, pr_url: pr_url}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert [event] = fix_requested(run_id)
       assert event.data.note == nil
@@ -102,16 +108,19 @@ defmodule ForemanServer.PrFixNoteRedactionTest do
       %{run_id: run_id, pr_url: pr_url} = watched_run!(tmp)
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 type: "run.pr.fix_ci",
-                 command_id: "fix:#{run_id}",
-                 aggregate_id: "run:#{run_id}",
-                 payload: %{
-                   "run_id" => run_id,
-                   "pr_url" => pr_url,
-                   "note" => "retry with #{@secret} as the database"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   type: "run.pr.fix_ci",
+                   command_id: "fix:#{run_id}",
+                   aggregate_id: "run:#{run_id}",
+                   payload: %{
+                     "run_id" => run_id,
+                     "pr_url" => pr_url,
+                     "note" => "retry with #{@secret} as the database"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert [event] = fix_requested(run_id)
       refute stored(event) =~ "hunter2pw"
@@ -120,16 +129,19 @@ defmodule ForemanServer.PrFixNoteRedactionTest do
 
     test "a note on an unknown run is refused, not stored unredacted" do
       assert {:error, {:not_found, :run, "run-no-such-run"}} =
-               CommandGateway.dispatch_operator(%{
-                 type: "run.pr.fix_ci",
-                 command_id: "fix:run-no-such-run",
-                 aggregate_id: "run:run-no-such-run",
-                 payload: %{
-                   run_id: "run-no-such-run",
-                   pr_url: "https://github.com/acme/repo/pull/1",
-                   note: "x"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   type: "run.pr.fix_ci",
+                   command_id: "fix:run-no-such-run",
+                   aggregate_id: "run:run-no-such-run",
+                   payload: %{
+                     run_id: "run-no-such-run",
+                     pr_url: "https://github.com/acme/repo/pull/1",
+                     note: "x"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
   end
 

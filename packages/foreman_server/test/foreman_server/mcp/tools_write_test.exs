@@ -72,7 +72,7 @@ defmodule ForemanServer.MCP.ToolsWriteTest do
         description: "Task description"
       }
 
-      :meck.expect(CommandGateway, :dispatch_operator, fn envelope ->
+      :meck.expect(CommandGateway, :dispatch_operator, fn envelope, _caller ->
         assert envelope.type == "task.create"
         assert envelope.aggregate_id == "task:task-123"
 
@@ -105,7 +105,7 @@ defmodule ForemanServer.MCP.ToolsWriteTest do
         description: "Task description"
       }
 
-      :meck.expect(CommandGateway, :dispatch_operator, fn envelope ->
+      :meck.expect(CommandGateway, :dispatch_operator, fn envelope, _caller ->
         assert String.starts_with?(envelope.payload.task_id, "adhoc-")
         assert envelope.aggregate_id == "task:#{envelope.payload.task_id}"
         {:ok, %{task_id: envelope.payload.task_id, status: "ready"}}
@@ -127,7 +127,7 @@ defmodule ForemanServer.MCP.ToolsWriteTest do
         description: "Task description"
       }
 
-      :meck.expect(CommandGateway, :dispatch_operator, fn envelope ->
+      :meck.expect(CommandGateway, :dispatch_operator, fn envelope, _caller ->
         assert envelope.payload.task_type == "feature"
         assert envelope.payload.workflow_type == "plan"
         {:ok, %{task_id: "task-123", status: "ready"}}
@@ -146,7 +146,7 @@ defmodule ForemanServer.MCP.ToolsWriteTest do
         description: "Task description"
       }
 
-      :meck.expect(CommandGateway, :dispatch_operator, fn _envelope ->
+      :meck.expect(CommandGateway, :dispatch_operator, fn _envelope, _caller ->
         {:error, {:task_not_found, "task-123"}}
       end)
 
@@ -166,7 +166,7 @@ defmodule ForemanServer.MCP.ToolsWriteTest do
         description: "Task description"
       }
 
-      :meck.expect(CommandGateway, :dispatch_operator, fn _envelope ->
+      :meck.expect(CommandGateway, :dispatch_operator, fn _envelope, _caller ->
         {:error, {:invalid_envelope, :missing_project_id}}
       end)
 
@@ -192,7 +192,7 @@ defmodule ForemanServer.MCP.ToolsWriteTest do
         ignored_atom: "drop me"
       }
 
-      :meck.expect(CommandGateway, :dispatch_operator, fn envelope ->
+      :meck.expect(CommandGateway, :dispatch_operator, fn envelope, _caller ->
         assert envelope.type == "task.update"
         assert envelope.aggregate_id == "task:task-123"
 
@@ -222,7 +222,7 @@ defmodule ForemanServer.MCP.ToolsWriteTest do
     end
 
     test "maps task.update domain failures to DOMAIN_ERROR" do
-      :meck.expect(CommandGateway, :dispatch_operator, fn _envelope ->
+      :meck.expect(CommandGateway, :dispatch_operator, fn _envelope, _caller ->
         {:error, {:invalid_task_status, "merged"}}
       end)
 
@@ -236,7 +236,7 @@ defmodule ForemanServer.MCP.ToolsWriteTest do
     test "dispatches via CommandGateway with correct envelope" do
       params = %{run_id: "run-789", reason: "operator requested"}
 
-      :meck.expect(CommandGateway, :dispatch_operator, fn envelope ->
+      :meck.expect(CommandGateway, :dispatch_operator, fn envelope, _caller ->
         assert envelope.type == "run.cancel"
         assert envelope.aggregate_id == "run:run-789"
         assert envelope.payload == %{run_id: "run-789", reason: "operator requested"}
@@ -252,7 +252,7 @@ defmodule ForemanServer.MCP.ToolsWriteTest do
     test "maps error tuples to MCP tool errors" do
       params = %{run_id: "run-789"}
 
-      :meck.expect(CommandGateway, :dispatch_operator, fn _envelope ->
+      :meck.expect(CommandGateway, :dispatch_operator, fn _envelope, _caller ->
         {:error, {:run_not_found, "run-789"}}
       end)
 
@@ -266,7 +266,7 @@ defmodule ForemanServer.MCP.ToolsWriteTest do
     test "maps command_not_allowed errors to MCP tool errors" do
       params = %{run_id: "run-789"}
 
-      :meck.expect(CommandGateway, :dispatch_operator, fn _envelope ->
+      :meck.expect(CommandGateway, :dispatch_operator, fn _envelope, _caller ->
         {:error, {:command_not_allowed, "run.cancel"}}
       end)
 
@@ -297,7 +297,7 @@ defmodule ForemanServer.MCP.ToolsWriteTest do
       allow_writes()
       put_run_projection("run-1")
 
-      :meck.expect(CommandGateway, :dispatch_operator, fn envelope ->
+      :meck.expect(CommandGateway, :dispatch_operator, fn envelope, _caller ->
         assert envelope.type == "inbox.send"
         assert envelope.aggregate_id == "inbox:run-1"
         assert envelope.command_id == "cmd-1"
@@ -326,7 +326,7 @@ defmodule ForemanServer.MCP.ToolsWriteTest do
       allow_writes()
       put_run_projection("run-1")
 
-      :meck.expect(CommandGateway, :dispatch_operator, fn envelope ->
+      :meck.expect(CommandGateway, :dispatch_operator, fn envelope, _caller ->
         assert envelope.payload.message_id == "msg-stable"
         assert String.starts_with?(envelope.command_id, "mcp:foreman_inbox_send:")
         {:ok, %{}}
@@ -341,7 +341,7 @@ defmodule ForemanServer.MCP.ToolsWriteTest do
         })
 
       # Second call with same message_id — command_id must be identical for retry safety
-      :meck.expect(CommandGateway, :dispatch_operator, fn envelope ->
+      :meck.expect(CommandGateway, :dispatch_operator, fn envelope, _caller ->
         assert envelope.payload.message_id == "msg-stable"
         assert String.starts_with?(envelope.command_id, "mcp:foreman_inbox_send:")
         {:ok, %{}}
@@ -367,7 +367,7 @@ defmodule ForemanServer.MCP.ToolsWriteTest do
 
       test_pid = self()
 
-      :meck.expect(CommandGateway, :dispatch_operator, fn envelope ->
+      :meck.expect(CommandGateway, :dispatch_operator, fn envelope, _caller ->
         # Neither command_id nor message_id was caller-supplied: message_id
         # is freshly minted per call, and command_id derives from
         # (run_id, message_id) -- not run_id alone -- so two distinct
@@ -477,7 +477,7 @@ defmodule ForemanServer.MCP.ToolsWriteTest do
       allow_writes()
       put_run_projection("run-1")
 
-      :meck.expect(CommandGateway, :dispatch_operator, fn _envelope ->
+      :meck.expect(CommandGateway, :dispatch_operator, fn _envelope, _caller ->
         {:error, {:already_exists, :message, "msg-1"}}
       end)
 

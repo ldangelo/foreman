@@ -1,5 +1,5 @@
 defmodule ForemanServerWeb.OperatorDashboardTestGateway do
-  def dispatch_operator(envelope) do
+  def dispatch_operator(envelope, _caller) do
     send(
       Application.fetch_env!(:foreman_server, :operator_dashboard_test_pid),
       {:dashboard_command, envelope}
@@ -10,7 +10,7 @@ defmodule ForemanServerWeb.OperatorDashboardTestGateway do
 end
 
 defmodule ForemanServerWeb.OperatorDashboardRejectingGateway do
-  def dispatch_operator(envelope) do
+  def dispatch_operator(envelope, _caller) do
     send(
       Application.fetch_env!(:foreman_server, :operator_dashboard_test_pid),
       {:dashboard_command, envelope}
@@ -157,12 +157,15 @@ defmodule ForemanServerWeb.OperatorDashboardTest do
   test "operator gateway validates pause and resume run aggregate ids before dispatch" do
     for type <- ["run.pause", "run.resume"] do
       assert {:error, {:invalid_envelope, :aggregate_id_mismatch}} =
-               CommandGateway.dispatch_operator(%{
-                 type: type,
-                 command_id: "dashboard-test-#{type}",
-                 aggregate_id: "run:other",
-                 payload: %{run_id: "run-1", reason: "operator"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   type: type,
+                   command_id: "dashboard-test-#{type}",
+                   aggregate_id: "run:other",
+                   payload: %{run_id: "run-1", reason: "operator"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
   end
 
@@ -274,7 +277,7 @@ defmodule ForemanServerWeb.OperatorDashboardTest do
   end
 
   defmodule TimeoutGateway do
-    def dispatch_operator(envelope) do
+    def dispatch_operator(envelope, _caller) do
       send(
         Application.fetch_env!(:foreman_server, :operator_dashboard_test_pid),
         {:dashboard_command, envelope}

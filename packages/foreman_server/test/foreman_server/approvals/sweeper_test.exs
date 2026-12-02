@@ -124,12 +124,15 @@ defmodule ForemanServer.Approvals.SweeperTest do
     await_projection("ToolCallExpired", :tool_call_id, "c")
 
     assert {:error, {:tool_call_expired, "timeout"}} =
-             CommandGateway.dispatch_operator(%{
-               type: "tool.approve",
-               command_id: "op-late-#{run_id}",
-               aggregate_id: ToolCall.stream_id(run_id, "c"),
-               payload: %{run_id: run_id, tool_call_id: "c"}
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 type: "tool.approve",
+                 command_id: "op-late-#{run_id}",
+                 aggregate_id: ToolCall.stream_id(run_id, "c"),
+                 payload: %{run_id: run_id, tool_call_id: "c"}
+               },
+               CommandGateway.Caller.operator()
+             )
   end
 
   test "on_timeout :deny denies with reason timeout and records no expiry" do
@@ -209,12 +212,15 @@ defmodule ForemanServer.Approvals.SweeperTest do
     await_projection("QuestionExpired", :question_id, qid)
 
     assert {:error, {:question_not_open, "expired"}} =
-             CommandGateway.dispatch_operator(%{
-               type: "question.answer",
-               command_id: "op-ans-#{qid}",
-               aggregate_id: OperatorQuestion.stream_id(run_id, qid),
-               payload: %{run_id: run_id, question_id: qid, text: "late"}
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 type: "question.answer",
+                 command_id: "op-ans-#{qid}",
+                 aggregate_id: OperatorQuestion.stream_id(run_id, qid),
+                 payload: %{run_id: run_id, question_id: qid, text: "late"}
+               },
+               CommandGateway.Caller.operator()
+             )
   end
 
   describe "a question that expires while the server is down" do

@@ -56,8 +56,9 @@ defmodule ForemanServer.MCP.Dispatch do
   Runs a tool call behind the auth and policy gates.
 
   `token` is the transport-supplied bearer token (or `nil`). It is verified
-  through `Auth.verify_request/3`, which fails closed: with no token it returns
-  `:ok` only when `allow_insecure_local: true` is configured.
+  through `Auth.verify_request/3`, which fails closed: a configured operator token is
+  always required, and with none configured it returns `:ok` only when
+  `allow_insecure_local: true` is configured.
   """
   @spec call(String.t(), map(), String.t() | nil, term()) ::
           {:reply, Response.t(), term()} | {:error, Error.t(), term()}

@@ -58,11 +58,12 @@ config :foreman_server, :mcp,
   # workflow_delete / prompt_put). Required to dispatch work through MCP; the
   # gate stays off in config.exs and test.exs.
   allow_workflow_writes: true,
-  allow_insecure_local: true
+  allow_insecure_local: false
 
-# JSON `/api` pipeline: allow unauthenticated local calls when no
-# FOREMAN_API_TOKEN is set (dev only; config.exs keeps it closed).
-config :foreman_server, :api, allow_insecure_local: true
+# JSON `/api` pipeline: no unauthenticated local calls in dev either. Dev now requires
+# FOREMAN_API_TOKEN: set it in the shell that runs the server AND the CLI/agents, and send
+# `Authorization: Bearer <token>` from MCP clients (/mcp). config.exs keeps it closed too.
+config :foreman_server, :api, allow_insecure_local: false
 
 # BeadsWatcher auto-dispatch enabled (dev opt-in feature, TRD-005)
 config :foreman_server, :start_beads_watcher?, true

@@ -38,18 +38,21 @@ defmodule ForemanServerWeb.ProjectSettingsControllerTest do
              })
 
     assert {:ok, _} =
-             CommandGateway.dispatch_operator(%{
-               command_id: "upd-#{id}",
-               aggregate_id: "project:#{id}",
-               type: "project.update",
-               payload: %{
-                 project_id: id,
-                 goal: "Ship v2",
-                 instructions: "Be terse",
-                 thread_model: "opus",
-                 daily_thread_cap: 5
-               }
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 command_id: "upd-#{id}",
+                 aggregate_id: "project:#{id}",
+                 type: "project.update",
+                 payload: %{
+                   project_id: id,
+                   goal: "Ship v2",
+                   instructions: "Be terse",
+                   thread_model: "opus",
+                   daily_thread_cap: 5
+                 }
+               },
+               CommandGateway.Caller.operator()
+             )
 
     {:ok, id: id}
   end

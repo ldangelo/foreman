@@ -344,12 +344,15 @@ defmodule ForemanServerWeb.ProjectWorkspaceLibraryLiveTest do
 
     test "an archived project refuses the add with the library's reason", %{id: id} do
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "archive-#{id}",
-                 type: "project.archive",
-                 aggregate_id: "project:#{id}",
-                 payload: %{project_id: id}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "archive-#{id}",
+                   type: "project.archive",
+                   aggregate_id: "project:#{id}",
+                   payload: %{project_id: id}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       {view, _} = mount_view(id)
       files = [file("a.txt", "a")]
@@ -1132,12 +1135,15 @@ defmodule ForemanServerWeb.ProjectWorkspaceLibraryLiveTest do
       old = seed_entry(id, dir, "kit", "old")
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "archive-#{id}",
-                 type: "project.archive",
-                 aggregate_id: "project:#{id}",
-                 payload: %{project_id: id}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "archive-#{id}",
+                   type: "project.archive",
+                   aggregate_id: "project:#{id}",
+                   payload: %{project_id: id}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       {view, _} = mount_view(id)
       open_replace(view, old)

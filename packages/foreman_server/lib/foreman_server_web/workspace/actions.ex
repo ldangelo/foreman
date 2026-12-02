@@ -675,7 +675,7 @@ defmodule ForemanServerWeb.Workspace.Actions do
   # `CommandRouter` answers a timeout with `{:error, %CommandTimeout{}}` (an injected gateway
   # that still exits is caught too): the outcome is unknown, not failed.
   defp safe_dispatch(envelope) do
-    case CommandGateway.dispatch_operator(envelope) do
+    case CommandGateway.dispatch_operator(envelope, CommandGateway.Caller.operator()) do
       {:error, %ForemanServer.CommandTimeout{}} -> {:error, :dispatch_timeout}
       result -> result
     end

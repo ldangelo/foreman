@@ -11,7 +11,7 @@ defmodule ForemanServerWeb.ProjectControllerTest do
   @endpoint ForemanServerWeb.Endpoint
   @token "project-controller-test-token"
   defmodule WrongExpectedVersionGateway do
-    def dispatch_operator(_command), do: {:error, {:wrong_expected_version, 7}}
+    def dispatch_operator(_command, _caller), do: {:error, {:wrong_expected_version, 7}}
   end
 
   setup do

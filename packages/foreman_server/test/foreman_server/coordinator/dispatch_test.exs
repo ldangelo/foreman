@@ -10,7 +10,7 @@ defmodule ForemanServer.Coordinator.DispatchTest do
       {:ok, nil}
     end
 
-    def dispatch_operator(command) do
+    def dispatch_operator(command, _caller) do
       send(self(), {:dispatched_operator, command})
       {:ok, nil}
     end

@@ -219,12 +219,15 @@ defmodule ForemanServer.Questions.RestartDurabilityTest do
   end
 
   defp answer(run_id, question_id, text, command_id) do
-    CommandGateway.dispatch_operator(%{
-      type: "question.answer",
-      command_id: command_id,
-      aggregate_id: question_stream(run_id, question_id),
-      payload: %{run_id: run_id, question_id: question_id, text: text}
-    })
+    CommandGateway.dispatch_operator(
+      %{
+        type: "question.answer",
+        command_id: command_id,
+        aggregate_id: question_stream(run_id, question_id),
+        payload: %{run_id: run_id, question_id: question_id, text: text}
+      },
+      CommandGateway.Caller.operator()
+    )
   end
 
   defp question_stream(run_id, question_id), do: OperatorQuestion.stream_id(run_id, question_id)

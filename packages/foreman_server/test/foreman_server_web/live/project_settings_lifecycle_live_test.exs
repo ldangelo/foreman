@@ -85,12 +85,15 @@ defmodule ForemanServerWeb.ProjectSettingsLifecycleLiveTest do
 
   defp operator!(id, type) do
     assert {:ok, _} =
-             CommandGateway.dispatch_operator(%{
-               command_id: "#{type}-#{id}-#{System.unique_integer([:positive])}",
-               type: type,
-               aggregate_id: "project:#{id}",
-               payload: %{project_id: id}
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 command_id: "#{type}-#{id}-#{System.unique_integer([:positive])}",
+                 type: type,
+                 aggregate_id: "project:#{id}",
+                 payload: %{project_id: id}
+               },
+               CommandGateway.Caller.operator()
+             )
   end
 
   defp reserve_run!(project_id, run_id) do

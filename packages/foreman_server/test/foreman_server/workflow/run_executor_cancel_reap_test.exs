@@ -235,20 +235,23 @@ defmodule ForemanServer.Workflow.RunExecutorCancelReapTest do
       task_id = "task-#{System.unique_integer([:positive])}"
 
       assert {:ok, %{"payload" => %{"run_id" => run_id}}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "c-#{System.unique_integer([:positive])}",
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project,
-                   task_type: "implement",
-                   title: "t",
-                   prompt: "p",
-                   provider_tracked: false,
-                   auto_approve: true
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "c-#{System.unique_integer([:positive])}",
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project,
+                     task_type: "implement",
+                     title: "t",
+                     prompt: "p",
+                     provider_tracked: false,
+                     auto_approve: true
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       {task_id, run_id}
     end
@@ -301,12 +304,15 @@ defmodule ForemanServer.Workflow.RunExecutorCancelReapTest do
       assert_receive {:run_supervisor_start, ^run_id, _opts}, 10_000
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cancel-#{System.unique_integer([:positive])}",
-                 aggregate_id: "run:#{run_id}",
-                 type: "run.cancel",
-                 payload: %{run_id: run_id}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cancel-#{System.unique_integer([:positive])}",
+                   aggregate_id: "run:#{run_id}",
+                   type: "run.cancel",
+                   payload: %{run_id: run_id}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert %{status: "cancelled", terminal?: true} = before = ProjectionStore.run(run_id)
 

@@ -187,12 +187,15 @@ defmodule ForemanServer.Projects.AdoptionAddRepoTest do
       seed!(ctx)
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "pause-#{ctx.b}",
-                 aggregate_id: "project:" <> ctx.b,
-                 type: "project.pause",
-                 payload: %{project_id: ctx.b, reason: "test"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "pause-#{ctx.b}",
+                   aggregate_id: "project:" <> ctx.b,
+                   type: "project.pause",
+                   payload: %{project_id: ctx.b, reason: "test"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert {:error, {:project_paused, target}} =
                AdoptionService.adopt("run", ctx.run, ctx.b, add_repo: true)
@@ -229,18 +232,21 @@ defmodule ForemanServer.Projects.AdoptionAddRepoTest do
     seed!(ctx)
 
     assert {:error, {:repo_not_in_project, repo}} =
-             CommandGateway.dispatch_operator(%{
-               command_id: "adopt-smuggle-#{ctx.id}",
-               aggregate_id: "project:" <> ctx.b,
-               type: "project.adopt",
-               payload: %{
-                 project_id: ctx.b,
-                 subject_kind: "run",
-                 subject_id: ctx.run,
-                 mode: "move",
-                 add_repo: true
-               }
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 command_id: "adopt-smuggle-#{ctx.id}",
+                 aggregate_id: "project:" <> ctx.b,
+                 type: "project.adopt",
+                 payload: %{
+                   project_id: ctx.b,
+                   subject_kind: "run",
+                   subject_id: ctx.run,
+                   mode: "move",
+                   add_repo: true
+                 }
+               },
+               CommandGateway.Caller.operator()
+             )
 
     assert repo == ctx.outside
     assert extras(ctx.b) == []

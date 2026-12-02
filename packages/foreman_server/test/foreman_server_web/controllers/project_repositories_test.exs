@@ -222,12 +222,15 @@ defmodule ForemanServerWeb.ProjectRepositoriesTest do
 
   describe "repo_allowlist / max_repos_per_run normaliser" do
     defp update(id, payload) do
-      CommandGateway.dispatch_operator(%{
-        command_id: "u-#{System.unique_integer([:positive])}",
-        aggregate_id: "project:#{id}",
-        type: "project.update",
-        payload: Map.put(payload, :project_id, id)
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          command_id: "u-#{System.unique_integer([:positive])}",
+          aggregate_id: "project:#{id}",
+          type: "project.update",
+          payload: Map.put(payload, :project_id, id)
+        },
+        CommandGateway.Caller.operator()
+      )
     end
 
     test "stores a normalised allowlist and a cap", %{id: id} do
@@ -302,12 +305,15 @@ defmodule ForemanServerWeb.ProjectRepositoriesTest do
 
     test "repo commands are refused for types outside the operator allowlist" do
       assert {:error, {:command_not_allowed, "project.repo.bogus"}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "x",
-                 aggregate_id: "project:p",
-                 type: "project.repo.bogus",
-                 payload: %{project_id: "p"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "x",
+                   aggregate_id: "project:p",
+                   type: "project.repo.bogus",
+                   payload: %{project_id: "p"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
   end
 

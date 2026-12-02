@@ -18,6 +18,7 @@ defmodule ForemanServerWeb.CommandController do
   use ForemanServerWeb, :controller
 
   alias ForemanServer.Aggregate.Actor
+  alias ForemanServer.CommandGateway.Caller
   alias ForemanServer.CommandGateway
   alias ForemanServer.CommandTimeout
 
@@ -33,11 +34,20 @@ defmodule ForemanServerWeb.CommandController do
                                        "(payload key acknowledge_gate_off: true)"
 
   def create(conn, params) do
+    # The role `BearerAuth` resolved. An absent or unknown role is refused here: there is no
+    # default caller, so a pipeline that skipped authentication cannot act as the operator.
+    case Caller.from_role(conn.assigns[:api_role]) do
+      {:ok, caller} -> create_as(conn, params, caller)
+      :error -> role_forbidden(conn, nil, params["type"])
+    end
+  end
+
+  defp create_as(conn, params, caller) do
     envelope = build_envelope(params)
 
     case envelope do
       {:ok, command} ->
-        case dispatch_operator(command) do
+        case dispatch_operator(command, caller) do
           {:ok, result} ->
             conn
             |> put_status(:created)
@@ -47,6 +57,10 @@ defmodule ForemanServerWeb.CommandController do
             conn
             |> put_status(:forbidden)
             |> json(%{error: "command_not_allowed", type: type})
+
+          # The gateway's seat scope (`CommandGateway.dispatch_operator/3`): nothing was dispatched.
+          {:error, {:operator_only, type}} ->
+            role_forbidden(conn, caller.role, type)
 
           {:error, {:invalid_envelope, reason}} ->
             conn
@@ -99,10 +113,20 @@ defmodule ForemanServerWeb.CommandController do
     end
   end
 
-  defp dispatch_operator(command) do
+  defp role_forbidden(conn, role, type) do
+    conn
+    |> put_status(:forbidden)
+    |> json(%{
+      error: "role_forbidden",
+      role: if(is_atom(role) and not is_nil(role), do: Atom.to_string(role), else: nil),
+      type: if(is_binary(type), do: type, else: nil)
+    })
+  end
+
+  defp dispatch_operator(command, caller) do
     case command_gateway_module() do
-      @default_command_gateway_module -> CommandGateway.dispatch_operator(command)
-      module -> module.dispatch_operator(command)
+      @default_command_gateway_module -> CommandGateway.dispatch_operator(command, caller)
+      module -> module.dispatch_operator(command, caller)
     end
   end
 

@@ -160,12 +160,15 @@ defmodule ForemanServer.MCP.ToolsCoordinatorTest do
     limit(1)
 
     {:ok, _} =
-      ForemanServer.CommandGateway.dispatch_operator(%{
-        command_id: "cli-1",
-        aggregate_id: "coordinator:#{p}",
-        type: "coordinator.message",
-        payload: %{project_id: p, message_id: "cli-1", text: "from cli", source: "cli"}
-      })
+      ForemanServer.CommandGateway.dispatch_operator(
+        %{
+          command_id: "cli-1",
+          aggregate_id: "coordinator:#{p}",
+          type: "coordinator.message",
+          payload: %{project_id: p, message_id: "cli-1", text: "from cli", source: "cli"}
+        },
+        ForemanServer.CommandGateway.Caller.operator()
+      )
 
     assert {:ok, _} = Tools.call_tool("foreman_project_message", %{project_id: p, text: "mcp"})
   end

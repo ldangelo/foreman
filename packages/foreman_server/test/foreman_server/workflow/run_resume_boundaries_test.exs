@@ -69,12 +69,15 @@ defmodule ForemanServer.Workflow.RunResumeBoundariesTest do
       leak_project = H.register_project(System.tmp_dir!(), config: %{})
 
       {:ok, _} =
-        CommandGateway.dispatch_operator(%{
-          type: "project.update",
-          aggregate_id: "project:#{leak_project}",
-          command_id: "u-#{System.unique_integer([:positive])}",
-          payload: %{project_id: leak_project, max_concurrent_runs: 500}
-        })
+        CommandGateway.dispatch_operator(
+          %{
+            type: "project.update",
+            aggregate_id: "project:#{leak_project}",
+            command_id: "u-#{System.unique_integer([:positive])}",
+            payload: %{project_id: leak_project, max_concurrent_runs: 500}
+          },
+          CommandGateway.Caller.operator()
+        )
 
       H.subscribe!()
       leaked = for _ <- 1..60, do: submit!(leak_project).run_id
@@ -86,15 +89,18 @@ defmodule ForemanServer.Workflow.RunResumeBoundariesTest do
     project = H.register_project(System.tmp_dir!(), config: %{})
 
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        type: "project.update",
-        aggregate_id: "project:#{project}",
-        command_id: "u-#{System.unique_integer([:positive])}",
-        payload: %{
-          project_id: project,
-          max_concurrent_runs: Map.get(context, :capacity, @default_run_limit)
-        }
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: "project.update",
+          aggregate_id: "project:#{project}",
+          command_id: "u-#{System.unique_integer([:positive])}",
+          payload: %{
+            project_id: project,
+            max_concurrent_runs: Map.get(context, :capacity, @default_run_limit)
+          }
+        },
+        CommandGateway.Caller.operator()
+      )
 
     {:ok, project: project}
   end
@@ -395,19 +401,22 @@ defmodule ForemanServer.Workflow.RunResumeBoundariesTest do
     run_id = UniqueIds.unique_run_id("boundary")
 
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        command_id: "c-#{System.unique_integer([:positive])}",
-        aggregate_id: "task:#{task_id}",
-        type: "task.create",
-        payload: %{
-          task_id: task_id,
-          project_id: project,
-          task_type: "implement",
-          title: "t",
-          prompt: "p",
-          provider_tracked: false
-        }
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          command_id: "c-#{System.unique_integer([:positive])}",
+          aggregate_id: "task:#{task_id}",
+          type: "task.create",
+          payload: %{
+            task_id: task_id,
+            project_id: project,
+            task_type: "implement",
+            title: "t",
+            prompt: "p",
+            provider_tracked: false
+          }
+        },
+        CommandGateway.Caller.operator()
+      )
 
     {:ok, _} =
       CommandGateway.dispatch_system(%{

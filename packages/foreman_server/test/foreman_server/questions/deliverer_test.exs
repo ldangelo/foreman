@@ -222,10 +222,13 @@ defmodule ForemanServer.Questions.DelivererTest do
       too_long = answer_command(run_id, question_id, String.duplicate("a", limit + 1))
 
       assert {:error, {:answer_too_long, over, ^limit}} =
-               CommandGateway.dispatch_operator(%{
-                 too_long
-                 | command_id: "too-long:" <> question_id
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   too_long
+                   | command_id: "too-long:" <> question_id
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert over == limit + 1
       assert %{status: "open"} = ProjectionStore.question(run_id, question_id)
@@ -551,12 +554,15 @@ defmodule ForemanServer.Questions.DelivererTest do
       {_project_id, run_id} = start_run!()
 
       {:ok, _} =
-        CommandGateway.dispatch_operator(%{
-          type: "run.cancel",
-          command_id: "cancel:" <> run_id,
-          aggregate_id: "run:" <> run_id,
-          payload: %{run_id: run_id}
-        })
+        CommandGateway.dispatch_operator(
+          %{
+            type: "run.cancel",
+            command_id: "cancel:" <> run_id,
+            aggregate_id: "run:" <> run_id,
+            payload: %{run_id: run_id}
+          },
+          CommandGateway.Caller.operator()
+        )
 
       log =
         capture_log(fn ->
@@ -999,7 +1005,10 @@ defmodule ForemanServer.Questions.DelivererTest do
 
   defp answer!(run_id, question_id, text, extra \\ %{}) do
     {:ok, _} =
-      CommandGateway.dispatch_operator(answer_command(run_id, question_id, text, extra))
+      CommandGateway.dispatch_operator(
+        answer_command(run_id, question_id, text, extra),
+        CommandGateway.Caller.operator()
+      )
   end
 
   # An answer as an old event log holds it: written straight to the stream (the aggregate

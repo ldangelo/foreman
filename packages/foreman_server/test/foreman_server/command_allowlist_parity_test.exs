@@ -40,7 +40,7 @@ defmodule ForemanServer.CommandAllowlistParityTest do
 
   defmodule RecordingGateway do
     @moduledoc false
-    def dispatch_operator(command) do
+    def dispatch_operator(command, _caller) do
       send(Application.fetch_env!(:foreman_server, :allowlist_probe_pid), {:dispatched, command})
       {:ok, nil}
     end
@@ -79,23 +79,29 @@ defmodule ForemanServer.CommandAllowlistParityTest do
 
     for type <- accepted do
       assert {:error, {:invalid_envelope, _}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "probe-#{type}",
-                 type: type,
-                 aggregate_id: nil,
-                 payload: %{}
-               }),
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "probe-#{type}",
+                   type: type,
+                   aggregate_id: nil,
+                   payload: %{}
+                 },
+                 CommandGateway.Caller.operator()
+               ),
              type
     end
 
     for type <- @system_only do
       assert {:error, {:command_not_allowed, ^type}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "probe-#{type}",
-                 type: type,
-                 aggregate_id: nil,
-                 payload: %{}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "probe-#{type}",
+                   type: type,
+                   aggregate_id: nil,
+                   payload: %{}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
   end
 

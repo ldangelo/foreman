@@ -92,7 +92,7 @@ defmodule ForemanServer.TaskProviders.BeadsWatcherEpicExecutionTest do
 
     def dispatch_system(command, timeout), do: record(command, timeout)
     def dispatch_system_approval(command, timeout), do: record(command, timeout)
-    def dispatch_operator(command, timeout), do: record(command, timeout)
+    def dispatch_operator(command, _caller, timeout), do: record(command, timeout)
 
     defp record(command, timeout) do
       :persistent_term.put({__MODULE__, :calls}, calls() ++ [{command, timeout}])
