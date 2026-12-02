@@ -17,6 +17,8 @@ defmodule ForemanServerWeb.CommandController do
 
   use ForemanServerWeb, :controller
 
+  require Logger
+
   alias ForemanServer.Aggregate.Actor
   alias ForemanServer.CommandGateway.Caller
   alias ForemanServer.CommandGateway
@@ -124,11 +126,37 @@ defmodule ForemanServerWeb.CommandController do
   end
 
   defp dispatch_operator(command, caller) do
-    case command_gateway_module() do
-      @default_command_gateway_module -> CommandGateway.dispatch_operator(command, caller)
-      module -> module.dispatch_operator(command, caller)
-    end
+    result =
+      case command_gateway_module() do
+        @default_command_gateway_module -> CommandGateway.dispatch_operator(command, caller)
+        module -> module.dispatch_operator(command, caller)
+      end
+
+    audit_seat_command(caller, command, result)
+    result
   end
+
+  # A seat credential is shared (no per-seat identity) and no event records who issued a
+  # command, so every command a seat sends leaves one log line: type, ids and outcome, never
+  # the payload (it can carry prompts). Values are `inspect`ed: they are client-supplied.
+  defp audit_seat_command(%Caller{role: :seat}, command, result) do
+    Logger.info(fn ->
+      "api seat command " <>
+        inspect(%{
+          type: Map.get(command, :type),
+          command_id: Map.get(command, :command_id),
+          aggregate_id: Map.get(command, :aggregate_id),
+          outcome: seat_outcome(result)
+        })
+    end)
+  end
+
+  defp audit_seat_command(%Caller{}, _command, _result), do: :ok
+
+  defp seat_outcome({:ok, _result}), do: :accepted
+  defp seat_outcome({:error, {:operator_only, _type}}), do: :refused
+  defp seat_outcome({:error, %CommandTimeout{}}), do: :timeout
+  defp seat_outcome(_error), do: :rejected
 
   defp command_gateway_module do
     Application.get_env(:foreman_server, :command_gateway_module, @default_command_gateway_module)

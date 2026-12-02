@@ -7,6 +7,7 @@ defmodule ForemanServerWeb.Plugs.SeatRoleGateTest do
   """
   use ExUnit.Case, async: false
 
+  import ExUnit.CaptureLog
   import Plug.Conn
   import Phoenix.ConnTest
 
@@ -75,6 +76,54 @@ defmodule ForemanServerWeb.Plugs.SeatRoleGateTest do
              "role" => "seat",
              "type" => type
            }
+  end
+
+  describe "seat command audit log" do
+    defp capture_command(token, type, payload) do
+      capture_log([level: :info], fn ->
+        conn =
+          as(token)
+          |> json_post(
+            "/api/commands",
+            Jason.encode!(%{
+              "type" => type,
+              "command_id" => "audit-cmd-1",
+              "payload" => payload
+            })
+          )
+
+        send(self(), {:status, conn.status})
+      end)
+    end
+
+    test "a refused seat command is logged with type, ids and outcome, never the payload" do
+      log =
+        capture_command(@seat, "merge_approve", %{
+          "run_id" => "r1",
+          "note" => "payload-secret-prompt"
+        })
+
+      assert_received {:status, 403}
+      assert log =~ "api seat command"
+      assert log =~ ~s(type: "merge_approve")
+      assert log =~ ~s(command_id: "audit-cmd-1")
+      assert log =~ "outcome: :refused"
+      refute log =~ "payload-secret-prompt"
+    end
+
+    test "an allowed seat command is logged as accepted or rejected, never as refused" do
+      log = capture_command(@seat, "run.cancel", %{"run_id" => unique_id("audit-no-such-run")})
+
+      assert log =~ ~s(type: "run.cancel")
+      refute log =~ "outcome: :refused"
+      assert log =~ ~r/outcome: :(accepted|rejected)/
+    end
+
+    test "an operator command leaves no seat audit line" do
+      log = capture_command(@operator, "run.cancel", %{"run_id" => unique_id("audit-op")})
+
+      refute log =~ "api seat command"
+    end
   end
 
   describe "SeatRoleGate (method and path only)" do

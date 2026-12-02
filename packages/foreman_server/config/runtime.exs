@@ -9,6 +9,7 @@ import Config
 #   FOREMAN_API_SEAT_TOKEN                   optional restricted SEAT bearer token for agents: GET any /api route, and POST
 #                                            /api/commands for task.create, run.cancel and the run.pr.fix_* commands only.
 #                                            Must differ from FOREMAN_API_TOKEN (the node refuses to boot with an equal pair).
+#                                            Also refused at boot with no FOREMAN_API_TOKEN while FOREMAN_API_ALLOW_INSECURE_LOCAL is on.
 #                                            Not accepted on /mcp or the browser dashboard.
 #   FOREMAN_API_ALLOW_INSECURE_LOCAL=true    with no token set, let /api through unauthenticated (local use only)
 #   FOREMAN_PR_FIX_SANDBOX=docker|host       where PR fix runs execute (default docker)

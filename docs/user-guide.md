@@ -346,7 +346,9 @@ including the merge gate (`merge_approve`, `run.pr.merge`,
 `run.pr.waive_evidence`). To give an agent a credential that cannot merge, also
 set `FOREMAN_API_SEAT_TOKEN` on the server (`:foreman_server, :api_seat_token`;
 optional, unset or empty means no seat credential; it must differ from
-`FOREMAN_API_TOKEN`, an equal pair refuses to boot). The agent then sets
+`FOREMAN_API_TOKEN`, an equal pair refuses to boot, and so does a seat token with no
+`FOREMAN_API_TOKEN` while `FOREMAN_API_ALLOW_INSECURE_LOCAL` is on, since every
+unauthenticated caller would then be the operator). The agent then sets
 `FOREMAN_API_TOKEN=<the seat token>` for the CLI. The seat token is accepted only in
 the `Authorization: Bearer` header (in `?token=` it is a plain `401`, like any wrong
 token). A **seat** may:
