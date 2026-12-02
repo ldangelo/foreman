@@ -98,17 +98,20 @@ defmodule ForemanServerWeb.ProjectWorkspaceAttentionLiveTest do
     thread_id = "run:#{run.run_id}"
 
     assert {:ok, _} =
-             CommandGateway.dispatch_operator(%{
-               command_id: "resolve:#{thread_id}",
-               type: "thread.resolve",
-               aggregate_id: "thread:#{thread_id}",
-               payload: %{
-                 thread_id: thread_id,
-                 project_id: project_id,
-                 resolved_by: "test",
-                 source: "operator"
-               }
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 command_id: "resolve:#{thread_id}",
+                 type: "thread.resolve",
+                 aggregate_id: "thread:#{thread_id}",
+                 payload: %{
+                   thread_id: thread_id,
+                   project_id: project_id,
+                   resolved_by: "test",
+                   source: "operator"
+                 }
+               },
+               CommandGateway.Caller.operator()
+             )
   end
 
   describe "the attention dot" do

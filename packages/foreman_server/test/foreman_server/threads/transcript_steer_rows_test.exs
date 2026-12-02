@@ -80,12 +80,15 @@ defmodule ForemanServer.Threads.TranscriptSteerRowsTest do
     steer!(run_id, "m1", "never read")
 
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        type: "run.cancel",
-        command_id: "cancel:" <> run_id,
-        aggregate_id: "run:" <> run_id,
-        payload: %{run_id: run_id}
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: "run.cancel",
+          command_id: "cancel:" <> run_id,
+          aggregate_id: "run:" <> run_id,
+          payload: %{run_id: run_id}
+        },
+        CommandGateway.Caller.operator()
+      )
 
     # This test pins what the transcript shows, so it records the undelivery itself (the call
     # `Dispatcher` makes on RunCancelled; same command id, so a second one is a no-op) rather
@@ -136,12 +139,15 @@ defmodule ForemanServer.Threads.TranscriptSteerRowsTest do
       })
 
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        type: "run.pause",
-        command_id: "pause:" <> run_id,
-        aggregate_id: "run:" <> run_id,
-        payload: %{run_id: run_id, reason: "operator"}
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: "run.pause",
+          command_id: "pause:" <> run_id,
+          aggregate_id: "run:" <> run_id,
+          payload: %{run_id: run_id, reason: "operator"}
+        },
+        CommandGateway.Caller.operator()
+      )
 
     await("RunPaused", run_id)
     run_id
@@ -149,12 +155,15 @@ defmodule ForemanServer.Threads.TranscriptSteerRowsTest do
 
   defp steer!(run_id, message_id, text) do
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        type: "run.steer",
-        command_id: "steer:#{run_id}:#{message_id}",
-        aggregate_id: "run:" <> run_id,
-        payload: %{run_id: run_id, message_id: message_id, text: text}
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: "run.steer",
+          command_id: "steer:#{run_id}:#{message_id}",
+          aggregate_id: "run:" <> run_id,
+          payload: %{run_id: run_id, message_id: message_id, text: text}
+        },
+        CommandGateway.Caller.operator()
+      )
   end
 
   defp system!(type, run_id, label, payload) do

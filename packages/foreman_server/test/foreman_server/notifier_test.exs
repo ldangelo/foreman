@@ -705,17 +705,20 @@ defmodule ForemanServer.NotifierTest do
     end
 
     defp approve_head(run_id) do
-      CommandGateway.dispatch_operator(%{
-        command_id: uid("approve"),
-        type: "merge_approve",
-        aggregate_id: "run:#{run_id}",
-        payload: %{
-          run_id: run_id,
-          approver: "leo",
-          approver_identity: "github:ldangelo",
-          head_sha: "sha-1"
-        }
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          command_id: uid("approve"),
+          type: "merge_approve",
+          aggregate_id: "run:#{run_id}",
+          payload: %{
+            run_id: run_id,
+            approver: "leo",
+            approver_identity: "github:ldangelo",
+            head_sha: "sha-1"
+          }
+        },
+        CommandGateway.Caller.operator()
+      )
     end
 
     defp checks_events(run_id),

@@ -40,7 +40,8 @@ defmodule ForemanServer.CommandGatewayToolCallTest do
                    tool_call_id: "tc-1",
                    decided_at: "1999-01-01T00:00:00Z"
                  }
-               })
+               }),
+               CommandGateway.Caller.operator()
              )
 
     {:ok, events} = EventStore.read_stream_forward(ToolCall.stream_id(run_id, "tc-1"), 0, 100)
@@ -52,20 +53,27 @@ defmodule ForemanServer.CommandGatewayToolCallTest do
 
   test "approving a call that was never requested is a domain error" do
     assert {:error, :tool_call_not_requested} =
-             CommandGateway.dispatch_operator(operator("tool.approve", "run-#{uid()}", "tc-x"))
+             CommandGateway.dispatch_operator(
+               operator("tool.approve", "run-#{uid()}", "tc-x"),
+               CommandGateway.Caller.operator()
+             )
   end
 
   test "system-only tool commands are refused on the operator path" do
     for type <- ["tool.request", "tool.finish", "tool.expire"] do
       assert {:error, {:command_not_allowed, ^type}} =
-               CommandGateway.dispatch_operator(operator(type, "r", "t"))
+               CommandGateway.dispatch_operator(
+                 operator(type, "r", "t"),
+                 CommandGateway.Caller.operator()
+               )
     end
   end
 
   test "the aggregate id must be the composite tool_call stream" do
     assert {:error, {:invalid_envelope, :aggregate_id_mismatch}} =
              CommandGateway.dispatch_operator(
-               operator("tool.deny", "r", "t", %{aggregate_id: "run:r"})
+               operator("tool.deny", "r", "t", %{aggregate_id: "run:r"}),
+               CommandGateway.Caller.operator()
              )
   end
 
@@ -74,11 +82,15 @@ defmodule ForemanServer.CommandGatewayToolCallTest do
 
     assert {:error, {:invalid_envelope, :aggregate_id_mismatch}} =
              CommandGateway.dispatch_operator(
-               operator("tool.approve", run_id, "t", %{aggregate_id: "run:#{run_id}"})
+               operator("tool.approve", run_id, "t", %{aggregate_id: "run:#{run_id}"}),
+               CommandGateway.Caller.operator()
              )
 
     assert {:error, {:command_not_allowed, "tool.approve_merge"}} =
-             CommandGateway.dispatch_operator(operator("tool.approve_merge", run_id, "t"))
+             CommandGateway.dispatch_operator(
+               operator("tool.approve_merge", run_id, "t"),
+               CommandGateway.Caller.operator()
+             )
   end
 
   test "repeating the same command_id is idempotent: one decision event" do
@@ -86,8 +98,12 @@ defmodule ForemanServer.CommandGatewayToolCallTest do
     request(run_id, "tc-1")
     command = operator("tool.deny", run_id, "tc-1")
 
-    assert {:ok, first} = CommandGateway.dispatch_operator(command)
-    assert {:ok, replay} = CommandGateway.dispatch_operator(command)
+    assert {:ok, first} =
+             CommandGateway.dispatch_operator(command, CommandGateway.Caller.operator())
+
+    assert {:ok, replay} =
+             CommandGateway.dispatch_operator(command, CommandGateway.Caller.operator())
+
     assert replay == ForemanServer.Aggregate.Actor.mark_replayed(first)
 
     {:ok, events} = EventStore.read_stream_forward(ToolCall.stream_id(run_id, "tc-1"), 0, 100)

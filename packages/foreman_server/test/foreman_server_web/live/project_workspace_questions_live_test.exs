@@ -125,7 +125,8 @@ defmodule ForemanServerWeb.ProjectWorkspaceQuestionsLiveTest do
   defp answer_from_cli!(q, text) do
     assert {:ok, _} =
              CommandGateway.dispatch_operator(
-               answer_command(q, "cli-answer-" <> q.question_id, %{text: text})
+               answer_command(q, "cli-answer-" <> q.question_id, %{text: text}),
+               CommandGateway.Caller.operator()
              )
   end
 
@@ -137,9 +138,9 @@ defmodule ForemanServerWeb.ProjectWorkspaceQuestionsLiveTest do
     :meck.new(CommandGateway, [:passthrough, :no_link])
     on_exit(fn -> :meck.unload(CommandGateway) end)
 
-    :meck.expect(CommandGateway, :dispatch_operator, fn envelope ->
+    :meck.expect(CommandGateway, :dispatch_operator, fn envelope, caller ->
       send(test, {:dispatched, envelope})
-      :meck.passthrough([envelope])
+      :meck.passthrough([envelope, caller])
     end)
   end
 

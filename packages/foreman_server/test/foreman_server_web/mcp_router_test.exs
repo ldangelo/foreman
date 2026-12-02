@@ -62,6 +62,37 @@ defmodule ForemanServerWeb.MCPRouterTest do
     assert json_response(conn, 401) == %{"error" => "unauthorized"}
   end
 
+  test "GET /mcp is 401 without a token when allow_insecure_local is on but a token is configured" do
+    Application.put_env(
+      :foreman_server,
+      :mcp,
+      Keyword.merge(Application.get_env(:foreman_server, :mcp, []), allow_insecure_local: true)
+    )
+
+    conn = build_conn() |> get("/mcp/mcp")
+
+    assert json_response(conn, 401) == %{"error" => "unauthorized"}
+  end
+
+  test "the seat token is rejected on /mcp" do
+    previous_seat = Application.get_env(:foreman_server, :api_seat_token)
+    Application.put_env(:foreman_server, :api_seat_token, "mcp-router-test-seat-token")
+
+    on_exit(fn ->
+      if previous_seat == nil,
+        do: Application.delete_env(:foreman_server, :api_seat_token),
+        else: Application.put_env(:foreman_server, :api_seat_token, previous_seat)
+    end)
+
+    conn =
+      build_conn()
+      |> put_req_header("authorization", "Bearer " <> "mcp-router-test-seat-token")
+      |> put_req_header("mcp-protocol-version", "2025-06-18")
+      |> get("/mcp/mcp")
+
+    assert json_response(conn, 401) == %{"error" => "unauthorized"}
+  end
+
   test "GET /mcp is routed through the MCP transport when authorized" do
     conn =
       build_conn()

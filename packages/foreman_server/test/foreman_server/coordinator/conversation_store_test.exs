@@ -24,12 +24,15 @@ defmodule ForemanServer.Coordinator.ConversationStoreTest do
   end
 
   defp operator(project_id, type, payload, command_id \\ nil) do
-    CommandGateway.dispatch_operator(%{
-      command_id: command_id || "op-#{System.unique_integer([:positive])}",
-      aggregate_id: "coordinator:#{project_id}",
-      type: type,
-      payload: Map.put(payload, :project_id, project_id)
-    })
+    CommandGateway.dispatch_operator(
+      %{
+        command_id: command_id || "op-#{System.unique_integer([:positive])}",
+        aggregate_id: "coordinator:#{project_id}",
+        type: type,
+        payload: Map.put(payload, :project_id, project_id)
+      },
+      CommandGateway.Caller.operator()
+    )
   end
 
   defp system(project_id, type, payload, command_id) do
@@ -97,12 +100,15 @@ defmodule ForemanServer.Coordinator.ConversationStoreTest do
 
   test "an archived project rejects coordinator.message", %{project_id: p} do
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        command_id: "arch-#{p}",
-        aggregate_id: "project:#{p}",
-        type: "project.archive",
-        payload: %{project_id: p}
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          command_id: "arch-#{p}",
+          aggregate_id: "project:#{p}",
+          type: "project.archive",
+          payload: %{project_id: p}
+        },
+        CommandGateway.Caller.operator()
+      )
 
     assert {:error, {:project_archived, ^p}} =
              operator(p, "coordinator.message", %{message_id: "m", text: "x", source: "cli"})
@@ -110,12 +116,15 @@ defmodule ForemanServer.Coordinator.ConversationStoreTest do
 
   test "a mismatched aggregate id is an invalid envelope", %{project_id: p} do
     assert {:error, {:invalid_envelope, :aggregate_id_mismatch}} =
-             CommandGateway.dispatch_operator(%{
-               command_id: "c",
-               aggregate_id: "coordinator:other",
-               type: "coordinator.message",
-               payload: %{project_id: p, message_id: "m", text: "x"}
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 command_id: "c",
+                 aggregate_id: "coordinator:other",
+                 type: "coordinator.message",
+                 payload: %{project_id: p, message_id: "m", text: "x"}
+               },
+               CommandGateway.Caller.operator()
+             )
   end
 
   test "secrets pasted into a message are redacted before they are stored", %{project_id: p} do

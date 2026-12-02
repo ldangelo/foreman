@@ -61,12 +61,15 @@ defmodule ForemanServer.Coordinator.TurnDiagnosticsTest do
 
   defp say(p, id, text, source) do
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        command_id: "op-#{System.unique_integer([:positive])}",
-        aggregate_id: "coordinator:#{p}",
-        type: "coordinator.message",
-        payload: %{project_id: p, message_id: id, text: text, source: source}
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          command_id: "op-#{System.unique_integer([:positive])}",
+          aggregate_id: "coordinator:#{p}",
+          type: "coordinator.message",
+          payload: %{project_id: p, message_id: id, text: text, source: source}
+        },
+        CommandGateway.Caller.operator()
+      )
   end
 
   # Starts the runtime for `p` and returns the lines the coordinator of `p` logged

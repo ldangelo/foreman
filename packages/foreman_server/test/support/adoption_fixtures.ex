@@ -27,7 +27,7 @@ defmodule ForemanServer.TestSupport.AdoptionFixtures do
                command_id: "reg-#{id}",
                aggregate_id: "project:" <> id,
                payload: %{project_id: id, path: path}
-             })
+             }, CommandGateway.Caller.operator())
 
     # apply_events for the read side too: the projection subscription is async.
     :ok =

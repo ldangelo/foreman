@@ -137,12 +137,15 @@ defmodule ForemanServerWeb.AgentPermissionControllerTest do
     assert Task.yield(task, 100) == nil
 
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        type: "tool.approve",
-        command_id: "op:http:#{run_id}",
-        aggregate_id: ToolCall.stream_id(run_id, "inflight-toolu_http"),
-        payload: %{run_id: run_id, tool_call_id: "inflight-toolu_http"}
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: "tool.approve",
+          command_id: "op:http:#{run_id}",
+          aggregate_id: ToolCall.stream_id(run_id, "inflight-toolu_http"),
+          payload: %{run_id: run_id, tool_call_id: "inflight-toolu_http"}
+        },
+        CommandGateway.Caller.operator()
+      )
 
     conn = Task.await(task)
 
@@ -211,12 +214,15 @@ defmodule ForemanServerWeb.AgentPermissionControllerTest do
     Process.sleep(200)
 
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        type: "tool.deny",
-        command_id: "op:prog:#{run_id}",
-        aggregate_id: ToolCall.stream_id(run_id, "inflight-toolu_prog"),
-        payload: %{run_id: run_id, tool_call_id: "inflight-toolu_prog"}
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: "tool.deny",
+          command_id: "op:prog:#{run_id}",
+          aggregate_id: ToolCall.stream_id(run_id, "inflight-toolu_prog"),
+          payload: %{run_id: run_id, tool_call_id: "inflight-toolu_prog"}
+        },
+        CommandGateway.Caller.operator()
+      )
 
     messages = task |> Task.await() |> sse_messages()
     {progress, [final]} = Enum.split(messages, -1)

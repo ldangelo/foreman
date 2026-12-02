@@ -762,19 +762,22 @@ defmodule ForemanServerWeb.ProjectWorkspaceLiveTest do
     } do
       for {project, sid, name} <- [{id, "s-1", "nightly"}, {other, "s-2", "foreign"}] do
         assert {:ok, _} =
-                 CommandGateway.dispatch_operator(%{
-                   command_id: "sched-#{sid}-#{id}",
-                   type: "schedule.create",
-                   aggregate_id: "schedule:#{project}:#{sid}",
-                   payload: %{
-                     project_id: project,
-                     schedule_id: sid,
-                     name: name,
-                     spec: %{"every" => "1h", "anchor" => "2026-01-01T00:00:00Z"},
-                     prompt: "p",
-                     workflow: "implement"
-                   }
-                 })
+                 CommandGateway.dispatch_operator(
+                   %{
+                     command_id: "sched-#{sid}-#{id}",
+                     type: "schedule.create",
+                     aggregate_id: "schedule:#{project}:#{sid}",
+                     payload: %{
+                       project_id: project,
+                       schedule_id: sid,
+                       name: name,
+                       spec: %{"every" => "1h", "anchor" => "2026-01-01T00:00:00Z"},
+                       prompt: "p",
+                       workflow: "implement"
+                     }
+                   },
+                   CommandGateway.Caller.operator()
+                 )
       end
 
       {view, _} = mount_view(id)
@@ -800,19 +803,22 @@ defmodule ForemanServerWeb.ProjectWorkspaceLiveTest do
 
     defp seed_schedule(project, sid, name) do
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "sched-#{project}-#{sid}",
-                 type: "schedule.create",
-                 aggregate_id: "schedule:#{project}:#{sid}",
-                 payload: %{
-                   project_id: project,
-                   schedule_id: sid,
-                   name: name,
-                   spec: %{"every" => "1h", "anchor" => "2026-01-01T00:00:00Z"},
-                   prompt: "p",
-                   workflow: "implement"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "sched-#{project}-#{sid}",
+                   type: "schedule.create",
+                   aggregate_id: "schedule:#{project}:#{sid}",
+                   payload: %{
+                     project_id: project,
+                     schedule_id: sid,
+                     name: name,
+                     spec: %{"every" => "1h", "anchor" => "2026-01-01T00:00:00Z"},
+                     prompt: "p",
+                     workflow: "implement"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     defp schedule_event_types(project, sid) do

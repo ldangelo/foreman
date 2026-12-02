@@ -100,12 +100,15 @@ defmodule ForemanServer.Workflow.MultiRepoPrRetryTest do
   end
 
   defp retry(ctx, repo_id) do
-    CommandGateway.dispatch_operator(%{
-      command_id: "retry-#{System.unique_integer([:positive])}",
-      type: "run.pr.retry",
-      aggregate_id: "run:#{ctx.run_id}",
-      payload: %{run_id: ctx.run_id, repo_id: repo_id}
-    })
+    CommandGateway.dispatch_operator(
+      %{
+        command_id: "retry-#{System.unique_integer([:positive])}",
+        type: "run.pr.retry",
+        aggregate_id: "run:#{ctx.run_id}",
+        payload: %{run_id: ctx.run_id, repo_id: repo_id}
+      },
+      CommandGateway.Caller.operator()
+    )
   end
 
   defp repo(ctx, repo_id),
@@ -287,12 +290,15 @@ defmodule ForemanServer.Workflow.MultiRepoPrRetryTest do
 
     test "a missing repo_id is refused before any work", %{ctx: ctx} do
       assert {:error, {:missing_or_invalid, :repo_id}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "retry-norepo-#{System.unique_integer([:positive])}",
-                 type: "run.pr.retry",
-                 aggregate_id: "run:#{ctx.run_id}",
-                 payload: %{run_id: ctx.run_id}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "retry-norepo-#{System.unique_integer([:positive])}",
+                   type: "run.pr.retry",
+                   aggregate_id: "run:#{ctx.run_id}",
+                   payload: %{run_id: ctx.run_id}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
   end
 

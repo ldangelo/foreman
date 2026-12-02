@@ -163,12 +163,15 @@ defmodule ForemanServer.Workflow.LiveSteeringTest do
     assert [%{message_id: "m1", delivered: false}] = ProjectionStore.pending_steering(run_id)
 
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        type: "run.cancel",
-        command_id: "cancel-#{run_id}",
-        aggregate_id: "run:#{run_id}",
-        payload: %{run_id: run_id}
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: "run.cancel",
+          command_id: "cancel-#{run_id}",
+          aggregate_id: "run:#{run_id}",
+          payload: %{run_id: run_id}
+        },
+        CommandGateway.Caller.operator()
+      )
 
     assert_event("RunSteerUndelivered", run_id)
     assert ProjectionStore.pending_steering(run_id) == []
@@ -311,12 +314,15 @@ defmodule ForemanServer.Workflow.LiveSteeringTest do
 
   defp steer!(run_id, message_id, text, extra \\ %{}) do
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        type: "run.steer",
-        command_id: "steer-#{run_id}-#{message_id}",
-        aggregate_id: "run:#{run_id}",
-        payload: Map.merge(%{run_id: run_id, message_id: message_id, text: text}, extra)
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: "run.steer",
+          command_id: "steer-#{run_id}-#{message_id}",
+          aggregate_id: "run:#{run_id}",
+          payload: Map.merge(%{run_id: run_id, message_id: message_id, text: text}, extra)
+        },
+        CommandGateway.Caller.operator()
+      )
   end
 
   defp stream_events(run_id) do

@@ -81,7 +81,7 @@ defmodule ForemanServer.CoordinatorAPI do
       payload: %{project_id: project_id, message_id: message_id, text: text, source: source}
     }
 
-    case CommandGateway.dispatch_operator(command) do
+    case CommandGateway.dispatch_operator(command, CommandGateway.Caller.operator()) do
       {:ok, _} -> {:ok, :dispatched}
       {:error, {:project_not_found, _}} -> {:error, :project_not_found}
       {:error, {:project_archived, id}} -> {:error, {:project_archived, id}}
@@ -228,7 +228,7 @@ defmodule ForemanServer.CoordinatorAPI do
       payload: %{project_id: project_id, by: by}
     }
 
-    case CommandGateway.dispatch_operator(command) do
+    case CommandGateway.dispatch_operator(command, CommandGateway.Caller.operator()) do
       {:ok, _} -> status_view(project_id)
       {:error, {:project_not_found, _}} -> {:error, :project_not_found}
       {:error, {:project_archived, id}} -> {:error, {:project_archived, id}}

@@ -161,7 +161,10 @@ defmodule ForemanServer.Idempotency.EffectUnresolvedTest do
       EffectWorld.fail_gh_list!(world)
 
       assert {:error, {:effect_unresolved, ^key}} =
-               CommandGateway.dispatch_operator(create_command(t.run_id))
+               CommandGateway.dispatch_operator(
+                 create_command(t.run_id),
+                 CommandGateway.Caller.operator()
+               )
 
       message = Actions.describe({:effect_unresolved, key})
       assert message =~ "foreman_doctor"

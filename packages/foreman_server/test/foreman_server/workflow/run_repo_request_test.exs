@@ -72,12 +72,15 @@ defmodule ForemanServer.Workflow.RunRepoRequestTest do
     payload = if cap, do: Map.put(payload, :max_repos_per_run, cap), else: payload
 
     assert {:ok, _} =
-             CommandGateway.dispatch_operator(%{
-               command_id: "allow-#{System.unique_integer([:positive])}",
-               aggregate_id: "project:#{ctx.project_id}",
-               type: "project.update",
-               payload: payload
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 command_id: "allow-#{System.unique_integer([:positive])}",
+                 aggregate_id: "project:#{ctx.project_id}",
+                 type: "project.update",
+                 payload: payload
+               },
+               CommandGateway.Caller.operator()
+             )
   end
 
   defp request(ctx, target, command_id \\ nil) do
@@ -342,12 +345,15 @@ defmodule ForemanServer.Workflow.RunRepoRequestTest do
 
     test "run.repo.request is not an operator command", ctx do
       assert {:error, {:command_not_allowed, "run.repo.request"}} =
-               CommandGateway.dispatch_operator(%{
-                 type: "run.repo.request",
-                 command_id: "op-#{System.unique_integer([:positive])}",
-                 aggregate_id: "run:#{ctx.run_id}",
-                 payload: %{run_id: ctx.run_id, repo_id: "b"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   type: "run.repo.request",
+                   command_id: "op-#{System.unique_integer([:positive])}",
+                   aggregate_id: "run:#{ctx.run_id}",
+                   payload: %{run_id: ctx.run_id, repo_id: "b"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
   end
 

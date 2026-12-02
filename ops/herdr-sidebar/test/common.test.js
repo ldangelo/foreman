@@ -646,3 +646,45 @@ test("phase times: a missing or backwards time is no duration, and rows with no 
   expect(phaseDurations(run, [{ status: "completed" }, { name: "", status: "completed" }])).toEqual([]);
   expect(phaseDurations(run, undefined)).toEqual([]);
 });
+
+// A client with no token at all still sends its request (a server that opted in to unauthenticated local use
+// accepts it), but a 401 is then reported as "no token here", not as an opaque "unauthorized".
+const { api, apiPost } = await import("../common.js");
+const NO_TOKEN_STDERR = "foreman-sidebar:no-token\n";
+
+test("with no token the request goes out unauthenticated and says so on stderr; with one it never does", async () => {
+  let script;
+  execImpl = async (_cmd, args) => { script = args[1]; return curlSaid({ runs: [] }, 200); };
+  await api("/api/runs");
+  expect(script).toContain("foreman-sidebar:no-token");
+  // The marker is only in the branch that has no token: the authenticated branch sends the bearer header.
+  const [authed, anonymous] = script.split("else echo");
+  expect(authed).toContain("Authorization: Bearer");
+  expect(anonymous).toContain("foreman-sidebar:no-token");
+  expect(anonymous).not.toContain("Authorization");
+});
+
+test("a 401 from a client that has no token names the missing FOREMAN_API_TOKEN, for reads and writes", async () => {
+  for (const call of [() => api("/api/runs"), () => apiPost("/api/commands", { type: "run.cancel" })]) {
+    execImpl = async () => ({ code: 0, stdout: '{"error":"unauthorized"}\n401', stderr: NO_TOKEN_STDERR });
+    const error = await call().catch((e) => e);
+    expect(error.status).toBe(401);
+    expect(error.code).toBe("token_required");
+    expect(error.message).toContain("FOREMAN_API_TOKEN is not set");
+    expect(error.message).toContain("/h/Development/Fortium/foreman/.env");
+  }
+});
+
+test("a 401 for a client that did send a token stays the server's own refusal", async () => {
+  execImpl = async () => ({ code: 0, stdout: '{"error":"unauthorized"}\n401', stderr: "" });
+  const error = await api("/api/runs").catch((e) => e);
+  expect(error.status).toBe(401);
+  expect(error.code).toBe("unauthorized");
+  expect(error.message).not.toContain("FOREMAN_API_TOKEN is not set");
+});
+
+test("a client with no token still works against a server that does not need one", async () => {
+  execImpl = async () => ({ code: 0, stdout: '{"runs":[]}\n200', stderr: NO_TOKEN_STDERR });
+  expect(await api("/api/runs")).toEqual({ runs: [] });
+  execImpl = async () => ({ code: 0, stdout: "", stderr: "" });
+});

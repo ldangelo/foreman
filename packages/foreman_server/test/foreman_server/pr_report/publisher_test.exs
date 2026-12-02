@@ -911,12 +911,15 @@ defmodule ForemanServer.PrReport.PublisherTest do
     alias ForemanServer.CommandGateway
 
     defp request_report(ctx, extra \\ %{}) do
-      CommandGateway.dispatch_operator(%{
-        type: "run.pr.publish_report",
-        command_id: "c-publish-report-#{System.unique_integer([:positive])}",
-        aggregate_id: "run:#{ctx.run_id}",
-        payload: Map.merge(%{run_id: ctx.run_id, pr_url: ctx.pr_url}, extra)
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: "run.pr.publish_report",
+          command_id: "c-publish-report-#{System.unique_integer([:positive])}",
+          aggregate_id: "run:#{ctx.run_id}",
+          payload: Map.merge(%{run_id: ctx.run_id, pr_url: ctx.pr_url}, extra)
+        },
+        CommandGateway.Caller.operator()
+      )
     end
 
     defp requested_events(run_id),

@@ -69,12 +69,15 @@ defmodule ForemanServerWeb.ProjectSettingsLiveTest do
   # the record form with valid variables first, as `foreman project env set` does.
   defp seed_environment(id, record) do
     assert {:ok, _} =
-             CommandGateway.dispatch_operator(%{
-               command_id: "seed-environment-#{id}",
-               type: "project.environment.set",
-               aggregate_id: "project:#{id}",
-               payload: Map.put(record, :project_id, id)
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 command_id: "seed-environment-#{id}",
+                 type: "project.environment.set",
+                 aggregate_id: "project:#{id}",
+                 payload: Map.put(record, :project_id, id)
+               },
+               CommandGateway.Caller.operator()
+             )
 
     :ok
   end
@@ -107,12 +110,15 @@ defmodule ForemanServerWeb.ProjectSettingsLiveTest do
     :meck.new(CommandGateway, [:passthrough, :no_link])
     on_exit(fn -> :meck.unload(CommandGateway) end)
 
-    for fun <- [:dispatch_operator, :dispatch_system] do
-      :meck.expect(CommandGateway, fun, fn envelope ->
-        send(test, {:dispatched, fun, envelope})
-        :meck.passthrough([envelope])
-      end)
-    end
+    :meck.expect(CommandGateway, :dispatch_operator, fn envelope, caller ->
+      send(test, {:dispatched, :dispatch_operator, envelope})
+      :meck.passthrough([envelope, caller])
+    end)
+
+    :meck.expect(CommandGateway, :dispatch_system, fn envelope ->
+      send(test, {:dispatched, :dispatch_system, envelope})
+      :meck.passthrough([envelope])
+    end)
 
     :ok
   end
@@ -216,12 +222,15 @@ defmodule ForemanServerWeb.ProjectSettingsLiveTest do
 
     # someone else (CLI, coordinator) sets the goal after this page loaded
     assert {:ok, _} =
-             CommandGateway.dispatch_operator(%{
-               command_id: "elsewhere-#{id}",
-               type: "project.update",
-               aggregate_id: "project:#{id}",
-               payload: %{project_id: id, goal: "Changed elsewhere", daily_thread_cap: 7}
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 command_id: "elsewhere-#{id}",
+                 type: "project.update",
+                 aggregate_id: "project:#{id}",
+                 payload: %{project_id: id, goal: "Changed elsewhere", daily_thread_cap: 7}
+               },
+               CommandGateway.Caller.operator()
+             )
 
     # the operator only touches max_concurrent_runs; goal/daily cap fields still
     # hold their stale mount-time (empty) values in the form
@@ -419,12 +428,15 @@ defmodule ForemanServerWeb.ProjectSettingsLiveTest do
     {view, _} = mount_view(id)
 
     assert {:ok, _} =
-             CommandGateway.dispatch_operator(%{
-               command_id: "elsewhere-pref-#{id}",
-               type: "project.update",
-               aggregate_id: "project:#{id}",
-               payload: %{project_id: id, notification_preference: "every_turn"}
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 command_id: "elsewhere-pref-#{id}",
+                 type: "project.update",
+                 aggregate_id: "project:#{id}",
+                 payload: %{project_id: id, notification_preference: "every_turn"}
+               },
+               CommandGateway.Caller.operator()
+             )
 
     view |> form("#settings-form", settings: %{max_repos_per_run: "2"}) |> render_submit()
 
@@ -907,12 +919,15 @@ defmodule ForemanServerWeb.ProjectSettingsLiveTest do
 
       # another writer (the CLI) adds a variable while this page is open
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "elsewhere-#{id}",
-                 type: "project.environment.set",
-                 aggregate_id: "project:#{id}",
-                 payload: %{project_id: id, vars: %{"LOG_LEVEL" => "debug", "FROM_CLI" => "1"}}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "elsewhere-#{id}",
+                   type: "project.environment.set",
+                   aggregate_id: "project:#{id}",
+                   payload: %{project_id: id, vars: %{"LOG_LEVEL" => "debug", "FROM_CLI" => "1"}}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       view |> form("#env-form-LOG_LEVEL", env: %{value: "info"}) |> render_submit()
 

@@ -125,12 +125,15 @@ defmodule ForemanServer.Coordinator.Actions.ApplyRecommendationTest do
     project_id: p
   } do
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        command_id: "pause-#{p}",
-        aggregate_id: "project:" <> p,
-        type: "project.pause",
-        payload: %{project_id: p, reason: "freeze"}
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          command_id: "pause-#{p}",
+          aggregate_id: "project:" <> p,
+          type: "project.pause",
+          payload: %{project_id: p, reason: "freeze"}
+        },
+        CommandGateway.Caller.operator()
+      )
 
     assert %{status: "paused"} = ProjectionStore.project(p)
 

@@ -1062,21 +1062,24 @@ defmodule ForemanServer.PrWatch.DTOTest do
   end
 
   defp approve(run_id, extra \\ %{}) do
-    CommandGateway.dispatch_operator(%{
-      command_id: "approve-#{token()}",
-      type: "merge_approve",
-      aggregate_id: "run:#{run_id}",
-      payload:
-        Map.merge(
-          %{
-            run_id: run_id,
-            approver: "leo",
-            approver_identity: "github:ldangelo",
-            head_sha: "head-one"
-          },
-          extra
-        )
-    })
+    CommandGateway.dispatch_operator(
+      %{
+        command_id: "approve-#{token()}",
+        type: "merge_approve",
+        aggregate_id: "run:#{run_id}",
+        payload:
+          Map.merge(
+            %{
+              run_id: run_id,
+              approver: "leo",
+              approver_identity: "github:ldangelo",
+              head_sha: "head-one"
+            },
+            extra
+          )
+      },
+      CommandGateway.Caller.operator()
+    )
   end
 
   defp stream_length(run_id) do

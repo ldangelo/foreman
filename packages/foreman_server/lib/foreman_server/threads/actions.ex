@@ -59,7 +59,7 @@ defmodule ForemanServer.Threads.Actions do
       payload: %{run_id: run_id, reason: reason}
     }
 
-    case CommandGateway.dispatch_operator(envelope) do
+    case CommandGateway.dispatch_operator(envelope, CommandGateway.Caller.operator()) do
       {:ok, _} -> {:ok, :stopping}
       {:error, cause} -> {:error, {:cancel_failed, cause}}
       {:error, cause, _detail} -> {:error, {:cancel_failed, cause}}
@@ -173,7 +173,7 @@ defmodule ForemanServer.Threads.Actions do
       }
     }
 
-    case CommandGateway.dispatch_operator(envelope) do
+    case CommandGateway.dispatch_operator(envelope, CommandGateway.Caller.operator()) do
       {:ok, _} -> :ok
       {:error, cause} -> steer_error(cause)
       {:error, cause, _detail} -> steer_error(cause)

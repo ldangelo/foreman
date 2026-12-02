@@ -7,6 +7,7 @@ defmodule ForemanServer.MCP.AuthTest do
 
   setup do
     original_token = Application.get_env(:foreman_server, :api_bearer_token)
+    original_seat = Application.get_env(:foreman_server, :api_seat_token)
     original_mcp = Application.get_env(:foreman_server, :mcp, [])
 
     on_exit(fn ->
@@ -16,8 +17,16 @@ defmodule ForemanServer.MCP.AuthTest do
         Application.delete_env(:foreman_server, :api_bearer_token)
       end
 
+      if original_seat do
+        Application.put_env(:foreman_server, :api_seat_token, original_seat)
+      else
+        Application.delete_env(:foreman_server, :api_seat_token)
+      end
+
       Application.put_env(:foreman_server, :mcp, original_mcp)
     end)
+
+    Application.delete_env(:foreman_server, :api_seat_token)
   end
 
   describe "verify_token/1" do
@@ -55,6 +64,44 @@ defmodule ForemanServer.MCP.AuthTest do
 
       assert Auth.verify_token(nil) == :ok
       assert Auth.verify_token("") == :ok
+    end
+
+    test "a configured token is required even when allow_insecure_local is true" do
+      Application.put_env(:foreman_server, :api_bearer_token, "operator-token")
+      Application.put_env(:foreman_server, :mcp, allow_insecure_local: true)
+
+      assert Auth.verify_token(nil) == {:error, :invalid_token}
+      assert Auth.verify_token("") == {:error, :invalid_token}
+      assert Auth.verify_token("wrong") == {:error, :invalid_token}
+      assert Auth.verify_token("operator-token") == :ok
+    end
+
+    test "an empty configured token counts as not configured" do
+      Application.put_env(:foreman_server, :api_bearer_token, "")
+
+      Application.put_env(:foreman_server, :mcp, allow_insecure_local: false)
+      assert Auth.verify_token(nil) == {:error, :no_token_configured}
+
+      Application.put_env(:foreman_server, :mcp, allow_insecure_local: true)
+      assert Auth.verify_token(nil) == :ok
+    end
+
+    test "only the operator token is accepted: the seat token is rejected" do
+      Application.put_env(:foreman_server, :api_bearer_token, "operator-token")
+      Application.put_env(:foreman_server, :api_seat_token, "seat-token")
+      Application.put_env(:foreman_server, :mcp, allow_insecure_local: true)
+
+      assert Auth.verify_token("seat-token") == {:error, :invalid_token}
+      assert Auth.verify_request("seat-token", "foreman_run_get", %{}) == {:error, :invalid_token}
+      assert Auth.verify_token("operator-token") == :ok
+    end
+
+    test "a seat token with no operator token configured does not authenticate on MCP" do
+      Application.delete_env(:foreman_server, :api_bearer_token)
+      Application.put_env(:foreman_server, :api_seat_token, "seat-token")
+      Application.put_env(:foreman_server, :mcp, allow_insecure_local: false)
+
+      assert Auth.verify_token("seat-token") == {:error, :no_token_configured}
     end
 
     test "token is not emitted to Logger or telemetry metadata" do

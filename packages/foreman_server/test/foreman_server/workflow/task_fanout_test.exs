@@ -155,12 +155,15 @@ defmodule ForemanServer.Workflow.TaskFanoutTest do
 
   test "task.fanout is not an operator command", ctx do
     assert {:error, {:command_not_allowed, "task.fanout"}} =
-             CommandGateway.dispatch_operator(%{
-               type: "task.fanout",
-               command_id: "op-fo",
-               aggregate_id: "project:" <> ctx.project_id,
-               payload: %{project_id: ctx.project_id}
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 type: "task.fanout",
+                 command_id: "op-fo",
+                 aggregate_id: "project:" <> ctx.project_id,
+                 payload: %{project_id: ctx.project_id}
+               },
+               CommandGateway.Caller.operator()
+             )
   end
 
   describe "MCP tools" do

@@ -38,12 +38,15 @@ defmodule ForemanServerWeb.ProjectSchedulesTest do
 
   defp command(project_id, type, schedule_id, extra) do
     assert {:ok, _} =
-             CommandGateway.dispatch_operator(%{
-               command_id: "#{type}-#{schedule_id}-#{System.unique_integer([:positive])}",
-               type: type,
-               aggregate_id: "schedule:#{project_id}:#{schedule_id}",
-               payload: Map.merge(%{project_id: project_id, schedule_id: schedule_id}, extra)
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 command_id: "#{type}-#{schedule_id}-#{System.unique_integer([:positive])}",
+                 type: type,
+                 aggregate_id: "schedule:#{project_id}:#{schedule_id}",
+                 payload: Map.merge(%{project_id: project_id, schedule_id: schedule_id}, extra)
+               },
+               CommandGateway.Caller.operator()
+             )
   end
 
   defp create(project_id, schedule_id, name, extra \\ %{}) do

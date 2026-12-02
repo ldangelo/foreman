@@ -307,12 +307,15 @@ defmodule ForemanServer.TaskProvider.RegistryRoutingTest do
 
   # Operator command path: string-keyed JSON body, as `CommandController` hands the gateway.
   defp dispatch(project_id, type, payload) do
-    CommandGateway.dispatch_operator(%{
-      type: type,
-      command_id: "#{type}:#{project_id}:#{System.unique_integer([:positive])}",
-      aggregate_id: "project:#{project_id}",
-      payload: payload
-    })
+    CommandGateway.dispatch_operator(
+      %{
+        type: type,
+        command_id: "#{type}:#{project_id}:#{System.unique_integer([:positive])}",
+        aggregate_id: "project:#{project_id}",
+        payload: payload
+      },
+      CommandGateway.Caller.operator()
+    )
   end
 
   # The projector consumes the event the aggregate emitted, as it does from the live broadcast.

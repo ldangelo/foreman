@@ -248,16 +248,19 @@ defmodule ForemanServer.Workflow.FullWorkflowLifecycleTest do
 
       # 1. Register project (required by task.create aggregate guard).
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "test-#{project_id}",
-                 aggregate_id: "project:#{project_id}",
-                 type: "project.register",
-                 payload: %{
-                   project_id: project_id,
-                   name: "Lifecycle Test",
-                   path: System.tmp_dir!()
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "test-#{project_id}",
+                   aggregate_id: "project:#{project_id}",
+                   type: "project.register",
+                   payload: %{
+                     project_id: project_id,
+                     name: "Lifecycle Test",
+                     path: System.tmp_dir!()
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       poll_until(
         fn ->
@@ -271,27 +274,33 @@ defmodule ForemanServer.Workflow.FullWorkflowLifecycleTest do
 
       # 2. Create task.
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "test-#{task_id}",
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   title: "Lifecycle test task",
-                   task_type: "task",
-                   workflow_type: "implement"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "test-#{task_id}",
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     title: "Lifecycle test task",
+                     task_type: "task",
+                     workflow_type: "implement"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       # 3. Approve task → triggers Dispatcher → TaskDispatched → run.start.
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "approve-#{task_id}",
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{task_id: task_id, approved_by: "test-operator"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "approve-#{task_id}",
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{task_id: task_id, approved_by: "test-operator"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       # Wait for TaskDispatched to land — run_id is derived from task.
       # Also wait for the run aggregate to be created (async via Dispatcher PubSub).
@@ -372,12 +381,15 @@ defmodule ForemanServer.Workflow.FullWorkflowLifecycleTest do
       task_id = unique_id("task")
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "test-#{project_id}",
-                 aggregate_id: "project:#{project_id}",
-                 type: "project.register",
-                 payload: %{project_id: project_id, name: "Fail Test", path: System.tmp_dir!()}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "test-#{project_id}",
+                   aggregate_id: "project:#{project_id}",
+                   type: "project.register",
+                   payload: %{project_id: project_id, name: "Fail Test", path: System.tmp_dir!()}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       poll_until(
         fn ->
@@ -390,26 +402,32 @@ defmodule ForemanServer.Workflow.FullWorkflowLifecycleTest do
       )
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "test-#{task_id}",
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   title: "Fail test task",
-                   task_type: "task",
-                   workflow_type: "implement"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "test-#{task_id}",
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     title: "Fail test task",
+                     task_type: "task",
+                     workflow_type: "implement"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "approve-#{task_id}",
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{task_id: task_id, approved_by: "test-operator"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "approve-#{task_id}",
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{task_id: task_id, approved_by: "test-operator"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       # Wait for run aggregate to be created (async via Dispatcher PubSub).
       run_id =
@@ -547,12 +565,15 @@ defmodule ForemanServer.Workflow.FullWorkflowLifecycleTest do
 
       # Register + create + approve.
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "test-#{project_id}",
-                 aggregate_id: "project:#{project_id}",
-                 type: "project.register",
-                 payload: %{project_id: project_id, name: "Slot Test", path: System.tmp_dir!()}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "test-#{project_id}",
+                   aggregate_id: "project:#{project_id}",
+                   type: "project.register",
+                   payload: %{project_id: project_id, name: "Slot Test", path: System.tmp_dir!()}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       poll_until(
         fn ->
@@ -565,26 +586,32 @@ defmodule ForemanServer.Workflow.FullWorkflowLifecycleTest do
       )
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "test-#{task_id}",
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   title: "Slot test task",
-                   task_type: "task",
-                   workflow_type: "implement"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "test-#{task_id}",
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     title: "Slot test task",
+                     task_type: "task",
+                     workflow_type: "implement"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "approve-#{task_id}",
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{task_id: task_id, approved_by: "test-operator"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "approve-#{task_id}",
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{task_id: task_id, approved_by: "test-operator"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       # Wait for run aggregate to be created (async via Dispatcher PubSub).
       run_id =

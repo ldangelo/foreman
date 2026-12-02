@@ -141,18 +141,21 @@ defmodule ForemanServer.PrWatchNeverMergesTest do
   defp operator_approves(run_id, head_sha) do
     stub_gh(head_sha)
 
-    CommandGateway.dispatch_operator(%{
-      command_id: "approve-#{run_id}",
-      type: "merge_approve",
-      aggregate_id: "run:#{run_id}",
-      payload: %{
-        run_id: run_id,
-        approver: "leo",
-        approver_identity: @approver,
-        acknowledge_gate_off: true,
-        head_sha: head_sha
-      }
-    })
+    CommandGateway.dispatch_operator(
+      %{
+        command_id: "approve-#{run_id}",
+        type: "merge_approve",
+        aggregate_id: "run:#{run_id}",
+        payload: %{
+          run_id: run_id,
+          approver: "leo",
+          approver_identity: @approver,
+          acknowledge_gate_off: true,
+          head_sha: head_sha
+        }
+      },
+      CommandGateway.Caller.operator()
+    )
   end
 
   # -- the signals --------------------------------------------------------------------------------------

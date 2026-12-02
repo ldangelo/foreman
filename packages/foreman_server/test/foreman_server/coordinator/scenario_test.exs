@@ -53,12 +53,15 @@ defmodule ForemanServer.Coordinator.ScenarioTest do
 
     say = fn id, text ->
       {:ok, _} =
-        CommandGateway.dispatch_operator(%{
-          command_id: "op-#{id}-#{p}",
-          aggregate_id: "coordinator:#{p}",
-          type: "coordinator.message",
-          payload: %{project_id: p, message_id: id, text: text, source: "cli"}
-        })
+        CommandGateway.dispatch_operator(
+          %{
+            command_id: "op-#{id}-#{p}",
+            aggregate_id: "coordinator:#{p}",
+            type: "coordinator.message",
+            payload: %{project_id: p, message_id: id, text: text, source: "cli"}
+          },
+          CommandGateway.Caller.operator()
+        )
     end
 
     state = fn -> elem(ProjectionStore.coordinator_state(p), 1) end

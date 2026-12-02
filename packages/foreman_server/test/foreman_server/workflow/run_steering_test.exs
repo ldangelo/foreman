@@ -122,12 +122,15 @@ defmodule ForemanServer.Workflow.RunSteeringTest do
     assert [%{text: "hold on", resume: false}] = ProjectionStore.pending_steering(run_id)
 
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        type: "run.resume",
-        command_id: "operator-resume-#{run_id}",
-        aggregate_id: "run:#{run_id}",
-        payload: %{run_id: run_id}
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: "run.resume",
+          command_id: "operator-resume-#{run_id}",
+          aggregate_id: "run:#{run_id}",
+          payload: %{run_id: run_id}
+        },
+        CommandGateway.Caller.operator()
+      )
 
     assert_event("RunResumed", run_id)
     assert launch_prompt(run_id, project_id) =~ "hold on"
@@ -136,12 +139,15 @@ defmodule ForemanServer.Workflow.RunSteeringTest do
   test "a pause nobody steered is never auto-resumed, even with reason steer",
        %{run_id: run_id} do
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        type: "run.pause",
-        command_id: "operator-pause-#{run_id}",
-        aggregate_id: "run:#{run_id}",
-        payload: %{run_id: run_id, reason: "operator"}
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: "run.pause",
+          command_id: "operator-pause-#{run_id}",
+          aggregate_id: "run:#{run_id}",
+          payload: %{run_id: run_id, reason: "operator"}
+        },
+        CommandGateway.Caller.operator()
+      )
 
     assert_event("RunPaused", run_id)
     refute_event("RunResumed", run_id)
@@ -149,12 +155,15 @@ defmodule ForemanServer.Workflow.RunSteeringTest do
     # Even a pause that merely carries reason "steer" resumes nothing when
     # no steering is pending.
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        type: "run.pause",
-        command_id: "operator-pause-steer-#{run_id}",
-        aggregate_id: "run:#{run_id}",
-        payload: %{run_id: run_id, reason: "steer"}
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: "run.pause",
+          command_id: "operator-pause-steer-#{run_id}",
+          aggregate_id: "run:#{run_id}",
+          payload: %{run_id: run_id, reason: "steer"}
+        },
+        CommandGateway.Caller.operator()
+      )
 
     assert_event("RunPaused", run_id)
     refute_event("RunResumed", run_id)
@@ -164,12 +173,15 @@ defmodule ForemanServer.Workflow.RunSteeringTest do
   test "steering an operator-paused run only queues the message (no resume)",
        %{run_id: run_id} do
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        type: "run.pause",
-        command_id: "operator-pause2-#{run_id}",
-        aggregate_id: "run:#{run_id}",
-        payload: %{run_id: run_id, reason: "operator"}
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: "run.pause",
+          command_id: "operator-pause2-#{run_id}",
+          aggregate_id: "run:#{run_id}",
+          payload: %{run_id: run_id, reason: "operator"}
+        },
+        CommandGateway.Caller.operator()
+      )
 
     assert_event("RunPaused", run_id)
     steer!(run_id, "m1", "queued while paused")
@@ -267,17 +279,20 @@ defmodule ForemanServer.Workflow.RunSteeringTest do
 
   test "an unknown override name is rejected, never queued", %{run_id: run_id} do
     assert {:error, {:invalid_approval_mode_override, "yolo"}} =
-             CommandGateway.dispatch_operator(%{
-               type: "run.steer",
-               command_id: "steer-bad-#{run_id}",
-               aggregate_id: "run:#{run_id}",
-               payload: %{
-                 run_id: run_id,
-                 message_id: "m",
-                 text: "x",
-                 approval_mode_override: "yolo"
-               }
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 type: "run.steer",
+                 command_id: "steer-bad-#{run_id}",
+                 aggregate_id: "run:#{run_id}",
+                 payload: %{
+                   run_id: run_id,
+                   message_id: "m",
+                   text: "x",
+                   approval_mode_override: "yolo"
+                 }
+               },
+               CommandGateway.Caller.operator()
+             )
 
     assert ProjectionStore.pending_steering(run_id) == []
   end
@@ -286,12 +301,15 @@ defmodule ForemanServer.Workflow.RunSteeringTest do
 
   defp steer!(run_id, message_id, text, extra \\ %{}) do
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        type: "run.steer",
-        command_id: "steer-#{run_id}-#{message_id}",
-        aggregate_id: "run:#{run_id}",
-        payload: Map.merge(%{run_id: run_id, message_id: message_id, text: text}, extra)
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: "run.steer",
+          command_id: "steer-#{run_id}-#{message_id}",
+          aggregate_id: "run:#{run_id}",
+          payload: Map.merge(%{run_id: run_id, message_id: message_id, text: text}, extra)
+        },
+        CommandGateway.Caller.operator()
+      )
   end
 
   defp launch_prompt(run_id, project_id) do

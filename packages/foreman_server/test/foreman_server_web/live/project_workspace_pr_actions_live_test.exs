@@ -214,7 +214,7 @@ defmodule ForemanServerWeb.ProjectWorkspacePrActionsLiveTest do
     :meck.new(CommandGateway, [:passthrough, :no_link])
     on_exit(fn -> :meck.unload(CommandGateway) end)
 
-    :meck.expect(CommandGateway, :dispatch_operator, fn envelope ->
+    :meck.expect(CommandGateway, :dispatch_operator, fn envelope, _caller ->
       send(test, {:dispatched, envelope})
       {:error, :not_found, :stub}
     end)

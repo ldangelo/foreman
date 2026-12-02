@@ -8,10 +8,18 @@ defmodule ForemanServer.MCP.Auth do
 
   ## Behaviour
 
-  - **Token absent, `allow_insecure_local: false`** → `{:error, :no_token_configured}`
-  - **Token absent, `allow_insecure_local: true`** → `:ok` (local dev mode)
-  - **Token present, matches** → `:ok`
-  - **Token present, does not match** → `{:error, :invalid_token}`
+  Only the **operator** token (`:api_bearer_token`, `FOREMAN_API_TOKEN`) is ever
+  accepted. The restricted seat token (`:api_seat_token`) is NOT accepted on MCP, so
+  a seat can never reach the operator-only commands (`merge_approve`, `run.pr.merge`,
+  `run.pr.waive_evidence`, ...) through an MCP tool.
+
+  - **Token configured, matches** → `:ok`
+  - **Token configured, absent or does not match** → `{:error, :invalid_token}`
+    (a configured token is ALWAYS required, `allow_insecure_local` never weakens it)
+  - **No token configured, `allow_insecure_local: true`** → `:ok` (local dev mode)
+  - **No token configured, `allow_insecure_local: false`** → `{:error, :no_token_configured}`
+
+  This is the same rule `ForemanServerWeb.Plugs.BearerAuth` applies to `/api`.
 
   ## Security guarantees
 
@@ -28,34 +36,22 @@ defmodule ForemanServer.MCP.Auth do
   @doc """
   Verify a raw bearer token string (e.g. from an `Authorization` header).
 
-  Returns `:ok` if the token is valid (or local-insecure mode is enabled
-  and no token is configured), or `{:error, reason}` otherwise.
+  Returns `:ok` if the token matches the configured operator token, or when no
+  token is configured and `allow_insecure_local` is `true`; `{:error, reason}`
+  otherwise. A configured token is required even in insecure-local mode.
   """
   @spec verify_token(String.t() | nil) :: :ok | {:error, :invalid_token | :no_token_configured}
-  def verify_token(nil) do
-    if insecure_local?() do
-      :ok
-    else
-      {:error, :no_token_configured}
-    end
-  end
-
-  def verify_token(token) when is_binary(token) do
-    expected = Application.get_env(:foreman_server, :api_bearer_token)
-
-    cond do
-      is_nil(expected) or expected == "" ->
-        if insecure_local?() do
+  def verify_token(token) when is_nil(token) or is_binary(token) do
+    case Application.get_env(:foreman_server, :api_bearer_token) do
+      expected when is_binary(expected) and expected != "" ->
+        if is_binary(token) and Plug.Crypto.secure_compare(token, expected) do
           :ok
         else
-          {:error, :no_token_configured}
+          {:error, :invalid_token}
         end
 
-      Plug.Crypto.secure_compare(token, expected) ->
-        :ok
-
-      true ->
-        {:error, :invalid_token}
+      _unset ->
+        if insecure_local?(), do: :ok, else: {:error, :no_token_configured}
     end
   end
 
@@ -109,7 +105,7 @@ defmodule ForemanServer.MCP.Auth do
       Application.get_env(:foreman_server, :mcp, []),
       :allow_insecure_local,
       false
-    )
+    ) === true
   end
 
   defp bearer_token(conn) do

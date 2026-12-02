@@ -404,14 +404,17 @@ defmodule ForemanServer.Workflow.DispatcherSlotPromotedTest do
 
       # Without `:passthrough` the mock exports only the stubbed functions, so an
       # unrelated call raises UndefinedFunctionError in whichever process made it.
-      assert function_exported?(ForemanServer.CommandGateway, :dispatch_operator, 1)
+      assert function_exported?(ForemanServer.CommandGateway, :dispatch_operator, 2)
 
       assert {:error, _} =
-               ForemanServer.CommandGateway.dispatch_operator(%{
-                 type: "not.a.command",
-                 command_id: "cmd-#{unique_id()}",
-                 payload: %{}
-               })
+               ForemanServer.CommandGateway.dispatch_operator(
+                 %{
+                   type: "not.a.command",
+                   command_id: "cmd-#{unique_id()}",
+                   payload: %{}
+                 },
+                 ForemanServer.CommandGateway.Caller.operator()
+               )
     end
 
     test "the mock is unloaded even after it was invalidated" do
@@ -426,11 +429,14 @@ defmodule ForemanServer.Workflow.DispatcherSlotPromotedTest do
 
         # The real module is back in place, so an unstubbed call reaches the real code.
         assert {:error, _} =
-                 ForemanServer.CommandGateway.dispatch_operator(%{
-                   type: "not.a.command",
-                   command_id: "cmd-#{unique_id()}",
-                   payload: %{}
-                 })
+                 ForemanServer.CommandGateway.dispatch_operator(
+                   %{
+                     type: "not.a.command",
+                     command_id: "cmd-#{unique_id()}",
+                     payload: %{}
+                   },
+                   ForemanServer.CommandGateway.Caller.operator()
+                 )
       end)
 
       mock_command_gateway(self())

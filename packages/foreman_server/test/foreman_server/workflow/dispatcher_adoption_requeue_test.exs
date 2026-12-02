@@ -49,12 +49,15 @@ defmodule ForemanServer.Workflow.DispatcherAdoptionRequeueTest do
     id = H.register_project(System.tmp_dir!(), config: %{})
 
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        type: "project.update",
-        aggregate_id: "project:#{id}",
-        command_id: "u-#{System.unique_integer([:positive])}",
-        payload: %{project_id: id, max_concurrent_runs: limit}
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: "project.update",
+          aggregate_id: "project:#{id}",
+          command_id: "u-#{System.unique_integer([:positive])}",
+          payload: %{project_id: id, max_concurrent_runs: limit}
+        },
+        CommandGateway.Caller.operator()
+      )
 
     id
   end
@@ -63,20 +66,23 @@ defmodule ForemanServer.Workflow.DispatcherAdoptionRequeueTest do
     task_id = "task-#{System.unique_integer([:positive])}"
 
     assert {:ok, %{"payload" => %{"run_id" => run_id}}} =
-             CommandGateway.dispatch_operator(%{
-               command_id: "c-#{System.unique_integer([:positive])}",
-               aggregate_id: "task:#{task_id}",
-               type: "task.create",
-               payload: %{
-                 task_id: task_id,
-                 project_id: project,
-                 task_type: "implement",
-                 title: "t",
-                 prompt: "p",
-                 provider_tracked: false,
-                 auto_approve: true
-               }
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 command_id: "c-#{System.unique_integer([:positive])}",
+                 aggregate_id: "task:#{task_id}",
+                 type: "task.create",
+                 payload: %{
+                   task_id: task_id,
+                   project_id: project,
+                   task_type: "implement",
+                   title: "t",
+                   prompt: "p",
+                   provider_tracked: false,
+                   auto_approve: true
+                 }
+               },
+               CommandGateway.Caller.operator()
+             )
 
     {task_id, run_id}
   end
@@ -182,17 +188,20 @@ defmodule ForemanServer.Workflow.DispatcherAdoptionRequeueTest do
 
       # The recorded fact: a queued run is non-terminal, hence active, hence refused.
       assert {:error, {:subject_active, status}} =
-               CommandGateway.dispatch_operator(%{
-                 type: "project.adopt",
-                 command_id: "adopt-#{System.unique_integer([:positive])}",
-                 aggregate_id: "project:#{ctx.b}",
-                 payload: %{
-                   project_id: ctx.b,
-                   subject_kind: "task",
-                   subject_id: ctx.a_task,
-                   mode: "move"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   type: "project.adopt",
+                   command_id: "adopt-#{System.unique_integer([:positive])}",
+                   aggregate_id: "project:#{ctx.b}",
+                   payload: %{
+                     project_id: ctx.b,
+                     subject_kind: "task",
+                     subject_id: ctx.a_task,
+                     mode: "move"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert is_binary(status)
 

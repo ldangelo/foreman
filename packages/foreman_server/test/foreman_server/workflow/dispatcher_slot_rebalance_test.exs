@@ -49,32 +49,38 @@ defmodule ForemanServer.Workflow.DispatcherSlotRebalanceTest do
 
   defp update!(project, settings) do
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        type: "project.update",
-        aggregate_id: "project:#{project}",
-        command_id: "u-#{System.unique_integer([:positive])}",
-        payload: Map.merge(%{project_id: project}, settings)
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: "project.update",
+          aggregate_id: "project:#{project}",
+          command_id: "u-#{System.unique_integer([:positive])}",
+          payload: Map.merge(%{project_id: project}, settings)
+        },
+        CommandGateway.Caller.operator()
+      )
   end
 
   defp submit(project) do
     task_id = "task-#{System.unique_integer([:positive])}"
 
     assert {:ok, %{"payload" => %{"run_id" => run_id}}} =
-             CommandGateway.dispatch_operator(%{
-               command_id: "c-#{System.unique_integer([:positive])}",
-               aggregate_id: "task:#{task_id}",
-               type: "task.create",
-               payload: %{
-                 task_id: task_id,
-                 project_id: project,
-                 task_type: "implement",
-                 title: "t",
-                 prompt: "p",
-                 provider_tracked: false,
-                 auto_approve: true
-               }
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 command_id: "c-#{System.unique_integer([:positive])}",
+                 aggregate_id: "task:#{task_id}",
+                 type: "task.create",
+                 payload: %{
+                   task_id: task_id,
+                   project_id: project,
+                   task_type: "implement",
+                   title: "t",
+                   prompt: "p",
+                   provider_tracked: false,
+                   auto_approve: true
+                 }
+               },
+               CommandGateway.Caller.operator()
+             )
 
     run_id
   end

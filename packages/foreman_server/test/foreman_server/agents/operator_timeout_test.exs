@@ -88,12 +88,15 @@ defmodule ForemanServer.Agents.OperatorTimeoutTest do
       {run_id, question_id, agent_id} = open_question!()
 
       {:ok, _} =
-        CommandGateway.dispatch_operator(%{
-          type: "question.answer",
-          command_id: "answer:" <> question_id,
-          aggregate_id: OperatorQuestion.stream_id(run_id, question_id),
-          payload: %{run_id: run_id, question_id: question_id, text: "use postgres"}
-        })
+        CommandGateway.dispatch_operator(
+          %{
+            type: "question.answer",
+            command_id: "answer:" <> question_id,
+            aggregate_id: OperatorQuestion.stream_id(run_id, question_id),
+            payload: %{run_id: run_id, question_id: question_id, text: "use postgres"}
+          },
+          CommandGateway.Caller.operator()
+        )
 
       await_event("QuestionAnswered", question_id)
       timeout_pid = Process.whereis(OperatorTimeout)

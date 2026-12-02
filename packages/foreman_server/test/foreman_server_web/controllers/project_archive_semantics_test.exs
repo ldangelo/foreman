@@ -31,12 +31,15 @@ defmodule ForemanServerWeb.ProjectArchiveSemanticsTest do
   end
 
   defp dispatch(id, type) do
-    CommandGateway.dispatch_operator(%{
-      command_id: "#{type}-#{id}-#{System.unique_integer([:positive])}",
-      aggregate_id: "project:#{id}",
-      type: type,
-      payload: %{project_id: id}
-    })
+    CommandGateway.dispatch_operator(
+      %{
+        command_id: "#{type}-#{id}-#{System.unique_integer([:positive])}",
+        aggregate_id: "project:#{id}",
+        type: type,
+        payload: %{project_id: id}
+      },
+      CommandGateway.Caller.operator()
+    )
   end
 
   defp api(path) do

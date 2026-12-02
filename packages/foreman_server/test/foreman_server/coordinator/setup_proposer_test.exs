@@ -162,12 +162,15 @@ defmodule ForemanServer.Coordinator.SetupProposerTest do
     H.register_project(ctx.repo, id: ctx.project_id)
 
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        command_id: "archive-#{ctx.project_id}",
-        aggregate_id: "project:" <> ctx.project_id,
-        type: "project.archive",
-        payload: %{project_id: ctx.project_id}
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          command_id: "archive-#{ctx.project_id}",
+          aggregate_id: "project:" <> ctx.project_id,
+          type: "project.archive",
+          payload: %{project_id: ctx.project_id}
+        },
+        CommandGateway.Caller.operator()
+      )
 
     rt = start_runtime(ctx.project_id, ctx.script)
     assert :ok = SetupProposer.catch_up(rt)

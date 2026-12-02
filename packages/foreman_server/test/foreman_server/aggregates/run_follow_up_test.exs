@@ -87,12 +87,15 @@ defmodule ForemanServer.Aggregates.RunFollowUpTest do
 
   test "the command is system-only: the operator envelope refuses it" do
     assert {:error, {:command_not_allowed, "run.followup.request"}} =
-             CommandGateway.dispatch_operator(%{
-               type: "run.followup.request",
-               command_id: "c-followup",
-               aggregate_id: "run_followup:run-fu-1",
-               payload: payload()
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 type: "run.followup.request",
+                 command_id: "c-followup",
+                 aggregate_id: "run_followup:run-fu-1",
+                 payload: payload()
+               },
+               CommandGateway.Caller.operator()
+             )
   end
 
   test "dispatched through the system gateway it lands on the stream and replays" do

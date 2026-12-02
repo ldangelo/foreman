@@ -152,24 +152,30 @@ defmodule ForemanServer.CommandGatewayCancelQueuedRunTest do
   test "run.cancel without a run_id is refused by validation, not by a crash in the queued-run path" do
     for payload <- [%{}, %{run_id: ""}, %{"run_id" => nil}] do
       assert {:error, _reason} =
-               CommandGateway.dispatch_operator(%{
-                 type: "run.cancel",
-                 command_id: unique_id("cancel"),
-                 aggregate_id: "run:#{unique_id("none")}",
-                 payload: payload
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   type: "run.cancel",
+                   command_id: unique_id("cancel"),
+                   aggregate_id: "run:#{unique_id("none")}",
+                   payload: payload
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
   end
 
   # ---------------------------------------------------------------------------------- helpers
 
   defp cancel(run_id) do
-    CommandGateway.dispatch_operator(%{
-      type: "run.cancel",
-      command_id: unique_id("cancel"),
-      aggregate_id: "run:#{run_id}",
-      payload: %{run_id: run_id}
-    })
+    CommandGateway.dispatch_operator(
+      %{
+        type: "run.cancel",
+        command_id: unique_id("cancel"),
+        aggregate_id: "run:#{run_id}",
+        payload: %{run_id: run_id}
+      },
+      CommandGateway.Caller.operator()
+    )
   end
 
   defp admission(run_id, task_id) do

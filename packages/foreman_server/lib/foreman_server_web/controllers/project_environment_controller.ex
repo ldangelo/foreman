@@ -38,7 +38,7 @@ defmodule ForemanServerWeb.ProjectEnvironmentController do
       payload: payload
     }
 
-    case CommandGateway.dispatch_operator(command) do
+    case CommandGateway.dispatch_operator(command, CommandGateway.Caller.operator()) do
       {:ok, _} ->
         {:ok, dto} = ProjectEnvironmentDTO.fetch(project_id)
         conn |> put_status(:ok) |> json(dto)

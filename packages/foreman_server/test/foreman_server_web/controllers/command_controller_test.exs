@@ -10,11 +10,11 @@ defmodule ForemanServerWeb.CommandControllerTest do
   alias ForemanServer.CommandGateway
 
   defmodule WrongExpectedVersionGateway do
-    def dispatch_operator(_command), do: {:error, {:wrong_expected_version, 7}}
+    def dispatch_operator(_command, _caller), do: {:error, {:wrong_expected_version, 7}}
   end
 
   defmodule CapturingGateway do
-    def dispatch_operator(command) do
+    def dispatch_operator(command, _caller) do
       send(
         Application.fetch_env!(:foreman_server, :command_controller_test_pid),
         {:controller_command, command}
@@ -179,7 +179,7 @@ defmodule ForemanServerWeb.CommandControllerTest do
   end
 
   defmodule CommandTimeoutGateway do
-    def dispatch_operator(_command) do
+    def dispatch_operator(_command, _caller) do
       {:error,
        %ForemanServer.CommandTimeout{
          aggregate_id: "project:proj-slow",
@@ -285,7 +285,7 @@ defmodule ForemanServerWeb.CommandControllerTest do
   end
 
   defmodule WithExternalIdGateway do
-    def dispatch_operator(%{type: "task.create", payload: payload} = _command) do
+    def dispatch_operator(%{type: "task.create", payload: payload} = _command, _caller) do
       task_id =
         Map.get(payload, :task_id) ||
           Map.get(payload, "task_id") ||

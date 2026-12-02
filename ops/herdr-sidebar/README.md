@@ -82,6 +82,15 @@ environment if present and otherwise from `FOREMAN_API_TOKEN=` in the checkout's
 process argument list. To use a different file, install with
 `FOREMAN_ENV_FILE=/path/to/.env ops/herdr-sidebar/install.sh`.
 
+A server started with `devbox run server` (dev) now requires `FOREMAN_API_TOKEN` too: dev no longer
+allows unauthenticated `/api`, so put the same token in the Herdr app's environment or in that `.env`.
+With no token found anywhere the panel still sends its request unauthenticated (a server that opted in
+with `FOREMAN_API_ALLOW_INSECURE_LOCAL=true` accepts it), but a `401` is reported as
+`HTTP 401 …: the server requires a token and FOREMAN_API_TOKEN is not set for the sidebar` rather than a bare
+"unauthorized". The token may be the server's operator token or its restricted seat token
+(`FOREMAN_API_SEAT_TOKEN`); with a seat token the panel's merge, approve-merge and other operator actions
+are refused by the server with `403 role_forbidden`.
+
 The mod only supplies the token. A non-default server address
 (`FOREMAN_API_URL`) must be in the Herdr app's own environment.
 
@@ -373,7 +382,9 @@ notification (`tab: "activity"`).
 
 | Symptom | Likely cause |
 |---|---|
-| `HTTP 401: unauthorized` in the panel | The server has a token and none was found. Check `FOREMAN_API_TOKEN=` in the `.env` named by `ENV_FILE` in `mods/foreman-runs/common.js`. |
+| `HTTP 401 …: the server requires a token and FOREMAN_API_TOKEN is not set for the sidebar` in the panel | The server requires a token (dev does now) and none was found. Set it in the Herdr app's environment, or as `FOREMAN_API_TOKEN=` in the `.env` named by `ENV_FILE` in `mods/foreman-runs/common.js`. |
+| `HTTP 401: unauthorized` in the panel | A token was sent and the server refused it. Check it matches the server's `FOREMAN_API_TOKEN` (or `FOREMAN_API_SEAT_TOKEN`). |
+| `role_forbidden` / `HTTP 403` on a merge or approve action | The token is the server's restricted seat token; those actions need the operator token. |
 | `connection refused` | The server is not running on `FOREMAN_API_URL` (default `127.0.0.1:4766`). |
 | `foreman: command not found` | `foreman` is not on the `PATH` the Herdr app inherits. |
 | No panel | The `foreman` layout is not showing: `herdr-app do layout.switch '{"name":"foreman"}'`. |

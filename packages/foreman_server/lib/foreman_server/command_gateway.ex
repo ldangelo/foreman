@@ -4,7 +4,7 @@ defmodule ForemanServer.CommandGateway do
 
   Two entry points establish the trust boundary:
 
-    * `dispatch_operator/2` — public operator commands. Currently allows
+    * `dispatch_operator/3` — public operator commands. Currently allows
       `project.register`, `project.update`, `project.archive`,
       `project.reactivate`, `project.pause`, `project.resume`,
       `project.repo.add`, `project.repo.remove` (E12; `add` and a `project.update`
@@ -60,6 +60,7 @@ defmodule ForemanServer.CommandGateway do
   alias ForemanServer.Workflow.Approval
   alias ForemanServer.Aggregates.Run
   alias ForemanServer.Workflow.ImplementationContext
+  alias ForemanServer.CommandGateway.Caller
   alias ForemanServer.RunPrMerge
 
   require Logger
@@ -75,6 +76,13 @@ defmodule ForemanServer.CommandGateway do
   # Commands reachable through `POST /api/commands`.
   @command_endpoint_types ~w(project.register project.update project.environment.set project.archive project.reactivate project.pause project.resume project.adopt project.repo.add project.repo.remove task.create task.approve task.retry task.update run.cancel run.pause run.resume run.remove run.reset run.steer merge_approve run.pr.merge thread.resolve thread.reopen coordinator.message coordinator.restart) ++
                             @schedule_operator_types ++ @pr_operator_types
+  # The commands a restricted `:seat` API credential may send through `POST /api/commands`
+  # (see `ForemanServerWeb.Plugs.SeatRoleGate`): create a task, cancel a run, and ask for a PR
+  # fix. Merge, waiving evidence, creating a PR, run/project lifecycle, steering, approvals and
+  # coordinator/thread/schedule commands stay operator-only. Every entry must also be in
+  # `@command_endpoint_types` (a test pins both).
+  @seat_command_types ~w(task.create run.cancel) ++
+                        ForemanServer.Aggregates.Run.PrWatch.fix_types()
   # `inbox.send` is sent only by the MCP tool `foreman_inbox_send` (it has no HTTP route),
   # so it is a gateway command that `POST /api/commands` deliberately does not accept.
   @gateway_only_operator_types ~w(inbox.send)
@@ -94,7 +102,7 @@ defmodule ForemanServer.CommandGateway do
   @type dispatch_result :: {:ok, map() | nil} | {:error, term()} | {:error, term(), term()}
 
   @doc """
-  Every command type `dispatch_operator/2` accepts through the plain operator
+  Every command type `dispatch_operator/3` accepts through the plain operator
   allowlist (the agent tool-call/question decisions are separate, see
   `decision_operator_types/0`). The single source of truth for the allowlist.
   """
@@ -107,6 +115,15 @@ defmodule ForemanServer.CommandGateway do
   """
   @spec command_endpoint_types() :: [String.t()]
   def command_endpoint_types, do: @command_endpoint_types
+
+  @doc """
+  The command types a `:seat` API credential may send through `POST /api/commands`:
+  `task.create`, `run.cancel` and the three PR fix commands. A subset of
+  `command_endpoint_types/0`; everything else (merge, evidence waiver, PR creation, ...) is
+  operator-only.
+  """
+  @spec seat_command_types() :: [String.t()]
+  def seat_command_types, do: @seat_command_types
 
   @doc "The `schedule.*` operator command types (a subset of `command_endpoint_types/0`)."
   @spec schedule_operator_types() :: [String.t()]
@@ -121,7 +138,14 @@ defmodule ForemanServer.CommandGateway do
   def decision_operator_types, do: @approval_operator_types ++ @question_operator_types
 
   @doc """
-  Dispatch a command originating from a public operator path.
+  Dispatch a command originating from a public operator path, on behalf of an explicit
+  `ForemanServer.CommandGateway.Caller`.
+
+  A `:seat` caller is refused with `{:error, {:operator_only, type}}` for every command type
+  outside `seat_command_types/0` (`type` is the value sent, or `nil` when it is not a string),
+  and for a `task.create` that asks to `auto_approve` (the approval it would issue is
+  `{:operator_only, "task.approve"}`). The check runs first: nothing is validated, enriched or
+  dispatched for a refused seat. An `:operator` caller is not restricted.
 
   Required keys: `command_id`, `type`, `payload`.  `aggregate_id` is
   required except for `task.create` in no-id mode (both `aggregate_id`
@@ -132,9 +156,10 @@ defmodule ForemanServer.CommandGateway do
   `{:error, {:invalid_envelope, _}}` so callers can distinguish a
   malformed request from a domain error.
   """
-  @spec dispatch_operator(map(), integer()) :: dispatch_result()
-  def dispatch_operator(command, timeout \\ 5_000) when is_map(command) do
-    with {:ok, normalized} <- normalize_operator_envelope(command),
+  @spec dispatch_operator(map(), Caller.t(), integer()) :: dispatch_result()
+  def dispatch_operator(command, %Caller{} = caller, timeout \\ 5_000) when is_map(command) do
+    with :ok <- authorize_caller(caller, command),
+         {:ok, normalized} <- normalize_operator_envelope(command),
          {:ok, prepared} <- prepare_operator_command(normalized),
          :ok <- validate_aggregate_id(prepared),
          {:ok, enriched} <- enrich_operator_command(prepared),
@@ -144,6 +169,34 @@ defmodule ForemanServer.CommandGateway do
         :not_queued -> dispatch_effected_operator_command(effected, timeout)
       end
     end
+  end
+
+  # The seat scope. The type is read exactly as `normalize_operator_envelope/1` reads it and must
+  # be a binary equal to an allowlist entry (no trimming or case folding).
+  defp authorize_caller(%Caller{role: :operator}, _command), do: :ok
+
+  defp authorize_caller(%Caller{role: :seat}, command) do
+    type = get_value(command, :type) || get_value(command, "type")
+
+    cond do
+      not (is_binary(type) and type in @seat_command_types) ->
+        {:error, {:operator_only, if(is_binary(type), do: type, else: nil)}}
+
+      # `auto_approve` makes `task.create` issue the matching `task.approve`: the approval is
+      # operator-only, so a seat may not ask for it.
+      type == "task.create" and seat_auto_approve?(command) ->
+        {:error, {:operator_only, "task.approve"}}
+
+      true ->
+        :ok
+    end
+  end
+
+  defp seat_auto_approve?(command) do
+    payload = get_value(command, :payload) || get_value(command, "payload")
+
+    is_map(payload) and
+      (truthy?(get_value(payload, :auto_approve)) or truthy?(get_value(payload, "auto_approve")))
   end
 
   defp dispatch_effected_operator_command(effected, timeout) do
@@ -345,7 +398,7 @@ defmodule ForemanServer.CommandGateway do
   (`approval_id`, `approved_at`, `run_id`, `workflow_snapshot`,
   `workflow_name`, `workflow_digest`) the operator path applies via
   `enrich_operator_command/1`, without routing through
-  `dispatch_operator/2` — deliberately scoped to a dedicated function
+  `dispatch_operator/3` — deliberately scoped to a dedicated function
   rather than folded into `dispatch_system/2` itself: some trusted
   system callers (test harnesses seeding state directly, e.g.
   `RunExecutorCommandTest.dispatch_system!/3`) dispatch
@@ -356,7 +409,7 @@ defmodule ForemanServer.CommandGateway do
   outright if `Approval.prepare/2` tries to load a workflow manifest
   the caller's `task_type` was never meant to name. `BeadsWatcher`'s
   TRD-007 auto-approval is the sole caller: it dispatches `task.approve`
-  via this function rather than `dispatch_operator/2` because the
+  via this function rather than `dispatch_operator/3` because the
   watcher is system automation, not an operator (see the watcher's own
   moduledoc and `beads_watcher_pipeline_test.exs`'s
   `operator_calls() == []` assertion), and its payload genuinely has no
@@ -374,7 +427,7 @@ defmodule ForemanServer.CommandGateway do
   @doc """
   Dispatch a `task.retry` command with the operator path's enrichment
   (`enrich_operator_command/1`: the bound run must be terminal, and its evidence is
-  attached to the payload), without the `dispatch_operator/2` allow-list.
+  attached to the payload), without the `dispatch_operator/3` allow-list.
 
   The sole caller is `BeadsWatcher`: when an operator re-opens a bead whose task's
   run failed, the watcher retries the task on the operator's behalf. It is system
@@ -2094,7 +2147,7 @@ defmodule ForemanServer.CommandGateway do
         payload: %{task_id: task_id, approved_by: approved_by}
       }
 
-      dispatch_operator(approve_command, timeout)
+      dispatch_operator(approve_command, Caller.operator(), timeout)
     else
       create_result
     end

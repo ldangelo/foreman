@@ -8,7 +8,7 @@ defmodule ForemanServerWeb.CommandControllerRunSteerTest do
   @endpoint ForemanServerWeb.Endpoint
 
   defmodule CapturingGateway do
-    def dispatch_operator(command) do
+    def dispatch_operator(command, _caller) do
       send(
         Application.fetch_env!(:foreman_server, :command_controller_steer_test_pid),
         {:controller_command, command}

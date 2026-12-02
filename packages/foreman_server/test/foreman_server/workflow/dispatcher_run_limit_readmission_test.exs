@@ -59,20 +59,23 @@ defmodule ForemanServer.Workflow.DispatcherRunLimitReadmissionTest do
     task_id = "task-#{System.unique_integer([:positive])}"
 
     assert {:ok, %{"payload" => %{"run_id" => run_id}}} =
-             CommandGateway.dispatch_operator(%{
-               command_id: "c-#{System.unique_integer([:positive])}",
-               aggregate_id: "task:#{task_id}",
-               type: "task.create",
-               payload: %{
-                 task_id: task_id,
-                 project_id: project,
-                 task_type: "implement",
-                 title: "t",
-                 prompt: "p",
-                 provider_tracked: false,
-                 auto_approve: true
-               }
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 command_id: "c-#{System.unique_integer([:positive])}",
+                 aggregate_id: "task:#{task_id}",
+                 type: "task.create",
+                 payload: %{
+                   task_id: task_id,
+                   project_id: project,
+                   task_type: "implement",
+                   title: "t",
+                   prompt: "p",
+                   provider_tracked: false,
+                   auto_approve: true
+                 }
+               },
+               CommandGateway.Caller.operator()
+             )
 
     {task_id, run_id}
   end
@@ -99,12 +102,15 @@ defmodule ForemanServer.Workflow.DispatcherRunLimitReadmissionTest do
 
   defp cancel!(run_id) do
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        type: "run.cancel",
-        aggregate_id: "run:#{run_id}",
-        command_id: "cancel-#{System.unique_integer([:positive])}",
-        payload: %{run_id: run_id}
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: "run.cancel",
+          aggregate_id: "run:#{run_id}",
+          command_id: "cancel-#{System.unique_integer([:positive])}",
+          payload: %{run_id: run_id}
+        },
+        CommandGateway.Caller.operator()
+      )
   end
 
   defp remove_waiter!(project, run_id) do
@@ -279,21 +285,27 @@ defmodule ForemanServer.Workflow.DispatcherRunLimitReadmissionTest do
 
   defp update_project!(project, settings) do
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        type: "project.update",
-        aggregate_id: "project:#{project}",
-        command_id: "u-#{System.unique_integer([:positive])}",
-        payload: Map.merge(%{project_id: project}, settings)
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: "project.update",
+          aggregate_id: "project:#{project}",
+          command_id: "u-#{System.unique_integer([:positive])}",
+          payload: Map.merge(%{project_id: project}, settings)
+        },
+        CommandGateway.Caller.operator()
+      )
   end
 
   defp raise_limit!(project, n) do
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        type: "project.update",
-        aggregate_id: "project:#{project}",
-        command_id: "u-#{System.unique_integer([:positive])}",
-        payload: %{project_id: project, max_concurrent_runs: n}
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: "project.update",
+          aggregate_id: "project:#{project}",
+          command_id: "u-#{System.unique_integer([:positive])}",
+          payload: %{project_id: project, max_concurrent_runs: n}
+        },
+        CommandGateway.Caller.operator()
+      )
   end
 end

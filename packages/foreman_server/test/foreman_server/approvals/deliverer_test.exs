@@ -108,12 +108,15 @@ defmodule ForemanServer.Approvals.DelivererTest do
 
   defp decide!(type, run_id, id) do
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        type: type,
-        command_id: "op:#{type}:#{run_id}:#{id}",
-        aggregate_id: ToolCall.stream_id(run_id, id),
-        payload: %{run_id: run_id, tool_call_id: id}
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: type,
+          command_id: "op:#{type}:#{run_id}:#{id}",
+          aggregate_id: ToolCall.stream_id(run_id, id),
+          payload: %{run_id: run_id, tool_call_id: id}
+        },
+        CommandGateway.Caller.operator()
+      )
   end
 
   defp field(data, key) do

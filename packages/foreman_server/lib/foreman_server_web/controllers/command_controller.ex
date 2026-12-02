@@ -17,7 +17,10 @@ defmodule ForemanServerWeb.CommandController do
 
   use ForemanServerWeb, :controller
 
+  require Logger
+
   alias ForemanServer.Aggregate.Actor
+  alias ForemanServer.CommandGateway.Caller
   alias ForemanServer.CommandGateway
   alias ForemanServer.CommandTimeout
 
@@ -33,11 +36,20 @@ defmodule ForemanServerWeb.CommandController do
                                        "(payload key acknowledge_gate_off: true)"
 
   def create(conn, params) do
+    # The role `BearerAuth` resolved. An absent or unknown role is refused here: there is no
+    # default caller, so a pipeline that skipped authentication cannot act as the operator.
+    case Caller.from_role(conn.assigns[:api_role]) do
+      {:ok, caller} -> create_as(conn, params, caller)
+      :error -> role_forbidden(conn, nil, params["type"])
+    end
+  end
+
+  defp create_as(conn, params, caller) do
     envelope = build_envelope(params)
 
     case envelope do
       {:ok, command} ->
-        case dispatch_operator(command) do
+        case dispatch_operator(command, caller) do
           {:ok, result} ->
             conn
             |> put_status(:created)
@@ -47,6 +59,10 @@ defmodule ForemanServerWeb.CommandController do
             conn
             |> put_status(:forbidden)
             |> json(%{error: "command_not_allowed", type: type})
+
+          # The gateway's seat scope (`CommandGateway.dispatch_operator/3`): nothing was dispatched.
+          {:error, {:operator_only, type}} ->
+            role_forbidden(conn, caller.role, type)
 
           {:error, {:invalid_envelope, reason}} ->
             conn
@@ -99,12 +115,48 @@ defmodule ForemanServerWeb.CommandController do
     end
   end
 
-  defp dispatch_operator(command) do
-    case command_gateway_module() do
-      @default_command_gateway_module -> CommandGateway.dispatch_operator(command)
-      module -> module.dispatch_operator(command)
-    end
+  defp role_forbidden(conn, role, type) do
+    conn
+    |> put_status(:forbidden)
+    |> json(%{
+      error: "role_forbidden",
+      role: if(is_atom(role) and not is_nil(role), do: Atom.to_string(role), else: nil),
+      type: if(is_binary(type), do: type, else: nil)
+    })
   end
+
+  defp dispatch_operator(command, caller) do
+    result =
+      case command_gateway_module() do
+        @default_command_gateway_module -> CommandGateway.dispatch_operator(command, caller)
+        module -> module.dispatch_operator(command, caller)
+      end
+
+    audit_seat_command(caller, command, result)
+    result
+  end
+
+  # A seat credential is shared (no per-seat identity) and no event records who issued a
+  # command, so every command a seat sends leaves one log line: type, ids and outcome, never
+  # the payload (it can carry prompts). Values are `inspect`ed: they are client-supplied.
+  defp audit_seat_command(%Caller{role: :seat}, command, result) do
+    Logger.info(fn ->
+      "api seat command " <>
+        inspect(%{
+          type: Map.get(command, :type),
+          command_id: Map.get(command, :command_id),
+          aggregate_id: Map.get(command, :aggregate_id),
+          outcome: seat_outcome(result)
+        })
+    end)
+  end
+
+  defp audit_seat_command(%Caller{}, _command, _result), do: :ok
+
+  defp seat_outcome({:ok, _result}), do: :accepted
+  defp seat_outcome({:error, {:operator_only, _type}}), do: :refused
+  defp seat_outcome({:error, %CommandTimeout{}}), do: :timeout
+  defp seat_outcome(_error), do: :rejected
 
   defp command_gateway_module do
     Application.get_env(:foreman_server, :command_gateway_module, @default_command_gateway_module)

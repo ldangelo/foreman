@@ -321,12 +321,15 @@ defmodule ForemanServer.Projects.AdoptionProjectionTest do
     register!(old, old_repo)
 
     assert {:ok, _} =
-             CommandGateway.dispatch_operator(%{
-               command_id: "archive-#{old}",
-               aggregate_id: "project:" <> old,
-               type: "project.archive",
-               payload: %{project_id: old}
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 command_id: "archive-#{old}",
+                 aggregate_id: "project:" <> old,
+                 type: "project.archive",
+                 payload: %{project_id: old}
+               },
+               CommandGateway.Caller.operator()
+             )
 
     seed_run!(%{project: ctx.a, run: ctx.run, task: ctx.task, repo: old_repo, terminal?: true})
 
@@ -600,12 +603,15 @@ defmodule ForemanServer.Projects.AdoptionProjectionTest do
 
     test "a paused target creates no thread", ctx do
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "pause-#{ctx.b}",
-                 aggregate_id: "project:" <> ctx.b,
-                 type: "project.pause",
-                 payload: %{project_id: ctx.b, reason: "freeze"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "pause-#{ctx.b}",
+                   aggregate_id: "project:" <> ctx.b,
+                   type: "project.pause",
+                   payload: %{project_id: ctx.b, reason: "freeze"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert {:error, {:project_paused, paused}} =
                AdoptionService.continue("run", ctx.run, ctx.b, "go")
@@ -616,12 +622,15 @@ defmodule ForemanServer.Projects.AdoptionProjectionTest do
 
     test "an archived target creates no thread", ctx do
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "archive-#{ctx.b}",
-                 aggregate_id: "project:" <> ctx.b,
-                 type: "project.archive",
-                 payload: %{project_id: ctx.b}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "archive-#{ctx.b}",
+                   aggregate_id: "project:" <> ctx.b,
+                   type: "project.archive",
+                   payload: %{project_id: ctx.b}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert {:error, {:project_archived, archived}} =
                AdoptionService.continue("run", ctx.run, ctx.b, "go")

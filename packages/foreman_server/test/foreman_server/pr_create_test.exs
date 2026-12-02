@@ -481,7 +481,11 @@ defmodule ForemanServer.PrCreateTest do
     test "opens, records PrCreated, starts the watch - and never merges", %{pr_url: pr_url} do
       t = thread!()
 
-      assert {:ok, _spec} = CommandGateway.dispatch_operator(create_command(t.run_id))
+      assert {:ok, _spec} =
+               CommandGateway.dispatch_operator(
+                 create_command(t.run_id),
+                 CommandGateway.Caller.operator()
+               )
 
       types = Support.run_event_types(t.run_id)
       assert "PrCreated" in types
@@ -508,7 +512,11 @@ defmodule ForemanServer.PrCreateTest do
         project_id: "someone-elses-project"
       }
 
-      assert {:ok, _} = CommandGateway.dispatch_operator(create_command(t.run_id, forged))
+      assert {:ok, _} =
+               CommandGateway.dispatch_operator(
+                 create_command(t.run_id, forged),
+                 CommandGateway.Caller.operator()
+               )
 
       created = t.run_id |> Support.run_events() |> Enum.find(&(&1.event_type == "PrCreated"))
       assert created.data.pr_url == pr_url
@@ -519,11 +527,20 @@ defmodule ForemanServer.PrCreateTest do
 
     test "repeating the command is refused and opens no second PR", %{pr_url: pr_url} do
       t = thread!()
-      assert {:ok, _} = CommandGateway.dispatch_operator(create_command(t.run_id))
+
+      assert {:ok, _} =
+               CommandGateway.dispatch_operator(
+                 create_command(t.run_id),
+                 CommandGateway.Caller.operator()
+               )
+
       drain_ran()
 
       assert {:error, {:pr_already_associated, ^pr_url}} =
-               CommandGateway.dispatch_operator(create_command(t.run_id))
+               CommandGateway.dispatch_operator(
+                 create_command(t.run_id),
+                 CommandGateway.Caller.operator()
+               )
 
       assert ran_all("gh") == []
       assert Enum.count(Support.run_event_types(t.run_id), &(&1 == "PrCreated")) == 1
@@ -537,7 +554,11 @@ defmodule ForemanServer.PrCreateTest do
       refute "PrCreated" in Support.run_event_types(t.run_id)
       drain_ran()
 
-      assert {:ok, _} = CommandGateway.dispatch_operator(create_command(t.run_id))
+      assert {:ok, _} =
+               CommandGateway.dispatch_operator(
+                 create_command(t.run_id),
+                 CommandGateway.Caller.operator()
+               )
 
       assert Enum.count(Support.run_event_types(t.run_id), &(&1 == "PrCreated")) == 1
       created = t.run_id |> Support.run_events() |> Enum.find(&(&1.event_type == "PrCreated"))
@@ -545,7 +566,10 @@ defmodule ForemanServer.PrCreateTest do
       assert ran("gh") == []
 
       assert {:error, {:pr_already_associated, ^pr_url}} =
-               CommandGateway.dispatch_operator(create_command(t.run_id))
+               CommandGateway.dispatch_operator(
+                 create_command(t.run_id),
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "a PrCreated append that fails is retryable: the open PR is resumed, never refused",
@@ -562,13 +586,21 @@ defmodule ForemanServer.PrCreateTest do
       quarantine!(stream)
 
       assert {:error, :projection_recovery_failed} =
-               CommandGateway.dispatch_operator(create_command(t.run_id))
+               CommandGateway.dispatch_operator(
+                 create_command(t.run_id),
+                 CommandGateway.Caller.operator()
+               )
 
       refute "PrCreated" in Support.run_event_types(t.run_id)
       assert {:ok, %{pr_url: ^pr_url}} = ProjectionStore.pr_association(t.run_id)
 
       release!(stream)
-      assert {:ok, _} = CommandGateway.dispatch_operator(create_command(t.run_id))
+
+      assert {:ok, _} =
+               CommandGateway.dispatch_operator(
+                 create_command(t.run_id),
+                 CommandGateway.Caller.operator()
+               )
 
       assert [%{data: %{pr_url: ^pr_url}}] =
                t.run_id |> Support.run_events() |> Enum.filter(&(&1.event_type == "PrCreated"))
@@ -578,13 +610,21 @@ defmodule ForemanServer.PrCreateTest do
       assert ran("git", &(hd(&1) == "push")) == []
 
       assert {:error, {:pr_already_associated, ^pr_url}} =
-               CommandGateway.dispatch_operator(create_command(t.run_id))
+               CommandGateway.dispatch_operator(
+                 create_command(t.run_id),
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "the PrCreated command id is derived from the run and the PR, so a replay appends nothing",
          %{pr_url: pr_url} do
       t = thread!()
-      assert {:ok, _} = CommandGateway.dispatch_operator(create_command(t.run_id))
+
+      assert {:ok, _} =
+               CommandGateway.dispatch_operator(
+                 create_command(t.run_id),
+                 CommandGateway.Caller.operator()
+               )
 
       assert [%{data: data}] =
                t.run_id |> Support.run_events() |> Enum.filter(&(&1.event_type == "PrCreated"))
@@ -614,12 +654,18 @@ defmodule ForemanServer.PrCreateTest do
       script!(script, :ahead, "0\n")
 
       assert {:error, :no_commits_to_propose} =
-               CommandGateway.dispatch_operator(create_command(t.run_id))
+               CommandGateway.dispatch_operator(
+                 create_command(t.run_id),
+                 CommandGateway.Caller.operator()
+               )
 
       refute "PrCreated" in Support.run_event_types(t.run_id)
 
       assert {:error, {:run_not_found, "run-ghost"}} =
-               CommandGateway.dispatch_operator(create_command("run-ghost"))
+               CommandGateway.dispatch_operator(
+                 create_command("run-ghost"),
+                 CommandGateway.Caller.operator()
+               )
     end
   end
 
@@ -628,7 +674,11 @@ defmodule ForemanServer.PrCreateTest do
          %{pr_url: pr_url} do
       t = thread!()
 
-      assert {:ok, _spec} = CommandGateway.dispatch_operator(create_command(t.run_id))
+      assert {:ok, _spec} =
+               CommandGateway.dispatch_operator(
+                 create_command(t.run_id),
+                 CommandGateway.Caller.operator()
+               )
 
       assert [ready] =
                t.run_id |> Support.run_events() |> Enum.filter(&(&1.event_type == "PrReady"))
@@ -657,7 +707,12 @@ defmodule ForemanServer.PrCreateTest do
     test "the operator can approve and merge the PR it opened, pinned to its head",
          %{pr_url: pr_url} do
       t = thread!()
-      assert {:ok, _} = CommandGateway.dispatch_operator(create_command(t.run_id))
+
+      assert {:ok, _} =
+               CommandGateway.dispatch_operator(
+                 create_command(t.run_id),
+                 CommandGateway.Caller.operator()
+               )
 
       # `merge_approve` must name the head the operator reviewed (foreman-ehxy6): the head the
       # PR's own PrReady recorded, which the server then reads back from GitHub before approving.
@@ -691,29 +746,35 @@ defmodule ForemanServer.PrCreateTest do
       end)
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "approve-#{t.run_id}",
-                 type: "merge_approve",
-                 aggregate_id: "run:#{t.run_id}",
-                 payload: %{
-                   run_id: t.run_id,
-                   approver: "leo",
-                   approver_identity: "github:ldangelo",
-                   acknowledge_gate_off: true,
-                   head_sha: approved_head
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "approve-#{t.run_id}",
+                   type: "merge_approve",
+                   aggregate_id: "run:#{t.run_id}",
+                   payload: %{
+                     run_id: t.run_id,
+                     approver: "leo",
+                     approver_identity: "github:ldangelo",
+                     acknowledge_gate_off: true,
+                     head_sha: approved_head
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       # the approval was checked against the live PR head, not trusted
       assert_received {:merge_gh, ["pr", "view" | _]}
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "merge-#{t.run_id}",
-                 type: "run.pr.merge",
-                 aggregate_id: "run:#{t.run_id}",
-                 payload: %{run_id: t.run_id}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "merge-#{t.run_id}",
+                   type: "run.pr.merge",
+                   aggregate_id: "run:#{t.run_id}",
+                   payload: %{run_id: t.run_id}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert_received {:merge_gh,
                        ["pr", "merge", ^pr_url, "--squash", "--match-head-commit", ^approved_head]}
@@ -729,7 +790,10 @@ defmodule ForemanServer.PrCreateTest do
       assert {:error,
               {:pr_ready_signal_failed,
                {:head_read_failed, {:gh_failed, 1, "GraphQL: Could not resolve to a PullRequest"}}}} =
-               CommandGateway.dispatch_operator(create_command(t.run_id))
+               CommandGateway.dispatch_operator(
+                 create_command(t.run_id),
+                 CommandGateway.Caller.operator()
+               )
 
       # the PR is open and associated, but neither the gate nor PrCreated was recorded
       assert {:ok, _} = ProjectionStore.pr_association(t.run_id)
@@ -739,7 +803,11 @@ defmodule ForemanServer.PrCreateTest do
       script!(script, :view, PrReadyGithub.view_reply(@head_sha))
       drain_ran()
 
-      assert {:ok, _} = CommandGateway.dispatch_operator(create_command(t.run_id))
+      assert {:ok, _} =
+               CommandGateway.dispatch_operator(
+                 create_command(t.run_id),
+                 CommandGateway.Caller.operator()
+               )
 
       types = Support.run_event_types(t.run_id)
       assert Enum.count(types, &(&1 == "PrReady")) == 1
@@ -763,7 +831,11 @@ defmodule ForemanServer.PrCreateTest do
       refute @github_head == @head_sha
       script!(script, :view, PrReadyGithub.view_reply(@github_head))
 
-      assert {:ok, _spec} = CommandGateway.dispatch_operator(create_command(t.run_id))
+      assert {:ok, _spec} =
+               CommandGateway.dispatch_operator(
+                 create_command(t.run_id),
+                 CommandGateway.Caller.operator()
+               )
 
       assert [ready] =
                t.run_id |> Support.run_events() |> Enum.filter(&(&1.event_type == "PrReady"))
@@ -1008,7 +1080,12 @@ defmodule ForemanServer.PrCreateTest do
     end
 
     # The operator's Create PR, as the dashboard button sends it.
-    defp create_pr(t), do: CommandGateway.dispatch_operator(create_command(t.run_id))
+    defp create_pr(t),
+      do:
+        CommandGateway.dispatch_operator(
+          create_command(t.run_id),
+          CommandGateway.Caller.operator()
+        )
 
     defp created_url(t) do
       [created] = t.run_id |> Support.run_events() |> Enum.filter(&(&1.event_type == "PrCreated"))

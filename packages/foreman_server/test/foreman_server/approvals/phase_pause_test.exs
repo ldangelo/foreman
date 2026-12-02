@@ -73,12 +73,15 @@ defmodule ForemanServer.Approvals.PhasePauseTest do
     await("ToolCallRequested", run_id)
 
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        type: "tool.approve",
-        command_id: "op:approve:#{run_id}",
-        aggregate_id: ToolCall.stream_id(run_id, "perm-1-Write-1"),
-        payload: %{run_id: run_id, tool_call_id: "perm-1-Write-1"}
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: "tool.approve",
+          command_id: "op:approve:#{run_id}",
+          aggregate_id: ToolCall.stream_id(run_id, "perm-1-Write-1"),
+          payload: %{run_id: run_id, tool_call_id: "perm-1-Write-1"}
+        },
+        CommandGateway.Caller.operator()
+      )
 
     await("ToolCallApproved", run_id)
 
@@ -110,12 +113,15 @@ defmodule ForemanServer.Approvals.PhasePauseTest do
       )
 
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        type: "tool.deny",
-        command_id: "op:deny:#{run_id}",
-        aggregate_id: ToolCall.stream_id(run_id, "inflight-toolu_1"),
-        payload: %{run_id: run_id, tool_call_id: "inflight-toolu_1"}
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: "tool.deny",
+          command_id: "op:deny:#{run_id}",
+          aggregate_id: ToolCall.stream_id(run_id, "inflight-toolu_1"),
+          payload: %{run_id: run_id, tool_call_id: "inflight-toolu_1"}
+        },
+        CommandGateway.Caller.operator()
+      )
 
     await("ToolCallDenied", run_id)
 

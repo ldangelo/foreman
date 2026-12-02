@@ -63,12 +63,19 @@ defmodule ForemanServer.TaskProviders.BeadsWatcherRetryTest do
     bead_id = "watcher-retry-bead-#{suffix}"
 
     assert {:ok, _} =
-             CommandGateway.dispatch_operator(%{
-               command_id: "register-#{project_id}",
-               aggregate_id: "project:#{project_id}",
-               type: "project.register",
-               payload: %{project_id: project_id, name: "Watcher retry", path: System.tmp_dir!()}
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 command_id: "register-#{project_id}",
+                 aggregate_id: "project:#{project_id}",
+                 type: "project.register",
+                 payload: %{
+                   project_id: project_id,
+                   name: "Watcher retry",
+                   path: System.tmp_dir!()
+                 }
+               },
+               CommandGateway.Caller.operator()
+             )
 
     %{
       project_id: project_id,
@@ -112,12 +119,15 @@ defmodule ForemanServer.TaskProviders.BeadsWatcherRetryTest do
 
     # The operator retries: the task is `open` again with no run bound.
     assert {:ok, _} =
-             CommandGateway.dispatch_operator(%{
-               command_id: "retry-#{task_id}",
-               aggregate_id: "task:#{task_id}",
-               type: "task.retry",
-               payload: %{task_id: task_id, reason: "operator retry"}
-             })
+             CommandGateway.dispatch_operator(
+               %{
+                 command_id: "retry-#{task_id}",
+                 aggregate_id: "task:#{task_id}",
+                 type: "task.retry",
+                 payload: %{task_id: task_id, reason: "operator retry"}
+               },
+               CommandGateway.Caller.operator()
+             )
 
     assert %{status: "open", run_id: nil, approval_id: nil} =
              ProjectionStore.task_projection(task_id)

@@ -35,211 +35,274 @@ defmodule ForemanServer.CommandGatewayTest do
   describe "envelope validation" do
     test "rejects command without command_id" do
       assert {:error, {:invalid_envelope, :missing_command_id}} =
-               CommandGateway.dispatch_operator(%{
-                 aggregate_id: "task:abc",
-                 type: "task.create",
-                 payload: %{task_id: "abc"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   aggregate_id: "task:abc",
+                   type: "task.create",
+                   payload: %{task_id: "abc"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "rejects command without aggregate_id" do
       assert {:error, {:invalid_envelope, :missing_aggregate_id}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 type: "task.create",
-                 payload: %{task_id: "abc"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   type: "task.create",
+                   payload: %{task_id: "abc"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "rejects command without type" do
       assert {:error, {:invalid_envelope, :missing_type}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 aggregate_id: "task:abc",
-                 payload: %{task_id: "abc"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   aggregate_id: "task:abc",
+                   payload: %{task_id: "abc"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "rejects non-allowed operator type" do
       assert {:error, {:command_not_allowed, "task.delete"}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 aggregate_id: "task:abc",
-                 type: "task.delete",
-                 payload: %{task_id: "abc"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   aggregate_id: "task:abc",
+                   type: "task.delete",
+                   payload: %{task_id: "abc"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
   end
 
   describe "aggregate_id contract" do
     test "project.register requires prefixed aggregate_id matching project_id" do
       assert {:error, {:invalid_envelope, :aggregate_id_mismatch}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 aggregate_id: "abc",
-                 type: "project.register",
-                 payload: %{project_id: "abc", path: "/tmp/p"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   aggregate_id: "abc",
+                   type: "project.register",
+                   payload: %{project_id: "abc", path: "/tmp/p"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "task.create requires task:<id> aggregate_id matching task_id" do
       assert {:error, {:invalid_envelope, :aggregate_id_mismatch}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 aggregate_id: "task:wrong",
-                 type: "task.create",
-                 payload: %{task_id: "abc", project_id: "p1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   aggregate_id: "task:wrong",
+                   type: "task.create",
+                   payload: %{task_id: "abc", project_id: "p1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert {:error, {:invalid_envelope, :aggregate_id_mismatch}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 aggregate_id: "abc",
-                 type: "task.create",
-                 payload: %{task_id: "abc", project_id: "p1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   aggregate_id: "abc",
+                   type: "task.create",
+                   payload: %{task_id: "abc", project_id: "p1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "task.approve requires task:<id> aggregate_id matching task_id" do
       assert {:error, {:invalid_envelope, :aggregate_id_mismatch}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 aggregate_id: "task:wrong",
-                 type: "task.approve",
-                 payload: %{task_id: "abc", approved_by: "alice"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   aggregate_id: "task:wrong",
+                   type: "task.approve",
+                   payload: %{task_id: "abc", approved_by: "alice"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "rejects numeric and non-binary entity IDs without crashing" do
       assert {:error, {:invalid_envelope, :missing_project_id}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 aggregate_id: "project:123",
-                 type: "project.register",
-                 payload: %{project_id: 123, path: "/tmp/p"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   aggregate_id: "project:123",
+                   type: "project.register",
+                   payload: %{project_id: 123, path: "/tmp/p"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert {:error, {:invalid_envelope, :missing_task_id}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 aggregate_id: "task:abc",
-                 type: "task.create",
-                 payload: %{task_id: ["nested"], project_id: "p1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   aggregate_id: "task:abc",
+                   type: "task.create",
+                   payload: %{task_id: ["nested"], project_id: "p1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       # aggregate_id itself must be a binary - non-binary aggregate_id is
       # caught at the envelope-shape layer (missing_aggregate_id).
       assert {:error, {:invalid_envelope, :missing_aggregate_id}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 aggregate_id: :not_a_string,
-                 type: "task.create",
-                 payload: %{task_id: "abc", project_id: "p1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   aggregate_id: :not_a_string,
+                   type: "task.create",
+                   payload: %{task_id: "abc", project_id: "p1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert {:error, {:invalid_envelope, :missing_task_id}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 aggregate_id: "task:abc",
-                 type: "task.approve",
-                 payload: %{task_id: nil, approved_by: "alice"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   aggregate_id: "task:abc",
+                   type: "task.approve",
+                   payload: %{task_id: nil, approved_by: "alice"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
   end
 
   describe "project lifecycle validation" do
     test "project.register rejects missing project_id" do
       assert {:error, {:invalid_envelope, :missing_project_id}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 aggregate_id: "project:abc",
-                 type: "project.register",
-                 payload: %{path: "/tmp/p"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   aggregate_id: "project:abc",
+                   type: "project.register",
+                   payload: %{path: "/tmp/p"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "project.update rejects missing project_id" do
       assert {:error, {:invalid_envelope, :missing_project_id}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-update-1",
-                 aggregate_id: "project:abc",
-                 type: "project.update",
-                 payload: %{path: "/tmp/p"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-update-1",
+                   aggregate_id: "project:abc",
+                   type: "project.update",
+                   payload: %{path: "/tmp/p"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "project.archive rejects missing project_id" do
       assert {:error, {:invalid_envelope, :missing_project_id}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-archive-1",
-                 aggregate_id: "project:abc",
-                 type: "project.archive",
-                 payload: %{}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-archive-1",
+                   aggregate_id: "project:abc",
+                   type: "project.archive",
+                   payload: %{}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
   end
 
   describe "task.create validation" do
     test "rejects missing project_id when task_id present" do
       assert {:error, {:invalid_envelope, :missing_project_id}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 aggregate_id: "task:abc",
-                 type: "task.create",
-                 payload: %{task_id: "abc"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   aggregate_id: "task:abc",
+                   type: "task.create",
+                   payload: %{task_id: "abc"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
   end
 
   describe "run.cancel validation" do
     test "rejects missing run_id" do
       assert {:error, {:invalid_envelope, :missing_run_id}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 aggregate_id: "run:abc",
-                 type: "run.cancel",
-                 payload: %{}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   aggregate_id: "run:abc",
+                   type: "run.cancel",
+                   payload: %{}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "rejects empty run_id" do
       assert {:error, {:invalid_envelope, :missing_run_id}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 aggregate_id: "run:abc",
-                 type: "run.cancel",
-                 payload: %{run_id: ""}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   aggregate_id: "run:abc",
+                   type: "run.cancel",
+                   payload: %{run_id: ""}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "rejects non-binary run_id" do
       assert {:error, {:invalid_envelope, :missing_run_id}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 aggregate_id: "run:abc",
-                 type: "run.cancel",
-                 payload: %{run_id: 123}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   aggregate_id: "run:abc",
+                   type: "run.cancel",
+                   payload: %{run_id: 123}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "rejects mismatched aggregate_id" do
       assert {:error, {:invalid_envelope, :aggregate_id_mismatch}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 aggregate_id: "run:wrong",
-                 type: "run.cancel",
-                 payload: %{run_id: "abc"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   aggregate_id: "run:wrong",
+                   type: "run.cancel",
+                   payload: %{run_id: "abc"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "rejects non-prefixed aggregate_id" do
       assert {:error, {:invalid_envelope, :aggregate_id_mismatch}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 aggregate_id: "abc",
-                 type: "run.cancel",
-                 payload: %{run_id: "abc"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   aggregate_id: "abc",
+                   type: "run.cancel",
+                   payload: %{run_id: "abc"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "accepts well-formed run.cancel and surfaces aggregate-layer error" do
@@ -248,12 +311,15 @@ defmodule ForemanServer.CommandGatewayTest do
       # confirms envelope validation succeeds and the failure is NOT an
       # envelope error.
       result =
-        CommandGateway.dispatch_operator(%{
-          command_id: "cid-1",
-          aggregate_id: "run:run-no-such",
-          type: "run.cancel",
-          payload: %{run_id: "run-no-such", reason: "test"}
-        })
+        CommandGateway.dispatch_operator(
+          %{
+            command_id: "cid-1",
+            aggregate_id: "run:run-no-such",
+            type: "run.cancel",
+            payload: %{run_id: "run-no-such", reason: "test"}
+          },
+          CommandGateway.Caller.operator()
+        )
 
       refute match?({:error, {:invalid_envelope, _}}, result)
       refute match?({:error, {:command_not_allowed, _}}, result)
@@ -263,32 +329,41 @@ defmodule ForemanServer.CommandGatewayTest do
   describe "task.approve validation" do
     test "rejects missing task_id" do
       assert {:error, {:invalid_envelope, :missing_task_id}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 aggregate_id: "task:abc",
-                 type: "task.approve",
-                 payload: %{}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   aggregate_id: "task:abc",
+                   type: "task.approve",
+                   payload: %{}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "rejects mismatched aggregate_id" do
       assert {:error, {:invalid_envelope, :aggregate_id_mismatch}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 aggregate_id: "task:wrong",
-                 type: "task.approve",
-                 payload: %{task_id: "abc"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   aggregate_id: "task:wrong",
+                   type: "task.approve",
+                   payload: %{task_id: "abc"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "rejects nonexistent task when payload is well-formed" do
       assert {:error, {:task_not_found, "missing-task"}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 aggregate_id: "task:missing-task",
-                 type: "task.approve",
-                 payload: %{task_id: "missing-task"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   aggregate_id: "task:missing-task",
+                   type: "task.approve",
+                   payload: %{task_id: "missing-task"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
   end
 
@@ -341,19 +416,22 @@ defmodule ForemanServer.CommandGatewayTest do
       project_id = unique_id("project")
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("command"),
-                 aggregate_id: "project:#{project_id}",
-                 type: "project.register",
-                 payload: %{
-                   project_id: project_id,
-                   path: System.tmp_dir!(),
-                   task_provider: %{
-                     provider: :beads,
-                     config: %{"database_path" => "/tmp/cg-noid-#{project_id}.db"}
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("command"),
+                   aggregate_id: "project:#{project_id}",
+                   type: "project.register",
+                   payload: %{
+                     project_id: project_id,
+                     path: System.tmp_dir!(),
+                     task_provider: %{
+                       provider: :beads,
+                       config: %{"database_path" => "/tmp/cg-noid-#{project_id}.db"}
+                     }
                    }
-                 }
-               })
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       :ok =
         TaskProviderRegistry.register_for_project(
@@ -399,18 +477,21 @@ defmodule ForemanServer.CommandGatewayTest do
       end)
 
       assert {:ok, event_spec} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("command"),
-                 # No aggregate_id → no-id branch in prepare_operator_command
-                 type: "task.create",
-                 payload: %{
-                   project_id: project_id,
-                   title: "no-id task",
-                   # validate_create_attrs requires priority (0..4 int) and task_type
-                   priority: 2,
-                   task_type: "task"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("command"),
+                   # No aggregate_id → no-id branch in prepare_operator_command
+                   type: "task.create",
+                   payload: %{
+                     project_id: project_id,
+                     title: "no-id task",
+                     # validate_create_attrs requires priority (0..4 int) and task_type
+                     priority: 2,
+                     task_type: "task"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       # The aggregate_id is set to "task:<bead_id>" by prepare_operator_command
       assert event_spec["stream_id"] == "task:#{bead_id}"
@@ -424,43 +505,52 @@ defmodule ForemanServer.CommandGatewayTest do
     test "client-supplied external_id is rejected in no-id branch",
          %{project_id: project_id} do
       assert {:error, :external_id_not_allowed_via_operator} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("command"),
-                 type: "task.create",
-                 payload: %{
-                   project_id: project_id,
-                   title: "no-id task",
-                   external_id: "user-provided-id"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("command"),
+                   type: "task.create",
+                   payload: %{
+                     project_id: project_id,
+                     title: "no-id task",
+                     external_id: "user-provided-id"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "client-supplied task_id is rejected in no-id branch",
          %{project_id: project_id} do
       assert {:error, {:invalid_envelope, :missing_aggregate_id}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("command"),
-                 type: "task.create",
-                 payload: %{
-                   project_id: project_id,
-                   title: "no-id task",
-                   task_id: "client-task-id"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("command"),
+                   type: "task.create",
+                   payload: %{
+                     project_id: project_id,
+                     title: "no-id task",
+                     task_id: "client-task-id"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "client-supplied task_id (string key) is rejected in no-id branch",
          %{project_id: project_id} do
       assert {:error, {:invalid_envelope, :missing_aggregate_id}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("command"),
-                 type: "task.create",
-                 payload: %{
-                   :project_id => project_id,
-                   :title => "no-id task",
-                   "task_id" => "client-task-id"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("command"),
+                   type: "task.create",
+                   payload: %{
+                     :project_id => project_id,
+                     :title => "no-id task",
+                     "task_id" => "client-task-id"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
   end
 
@@ -587,19 +677,22 @@ defmodule ForemanServer.CommandGatewayTest do
       task_id = unique_id("task")
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("command"),
-                 aggregate_id: "project:#{project_id}",
-                 type: "project.register",
-                 payload: %{
-                   project_id: project_id,
-                   path: project_root,
-                   task_provider: %{
-                     provider: :beads,
-                     config: %{"database_path" => "/tmp/cg-ic-#{suffix}.db"}
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("command"),
+                   aggregate_id: "project:#{project_id}",
+                   type: "project.register",
+                   payload: %{
+                     project_id: project_id,
+                     path: project_root,
+                     task_provider: %{
+                       provider: :beads,
+                       config: %{"database_path" => "/tmp/cg-ic-#{suffix}.db"}
+                     }
                    }
-                 }
-               })
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       :ok =
         TaskProviderRegistry.register_for_project(
@@ -631,30 +724,36 @@ defmodule ForemanServer.CommandGatewayTest do
     test "implement-trd task freezes workflow_snapshot.implementation with the five required fields",
          %{project_id: project_id, task_id: task_id, trd_path: trd_path} do
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("command"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   task_type: "task",
-                   workflow_type: "implement-trd",
-                   trd_path: trd_path,
-                   priority: 2,
-                   title: "implement"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("command"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     task_type: "task",
+                     workflow_type: "implement-trd",
+                     trd_path: trd_path,
+                     priority: 2,
+                     title: "implement"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       command_id = unique_id("approval")
 
       assert {:ok, %{"payload" => payload}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: command_id,
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{task_id: task_id, approved_by: "operator-1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: command_id,
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{task_id: task_id, approved_by: "operator-1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       # The advisory fix: the projected workflow_type wins over the
       # projected task_type so the right manifest is loaded.
@@ -696,12 +795,15 @@ defmodule ForemanServer.CommandGatewayTest do
                })
 
       assert {:ok, %{"payload" => payload}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("approval"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{task_id: task_id, approved_by: "operator-1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("approval"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{task_id: task_id, approved_by: "operator-1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert payload["workflow_snapshot"]["workflow_name"] == "implement-trd-beads"
 
@@ -720,29 +822,35 @@ defmodule ForemanServer.CommandGatewayTest do
       # of what the operator supplies, making external_id unconditionally
       # non-nil and this scenario unreachable.
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("command"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   task_type: "task",
-                   workflow_type: "implement-trd-beads",
-                   trd_path: trd_path,
-                   priority: 2,
-                   title: "implement",
-                   provider_tracked: false
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("command"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     task_type: "task",
+                     workflow_type: "implement-trd-beads",
+                     trd_path: trd_path,
+                     priority: 2,
+                     title: "implement",
+                     provider_tracked: false
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert {:error, {:implementation_context_failed, :bead_id_missing}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("approval"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{task_id: task_id, approved_by: "operator-1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("approval"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{task_id: task_id, approved_by: "operator-1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "legacy task without workflow_type passes workflow_snapshot through unchanged",
@@ -750,26 +858,32 @@ defmodule ForemanServer.CommandGatewayTest do
       # Use a generic task_type whose manifest does not require a
       # frozen implementation context.
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("command"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   task_type: "task",
-                   priority: 2,
-                   title: "legacy"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("command"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     task_type: "task",
+                     priority: 2,
+                     title: "legacy"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert {:ok, %{"payload" => payload}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("approval"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{task_id: task_id, approved_by: "operator-1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("approval"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{task_id: task_id, approved_by: "operator-1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert payload["workflow_snapshot"]["workflow_name"] == "task"
       refute get_in(payload, ["workflow_snapshot", "implementation"])
@@ -778,30 +892,36 @@ defmodule ForemanServer.CommandGatewayTest do
     test "idempotent re-approval preserves the previously frozen implementation context",
          %{project_id: project_id, task_id: task_id, trd_path: trd_path} do
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("command"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   task_type: "task",
-                   workflow_type: "implement-trd",
-                   trd_path: trd_path,
-                   priority: 2,
-                   title: "implement"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("command"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     task_type: "task",
+                     workflow_type: "implement-trd",
+                     trd_path: trd_path,
+                     priority: 2,
+                     title: "implement"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       command_id = unique_id("approval")
 
       assert {:ok, %{"payload" => first_payload}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: command_id,
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{task_id: task_id, approved_by: "operator-1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: command_id,
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{task_id: task_id, approved_by: "operator-1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       first_implementation = get_in(first_payload, ["workflow_snapshot", "implementation"])
       assert is_map(first_implementation)
@@ -812,12 +932,15 @@ defmodule ForemanServer.CommandGatewayTest do
       # implementation context. This guards the `recorded_event_to_event_spec`
       # contract against future serializers that skip key normalization.
       assert {:ok, %{"payload" => second_payload}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: command_id,
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{task_id: task_id, approved_by: "operator-1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: command_id,
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{task_id: task_id, approved_by: "operator-1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       second_implementation = get_in(second_payload, ["workflow_snapshot", "implementation"])
       assert second_implementation == first_implementation
@@ -828,56 +951,68 @@ defmodule ForemanServer.CommandGatewayTest do
          %{project_id: project_id, task_id: task_id} do
       # trd_path escapes the project root via ../ so build/1 must fail.
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("command"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   task_type: "task",
-                   workflow_type: "implement-trd",
-                   trd_path: "../escape.md",
-                   priority: 2,
-                   title: "implement"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("command"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     task_type: "task",
+                     workflow_type: "implement-trd",
+                     trd_path: "../escape.md",
+                     priority: 2,
+                     title: "implement"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert {:error, {:implementation_context_failed, _}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("approval"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{task_id: task_id, approved_by: "operator-1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("approval"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{task_id: task_id, approved_by: "operator-1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "implement-trd-beads task.create with a prompt and no trd_path cannot bypass ImplementationContext",
          %{project_id: project_id, task_id: task_id} do
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("command"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   task_type: "task",
-                   workflow_type: "implement-trd-beads",
-                   prompt: "do the beads thing",
-                   provider_tracked: false,
-                   priority: 2,
-                   title: "ad-hoc beads task"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("command"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     task_type: "task",
+                     workflow_type: "implement-trd-beads",
+                     prompt: "do the beads thing",
+                     provider_tracked: false,
+                     priority: 2,
+                     title: "ad-hoc beads task"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert {:error, {:implementation_context_failed, _}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("approval"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{task_id: task_id, approved_by: "operator-1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("approval"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{task_id: task_id, approved_by: "operator-1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
   end
 
@@ -984,19 +1119,22 @@ defmodule ForemanServer.CommandGatewayTest do
       task_id = unique_id("task")
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("command"),
-                 aggregate_id: "project:#{project_id}",
-                 type: "project.register",
-                 payload: %{
-                   project_id: project_id,
-                   path: project_root,
-                   task_provider: %{
-                     provider: :beads,
-                     config: %{"database_path" => "/tmp/cg-sr-#{suffix}.db"}
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("command"),
+                   aggregate_id: "project:#{project_id}",
+                   type: "project.register",
+                   payload: %{
+                     project_id: project_id,
+                     path: project_root,
+                     task_provider: %{
+                       provider: :beads,
+                       config: %{"database_path" => "/tmp/cg-sr-#{suffix}.db"}
+                     }
                    }
-                 }
-               })
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       :ok =
         TaskProviderRegistry.register_for_project(
@@ -1028,28 +1166,34 @@ defmodule ForemanServer.CommandGatewayTest do
     test "phases[*].command is materialized to the concrete skill invocation (no {trd_path_argument} placeholder)",
          %{project_id: project_id, task_id: task_id, trd_path: trd_path} do
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("command"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   task_type: "task",
-                   workflow_type: "implement-trd",
-                   trd_path: trd_path,
-                   priority: 2,
-                   title: "implement"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("command"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     task_type: "task",
+                     workflow_type: "implement-trd",
+                     trd_path: trd_path,
+                     priority: 2,
+                     title: "implement"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert {:ok, %{"payload" => payload}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("approval"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{task_id: task_id, approved_by: "operator-1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("approval"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{task_id: task_id, approved_by: "operator-1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       snapshot = payload["workflow_snapshot"]
       assert is_map(snapshot)
@@ -1088,12 +1232,15 @@ defmodule ForemanServer.CommandGatewayTest do
                })
 
       assert {:ok, %{"payload" => payload}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("approval"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{task_id: task_id, approved_by: "operator-1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("approval"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{task_id: task_id, approved_by: "operator-1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       phase = hd(payload["workflow_snapshot"]["phases"])
 
@@ -1112,54 +1259,66 @@ defmodule ForemanServer.CommandGatewayTest do
       # beads-build). `provider_tracked: false` keeps the registered Beads
       # provider from minting a backing bead for the task.
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("command"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   task_type: "implement-trd-beads",
-                   priority: 2,
-                   title: "implement",
-                   provider_tracked: false
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("command"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     task_type: "implement-trd-beads",
+                     priority: 2,
+                     title: "implement",
+                     provider_tracked: false
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert {:error, {:implementation_placeholder_unresolved, ["{{implementation.bead_id}}"]}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("approval"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{task_id: task_id, approved_by: "operator-1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("approval"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{task_id: task_id, approved_by: "operator-1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "worktree.base is materialized to the concrete source revision",
          %{project_id: project_id, task_id: task_id, trd_path: trd_path} do
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("command"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   task_type: "task",
-                   workflow_type: "implement-trd",
-                   trd_path: trd_path,
-                   priority: 2,
-                   title: "implement"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("command"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     task_type: "task",
+                     workflow_type: "implement-trd",
+                     trd_path: trd_path,
+                     priority: 2,
+                     title: "implement"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert {:ok, %{"payload" => payload}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("approval"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{task_id: task_id, approved_by: "operator-1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("approval"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{task_id: task_id, approved_by: "operator-1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       snapshot = payload["workflow_snapshot"]
       phase = hd(snapshot["phases"])
@@ -1186,28 +1345,34 @@ defmodule ForemanServer.CommandGatewayTest do
     test "worktree.branch retains runtime placeholders (rendered at execution time)",
          %{project_id: project_id, task_id: task_id, trd_path: trd_path} do
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("command"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   task_type: "task",
-                   workflow_type: "implement-trd",
-                   trd_path: trd_path,
-                   priority: 2,
-                   title: "implement"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("command"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     task_type: "task",
+                     workflow_type: "implement-trd",
+                     trd_path: trd_path,
+                     priority: 2,
+                     title: "implement"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert {:ok, %{"payload" => payload}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("approval"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{task_id: task_id, approved_by: "operator-1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("approval"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{task_id: task_id, approved_by: "operator-1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       snapshot = payload["workflow_snapshot"]
       worktree = snapshot["worktree"]
@@ -1225,28 +1390,34 @@ defmodule ForemanServer.CommandGatewayTest do
     test "rendered workflow_snapshot survives a JSON round-trip without regressing to placeholders",
          %{project_id: project_id, task_id: task_id, trd_path: trd_path} do
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("command"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   task_type: "task",
-                   workflow_type: "implement-trd",
-                   trd_path: trd_path,
-                   priority: 2,
-                   title: "implement"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("command"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     task_type: "task",
+                     workflow_type: "implement-trd",
+                     trd_path: trd_path,
+                     priority: 2,
+                     title: "implement"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert {:ok, %{"payload" => payload}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("approval"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{task_id: task_id, approved_by: "operator-1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("approval"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{task_id: task_id, approved_by: "operator-1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       # Round-trip the rendered snapshot through JSON, mirroring the
       # TaskApproved event persistence path. The persisted form is the
@@ -1285,28 +1456,34 @@ defmodule ForemanServer.CommandGatewayTest do
     test "task.approve persists a rendered workflow_snapshot in the projection (not raw placeholders)",
          %{project_id: project_id, task_id: task_id, trd_path: trd_path} do
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("command"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   task_type: "task",
-                   workflow_type: "implement-trd",
-                   trd_path: trd_path,
-                   priority: 2,
-                   title: "implement"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("command"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     task_type: "task",
+                     workflow_type: "implement-trd",
+                     trd_path: trd_path,
+                     priority: 2,
+                     title: "implement"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("approval"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{task_id: task_id, approved_by: "operator-1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("approval"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{task_id: task_id, approved_by: "operator-1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       # Persisted projection must mirror the rendered snapshot — not the
       # raw dotted templates. The TaskApproved event payload is the
@@ -1360,30 +1537,36 @@ defmodule ForemanServer.CommandGatewayTest do
            trd_path: trd_path
          } do
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("command"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   task_type: "task",
-                   workflow_type: "implement-trd",
-                   trd_path: trd_path,
-                   priority: 2,
-                   title: "implement"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("command"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     task_type: "task",
+                     workflow_type: "implement-trd",
+                     trd_path: trd_path,
+                     priority: 2,
+                     title: "implement"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       command_id = unique_id("approval")
 
       assert {:ok, %{"payload" => first_payload}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: command_id,
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{task_id: task_id, approved_by: "operator-1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: command_id,
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{task_id: task_id, approved_by: "operator-1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       first_implementation = get_in(first_payload, ["workflow_snapshot", "implementation"])
       sha1 = first_implementation["source_revision"]
@@ -1419,12 +1602,15 @@ defmodule ForemanServer.CommandGatewayTest do
       # path returns the stored TaskApproved verbatim, so the rebuilt
       # rendered phase MUST retain the approval-time SHA and trd_path.
       assert {:ok, %{"payload" => second_payload}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: command_id,
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.approve",
-                 payload: %{task_id: task_id, approved_by: "operator-1"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: command_id,
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.approve",
+                   payload: %{task_id: task_id, approved_by: "operator-1"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       [second_phase] = second_payload["workflow_snapshot"]["phases"]
       second_worktree = second_payload["workflow_snapshot"]["worktree"]
@@ -1735,32 +1921,41 @@ defmodule ForemanServer.CommandGatewayTest do
 
     test "rejects missing task_id" do
       assert {:error, {:invalid_envelope, :missing_task_id}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 aggregate_id: "task:abc",
-                 type: "task.retry",
-                 payload: %{}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   aggregate_id: "task:abc",
+                   type: "task.retry",
+                   payload: %{}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "rejects mismatched aggregate_id" do
       assert {:error, {:invalid_envelope, :aggregate_id_mismatch}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 aggregate_id: "task:wrong",
-                 type: "task.retry",
-                 payload: %{task_id: "abc"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   aggregate_id: "task:wrong",
+                   type: "task.retry",
+                   payload: %{task_id: "abc"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "rejects nonexistent task" do
       assert {:error, {:task_not_found, "missing-task"}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 aggregate_id: "task:missing-task",
-                 type: "task.retry",
-                 payload: %{task_id: "missing-task"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   aggregate_id: "task:missing-task",
+                   type: "task.retry",
+                   payload: %{task_id: "missing-task"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "rejects when task has no bound run" do
@@ -1779,12 +1974,15 @@ defmodule ForemanServer.CommandGatewayTest do
                ])
 
       assert {:error, {:missing_or_invalid, :run_id}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 aggregate_id: "task:task-orphan",
-                 type: "task.retry",
-                 payload: %{task_id: "task-orphan"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   aggregate_id: "task:task-orphan",
+                   type: "task.retry",
+                   payload: %{task_id: "task-orphan"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "rejects nonterminal bound run (active spoof)" do
@@ -1834,12 +2032,15 @@ defmodule ForemanServer.CommandGatewayTest do
                ])
 
       assert {:error, {:run_not_terminal, "awaiting_worker"}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 aggregate_id: "task:task-active",
-                 type: "task.retry",
-                 payload: %{task_id: "task-active"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   aggregate_id: "task:task-active",
+                   type: "task.retry",
+                   payload: %{task_id: "task-active"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "rejects when run projection is missing despite task binding" do
@@ -1887,12 +2088,15 @@ defmodule ForemanServer.CommandGatewayTest do
       end)
 
       assert {:error, {:run_not_found, "run-ghost"}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 aggregate_id: "task:task-ghost",
-                 type: "task.retry",
-                 payload: %{task_id: "task-ghost"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   aggregate_id: "task:task-ghost",
+                   type: "task.retry",
+                   payload: %{task_id: "task-ghost"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "rejects when run.task_id drifts from the task being retried" do
@@ -1940,12 +2144,15 @@ defmodule ForemanServer.CommandGatewayTest do
                ])
 
       assert {:error, {:run_task_binding_drift, "run-drift", "task-other", "task-claimed"}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: "cid-1",
-                 aggregate_id: "task:task-claimed",
-                 type: "task.retry",
-                 payload: %{task_id: "task-claimed"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cid-1",
+                   aggregate_id: "task:task-claimed",
+                   type: "task.retry",
+                   payload: %{task_id: "task-claimed"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
   end
 
@@ -1977,12 +2184,15 @@ defmodule ForemanServer.CommandGatewayTest do
 
       try do
         assert {:ok, _} =
-                 CommandGateway.dispatch_operator(%{
-                   command_id: unique_id("command"),
-                   aggregate_id: "project:#{project_id}",
-                   type: "project.register",
-                   payload: %{project_id: project_id, path: "/tmp/#{project_id}"}
-                 })
+                 CommandGateway.dispatch_operator(
+                   %{
+                     command_id: unique_id("command"),
+                     aggregate_id: "project:#{project_id}",
+                     type: "project.register",
+                     payload: %{project_id: project_id, path: "/tmp/#{project_id}"}
+                   },
+                   CommandGateway.Caller.operator()
+                 )
 
         assert_receive {
           :telemetry_event,
@@ -2021,12 +2231,15 @@ defmodule ForemanServer.CommandGatewayTest do
 
       try do
         assert {:ok, _} =
-                 CommandGateway.dispatch_operator(%{
-                   command_id: unique_id("command"),
-                   aggregate_id: "project:#{project_id}",
-                   type: "project.update",
-                   payload: %{project_id: project_id, path: git_repo!("gw-updated")}
-                 })
+                 CommandGateway.dispatch_operator(
+                   %{
+                     command_id: unique_id("command"),
+                     aggregate_id: "project:#{project_id}",
+                     type: "project.update",
+                     payload: %{project_id: project_id, path: git_repo!("gw-updated")}
+                   },
+                   CommandGateway.Caller.operator()
+                 )
 
         assert_receive {
           :telemetry_event,
@@ -2075,12 +2288,15 @@ defmodule ForemanServer.CommandGatewayTest do
 
       try do
         assert {:error, :project_has_active_runs, [^run_id]} =
-                 CommandGateway.dispatch_operator(%{
-                   command_id: unique_id("command"),
-                   aggregate_id: "project:#{project_id}",
-                   type: "project.archive",
-                   payload: %{project_id: project_id}
-                 })
+                 CommandGateway.dispatch_operator(
+                   %{
+                     command_id: unique_id("command"),
+                     aggregate_id: "project:#{project_id}",
+                     type: "project.archive",
+                     payload: %{project_id: project_id}
+                   },
+                   CommandGateway.Caller.operator()
+                 )
 
         assert_receive {
           :telemetry_event,
@@ -2131,6 +2347,7 @@ defmodule ForemanServer.CommandGatewayTest do
                      type: "project.archive",
                      payload: %{project_id: project_id}
                    },
+                   CommandGateway.Caller.operator(),
                    50
                  )
 
@@ -2157,12 +2374,15 @@ defmodule ForemanServer.CommandGatewayTest do
       project_id = unique_id("project")
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("command"),
-                 aggregate_id: "project:#{project_id}",
-                 type: "project.register",
-                 payload: %{project_id: project_id, path: "/tmp/#{project_id}"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("command"),
+                   aggregate_id: "project:#{project_id}",
+                   type: "project.register",
+                   payload: %{project_id: project_id, path: "/tmp/#{project_id}"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       %{project_id: project_id}
     end
@@ -2173,18 +2393,21 @@ defmodule ForemanServer.CommandGatewayTest do
       task_id = unique_id("task")
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("command"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   task_type: "implement",
-                   title: "boundary test",
-                   external_id: nil
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("command"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     task_type: "implement",
+                     title: "boundary test",
+                     external_id: nil
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
     end
 
     test "dispatch_operator task.create with non-nil external_id is rejected before Actor", %{
@@ -2193,18 +2416,21 @@ defmodule ForemanServer.CommandGatewayTest do
       task_id = unique_id("task")
 
       assert {:error, :external_id_not_allowed_via_operator} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("command"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   task_type: "implement",
-                   title: "boundary test",
-                   external_id: "foreman-abc"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("command"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     task_type: "implement",
+                     title: "boundary test",
+                     external_id: "foreman-abc"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert ProjectionStore.task_projection(task_id) == nil
     end
@@ -2235,12 +2461,15 @@ defmodule ForemanServer.CommandGatewayTest do
       project_id = unique_id("project")
 
       assert {:ok, _} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("command"),
-                 aggregate_id: "project:#{project_id}",
-                 type: "project.register",
-                 payload: %{project_id: project_id, path: "/tmp/#{project_id}"}
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("command"),
+                   aggregate_id: "project:#{project_id}",
+                   type: "project.register",
+                   payload: %{project_id: project_id, path: "/tmp/#{project_id}"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       %{project_id: project_id}
     end
@@ -2251,20 +2480,23 @@ defmodule ForemanServer.CommandGatewayTest do
       task_id = unique_id("task")
 
       assert {:ok, %{"payload" => payload}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("command"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   task_type: "implement",
-                   title: "auto approve test",
-                   prompt: "echo hello",
-                   provider_tracked: false,
-                   auto_approve: true
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("command"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     task_type: "implement",
+                     title: "auto approve test",
+                     prompt: "echo hello",
+                     provider_tracked: false,
+                     auto_approve: true
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert payload["task_id"] == task_id
       assert is_binary(payload["approval_id"])
@@ -2291,20 +2523,26 @@ defmodule ForemanServer.CommandGatewayTest do
       }
 
       assert {:ok, %{"payload" => first_payload}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: command_id,
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: payload
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: command_id,
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: payload
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert {:ok, %{"payload" => second_payload}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: command_id,
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: payload
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: command_id,
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: payload
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert first_payload["approval_id"] == second_payload["approval_id"]
       assert first_payload["run_id"] == second_payload["run_id"]
@@ -2314,17 +2552,20 @@ defmodule ForemanServer.CommandGatewayTest do
       task_id = unique_id("task")
 
       assert {:ok, %{"payload" => payload}} =
-               CommandGateway.dispatch_operator(%{
-                 command_id: unique_id("command"),
-                 aggregate_id: "task:#{task_id}",
-                 type: "task.create",
-                 payload: %{
-                   task_id: task_id,
-                   project_id: project_id,
-                   task_type: "implement",
-                   title: "no auto approve"
-                 }
-               })
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: unique_id("command"),
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.create",
+                   payload: %{
+                     task_id: task_id,
+                     project_id: project_id,
+                     task_type: "implement",
+                     title: "no auto approve"
+                   }
+                 },
+                 CommandGateway.Caller.operator()
+               )
 
       assert payload["task_id"] == task_id
       refute Map.has_key?(payload, "approval_id")
@@ -2408,7 +2649,7 @@ defmodule ForemanServer.CommandGatewayTest do
       }
 
       case via do
-        :operator -> CommandGateway.dispatch_operator(command)
+        :operator -> CommandGateway.dispatch_operator(command, CommandGateway.Caller.operator())
         :system -> CommandGateway.dispatch_system(command)
       end
     end
@@ -2422,7 +2663,7 @@ defmodule ForemanServer.CommandGatewayTest do
       }
 
       case via do
-        :operator -> CommandGateway.dispatch_operator(command)
+        :operator -> CommandGateway.dispatch_operator(command, CommandGateway.Caller.operator())
         :system -> CommandGateway.dispatch_system(command)
       end
     end
@@ -2618,23 +2859,26 @@ defmodule ForemanServer.CommandGatewayTest do
     end
 
     defp waive_evidence(run_id, overrides \\ %{}) do
-      CommandGateway.dispatch_operator(%{
-        type: "run.pr.waive_evidence",
-        command_id: unique_id("waive"),
-        aggregate_id: "run:#{run_id}",
-        payload:
-          Map.merge(
-            %{
-              run_id: run_id,
-              approver: "leo",
-              approver_identity: "github:ldangelo",
-              head_sha: @live_head,
-              reasons: ["no_checks_configured"],
-              reason: "no CI in this repository"
-            },
-            overrides
-          )
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          type: "run.pr.waive_evidence",
+          command_id: unique_id("waive"),
+          aggregate_id: "run:#{run_id}",
+          payload:
+            Map.merge(
+              %{
+                run_id: run_id,
+                approver: "leo",
+                approver_identity: "github:ldangelo",
+                head_sha: @live_head,
+                reasons: ["no_checks_configured"],
+                reason: "no CI in this repository"
+              },
+              overrides
+            )
+        },
+        CommandGateway.Caller.operator()
+      )
     end
 
     defp waivers(run_id) do
@@ -2731,12 +2975,15 @@ defmodule ForemanServer.CommandGatewayTest do
           |> Jason.decode!()
 
         assert {:error, {:reason_not_waivable, nil}} =
-                 CommandGateway.dispatch_operator(%{
-                   type: "run.pr.waive_evidence",
-                   command_id: unique_id("waive-null"),
-                   aggregate_id: "run:#{run_id}",
-                   payload: body
-                 })
+                 CommandGateway.dispatch_operator(
+                   %{
+                     type: "run.pr.waive_evidence",
+                     command_id: unique_id("waive-null"),
+                     aggregate_id: "run:#{run_id}",
+                     payload: body
+                   },
+                   CommandGateway.Caller.operator()
+                 )
       end
 
       assert waivers(run_id) == []

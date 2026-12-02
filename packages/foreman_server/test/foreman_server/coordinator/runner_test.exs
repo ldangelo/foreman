@@ -75,12 +75,15 @@ defmodule ForemanServer.Coordinator.RunnerTest do
 
   defp say(p, id, text, source \\ "cli") do
     {:ok, _} =
-      CommandGateway.dispatch_operator(%{
-        command_id: "op-#{System.unique_integer([:positive])}",
-        aggregate_id: "coordinator:#{p}",
-        type: "coordinator.message",
-        payload: %{project_id: p, message_id: id, text: text, source: source}
-      })
+      CommandGateway.dispatch_operator(
+        %{
+          command_id: "op-#{System.unique_integer([:positive])}",
+          aggregate_id: "coordinator:#{p}",
+          type: "coordinator.message",
+          payload: %{project_id: p, message_id: id, text: text, source: source}
+        },
+        CommandGateway.Caller.operator()
+      )
   end
 
   defp conversation(p), do: elem(ProjectionStore.coordinator_state(p), 1)
@@ -325,12 +328,15 @@ defmodule ForemanServer.Coordinator.RunnerTest do
       Stub.push(script, [reply_turn("back")])
 
       {:ok, _} =
-        CommandGateway.dispatch_operator(%{
-          command_id: "restart-#{p}",
-          aggregate_id: "coordinator:#{p}",
-          type: "coordinator.restart",
-          payload: %{project_id: p, by: "test"}
-        })
+        CommandGateway.dispatch_operator(
+          %{
+            command_id: "restart-#{p}",
+            aggregate_id: "coordinator:#{p}",
+            type: "coordinator.restart",
+            payload: %{project_id: p, by: "test"}
+          },
+          CommandGateway.Caller.operator()
+        )
 
       assert %{cursor_message_id: "m2"} = completed(p)
       assert {:ok, %{status: :idle}} = ProjectionStore.coordinator_status(p)
