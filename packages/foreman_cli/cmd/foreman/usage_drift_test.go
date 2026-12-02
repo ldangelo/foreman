@@ -20,6 +20,7 @@ var subcommandDispatchers = map[string]string{
 	"project":   "runProject",
 	"run":       "runRun",
 	"thread":    "runThread",
+	"task":      "runTask",
 	"workflow":  "runWorkflow",
 	"approvals": "runApprovals",
 	"questions": "runQuestions",
@@ -227,9 +228,9 @@ func TestDriftCheckCanFail(t *testing.T) {
 	if advertisedVerbs()["task retry"] {
 		t.Fatal("usage advertises removed verb task retry")
 	}
-	for _, cmd := range top {
-		if cmd == "task" {
-			t.Fatal("task unexpectedly dispatched")
+	for _, sub := range subs["task"] {
+		if sub == "retry" {
+			t.Fatal("task retry unexpectedly dispatched")
 		}
 	}
 	// Negative control for the spec validator.

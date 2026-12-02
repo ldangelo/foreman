@@ -24,7 +24,7 @@ Which surfaces fail closed when `:api_bearer_token` (`FOREMAN_API_TOKEN`) is uns
 |Role|Credential|May|
 |---|---|---|
 |`:operator`|`FOREMAN_API_TOKEN` (`:api_bearer_token`); also the insecure-local opt-in when no token is configured|everything|
-|`:seat`|`FOREMAN_API_SEAT_TOKEN` (`:api_seat_token`), optional|`GET`/`HEAD` on any `/api` route, and `POST /api/commands` for exactly `task.create`, `run.cancel`, `run.pr.fix_ci`, `run.pr.address_comments`, `run.pr.resolve_conflicts` (`CommandGateway.seat_command_types/0`)|
+|`:seat`|`FOREMAN_API_SEAT_TOKEN` (`:api_seat_token`), optional|`GET`/`HEAD` on any `/api` route, and `POST /api/commands` for exactly `task.create` (without `auto_approve`: that approval is operator-only, so a seat uses `foreman run submit --auto-approve=false` and an operator then runs `foreman task approve <task-id>`), `run.cancel`, `run.pr.fix_ci`, `run.pr.address_comments`, `run.pr.resolve_conflicts` (`CommandGateway.seat_command_types/0`)|
 
 Two layers enforce the seat scope, and they share one rule. `Plugs.SeatRoleGate` holds only the body-independent part: a seat may `GET`/`HEAD` any `/api` route and `POST /api/commands`; every other write (`threads/*`, `/admin/*`, memory/library/secret/environment writes, project adoption, ...) is refused `403 {"error":"role_forbidden","role":"seat","type":null}` before the controller, including the library upload parser (before it parses a body). The plug never reads a command `type`. Which commands a seat may send is decided by `CommandGateway.dispatch_operator/3`: `CommandController` maps `conn.assigns.api_role` to a `CommandGateway.Caller` (`:operator | :seat`; there is no default caller, an absent or unknown role is refused `403 role_forbidden` with `role: null`), and the gateway refuses a `:seat` caller for every type outside `seat_command_types/0` with `{:error, {:operator_only, type}}`, before anything is validated or dispatched; the controller answers it `403 {"error":"role_forbidden","role":"seat","type":<type>}` (merge, evidence waiver, PR creation, run/project lifecycle, steering, approvals, ...). The type is matched exactly (no trimming or case folding); a seat whose request has a missing, non-string or unknown type is stopped by the controller's envelope check (`400 invalid_envelope`) and never reaches the gateway. A seat `task.create` that asks for `auto_approve` is refused too (`type: "task.approve"`): the approval it would issue is operator-only. Every other `dispatch_operator` caller (MCP tools, LiveView, coordinator, threads, adoption) passes `Caller.operator()` explicitly. A seat sets `FOREMAN_API_TOKEN` (the CLI's variable) to the seat token. The seat token is not accepted on `/mcp`, `/dashboard` or `/api/jobsites`. With no operator token configured a seat token still only authenticates as `:seat`. Every command a seat sends through `POST /api/commands` leaves one `api seat command` log line (type, `command_id`, `aggregate_id`, outcome `accepted|refused|timeout|rejected`, never the payload): the seat credential is shared and no event records who issued a command. A seat token equal to the operator token refuses to boot (`ForemanServer.ApiCredentials`), and so does a seat token with no operator token while `:api, allow_insecure_local` is `true` (every unauthenticated caller would be `:operator`, so the seat restriction would be a lie); the plug also resolves an equal pair to `:operator`, never `:seat`.
 
@@ -100,15 +100,16 @@ Tasks go through: `open` → `ready` → `in_progress` → `completed`/`failed`.
 operator command types (`ForemanServer.CommandGateway.@allowed_operator_types`)
 with no other narrative discussion in this file. `task.update` did have a Go
 CLI verb (`foreman task update`, removed by TRD-018 below, same as
-create/approve/retry/get/list); `project.reactivate` never had one. See
+create/retry/get/list; `foreman task approve` was later re-added); `project.reactivate` never had one. See
 `docs/user-guide.md`'s HTTP API section for the complete allowlist.
 
 **TRD-018 (2026-09-13) deleted `foreman task create`/`approve`/`retry`/`get`/
 `list`/`update` entirely from the Go CLI** (the `task` dispatch case and its
 handlers were removed from `packages/foreman_cli/cmd/foreman/task.go`, which
 still exists for shared HTTP helpers used by other command files; invoking
-any of the removed verbs now produces the CLI's standard "unknown
-command" error, indistinguishable from a typo). `foreman run
+any of the removed verbs produced the CLI's standard "unknown
+command" error. `foreman task approve <task-id> [--approved-by <name>]` has since
+been re-added on its own — see "Approve a task" below; the others stay removed, indistinguishable from a typo). `foreman run
 list/get/cancel/pause/resume/remove/reset` are unaffected. This does NOT remove the underlying `task.create`
 / `task.approve` / `task.retry` domain command types dispatched through
 `CommandGateway`/`CommandRouter` — those still exist and are the mechanism
@@ -150,13 +151,14 @@ needed — Beads validates it as a Beads priority for
 every descendant of that epic is `closed` (see `beads-runtime-and-dispatch.md`
 and the "Executing a Beads epic tree" subsection of `docs/user-guide.md`).
 
-#### 2. Approve a task — REMOVED from the CLI, see TRD-018 note above
+#### 2. Approve a task
 
-Approval transitions `open` → `ready` and triggers workflow dispatch. Was
-invoked via `foreman task approve --id <task-id> --approved-by operator`;
-that CLI verb is gone. The prerequisites below describe the internal
-`task.approve` command's guard behavior, still exercised by BeadsWatcher's
-auto-approval dispatch, not a CLI you can invoke directly:
+Approval transitions `open` → `ready` and triggers workflow dispatch. Invoke it
+with `foreman task approve <task-id> [--approved-by <name>]` (operator credential
+only; a seat gets `403 role_forbidden`). This is how an operator starts a task a
+seat created with `foreman run submit --auto-approve=false`. The prerequisites
+below describe the `task.approve` command's guard behavior, also exercised by
+BeadsWatcher's auto-approval dispatch:
 
 **Prerequisites (verified against `aggregates/task.ex` and
 `command_gateway.ex`):**
@@ -286,14 +288,15 @@ soften.
 
 ### Go CLI Commands
 
-`task create`/`approve`/`retry`/`get`/`list`/`update` are REMOVED (TRD-018, 2026-09-13) —
-the `task` dispatch case and its handler functions were deleted from
-`packages/foreman_cli/cmd/foreman/task.go` (51 lines remain: shared HTTP
-envelope/JSON helpers used by other command files, not task-verb handlers);
-invoking any of them produces the CLI's standard "unknown command" error.
+`task create`/`retry`/`get`/`list`/`update` are REMOVED (TRD-018, 2026-09-13) —
+their handlers were deleted from `packages/foreman_cli/cmd/foreman/task.go`;
+invoking any of them produces the CLI's standard "unknown subcommand" error.
+`task approve <task-id>` was re-added on its own (see "Approve a task").
 The remaining surface:
 
 ```bash
+foreman task approve <task-id> [--approved-by <name>]   # operator credential; starts an open task
+foreman run submit --auto-approve=false ...             # seat-safe: creates the task without approving it
 foreman run list             # List run projections
 foreman run get <id>         # Fetch run projection
 foreman run cancel --id <id> --reason <text>

@@ -379,3 +379,54 @@ func assertRunCommandRequiresID(t *testing.T, call func(*client.Client) error) {
 		t.Fatalf("server should not be hit when --id is missing")
 	}
 }
+
+// submitAutoApprove runs `foreman run submit` with extra flags against a stub server and
+// returns the `auto_approve` payload value the task.create envelope carried.
+func submitAutoApprove(t *testing.T, extra ...string) any {
+	t.Helper()
+
+	var captured []byte
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		captured, _ = io.ReadAll(r.Body)
+		w.WriteHeader(http.StatusCreated)
+		_, _ = w.Write([]byte(`{"status":"accepted"}`))
+	}))
+	defer srv.Close()
+
+	c := &client.Client{BaseURL: srv.URL, HTTP: srv.Client()}
+	args := append([]string{"-project-id", "foreman", "-workflow", "fix", "-prompt", "sample"}, extra...)
+	if err := runSubmit(c, args); err != nil {
+		t.Fatalf("runSubmit: %v", err)
+	}
+
+	var env commandEnvelope
+	if err := json.Unmarshal(captured, &env); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if env.Type != "task.create" {
+		t.Fatalf("type: got %q, want task.create", env.Type)
+	}
+	v, present := env.Payload["auto_approve"]
+	if !present {
+		t.Fatalf("auto_approve missing from payload: %v", env.Payload)
+	}
+	return v
+}
+
+// The default is unchanged: `run submit` creates AND approves the task.
+func TestRunSubmitAutoApproveDefaultsToTrue(t *testing.T) {
+	if got := submitAutoApprove(t); got != true {
+		t.Fatalf("auto_approve: got %v, want true", got)
+	}
+	if got := submitAutoApprove(t, "-auto-approve"); got != true {
+		t.Fatalf("auto_approve with bare --auto-approve: got %v, want true", got)
+	}
+}
+
+// A seat credential cannot ask for auto_approve; --auto-approve=false creates the
+// task without approving it so an operator can `foreman task approve` it.
+func TestRunSubmitAutoApproveFalseOmitsApproval(t *testing.T) {
+	if got := submitAutoApprove(t, "--auto-approve=false"); got != false {
+		t.Fatalf("auto_approve: got %v, want false", got)
+	}
+}
