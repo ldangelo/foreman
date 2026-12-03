@@ -1,0 +1,1 @@
+The required operator note has been added as **docs/lessons/litellm-pi-headless-agent-settings.md**. No other files were created or modified, and all numeric values taken from the task description are marked as unverified per the instructions.
