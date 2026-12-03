@@ -11,6 +11,33 @@ examples to copy and adapt, not something Foreman reads.
 | `CULTURE.md` | Seat guidance: what the lead may and may not do. |
 | `skills/foreman-delivery/SKILL.md` | The seat skill: the verbs, the procedure and the report format. |
 | `bin/foreman-seat` | Wrapper that runs `foreman` with the seat token read from a mode-600 file. |
+| `verify-seat-gate.sh` | Read-only check that the seat credential is bounded on your server. |
+
+## Requirements (read first)
+
+- **A Foreman server with the credential split (#998) and a CLI with `run submit --auto-approve[=false]`
+  and `task approve` (#1000).** Without #998 there is no seat gate: the seat credential would be the
+  operator credential, and the promise below that a seat cannot approve or merge would be false.
+- A server started with BOTH `FOREMAN_API_TOKEN` (operator) and `FOREMAN_API_SEAT_TOKEN`, and the two
+  values must differ (the server refuses an equal pair at boot).
+- The seat token in `~/.foreman/seat-token` with mode exactly 600 (the wrapper exits 78 otherwise).
+  The operator token stays wherever you already keep it; it must never be in that file or in a seat's
+  environment. Keep one source for it, not two.
+- `bin/foreman-seat` on the seat's `PATH` (or its absolute path given to the seat), and a `foreman`
+  CLI it can find (`FOREMAN_BIN` to override).
+- An OpenRig rig whose lead uses the wrapper.
+
+**The seat path is unverified on your install until you run `verify-seat-gate.sh`.** It is read-only:
+every check targets a project or run that does not exist. It prints one line per check and exits
+non-zero if any expectation fails. A 401 where it expects 403 or 422 means wiring (a token missing or
+wrong, or a server without a seat token), not the gate firing.
+
+```
+FOREMAN_API_URL=http://127.0.0.1:4766 FOREMAN_SEAT=/path/to/foreman-seat ./verify-seat-gate.sh
+```
+
+Per-machine values to substitute: the `agent_ref` and `cwd` paths in `rig.yaml.example`, the path to
+the skill in `CULTURE.md`, and where `foreman-seat` lives.
 
 ## Setup
 
