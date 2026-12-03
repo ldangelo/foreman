@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Run the foreman CLI with the restricted SEAT token, read from a file at call time.
+# The token is never in the rig spec, the skill, or the seat's environment.
+#   FOREMAN_SEAT_TOKEN_FILE  token file (default ~/.foreman/seat-token, must be mode 600)
+#   FOREMAN_BIN              the foreman CLI to run (default: foreman on PATH)
+set -euo pipefail
+f="${FOREMAN_SEAT_TOKEN_FILE:-$HOME/.foreman/seat-token}"
+[[ -r "$f" ]] || { echo "foreman-seat: cannot read $f" >&2; exit 78; }
+mode=$(stat -f '%Lp' "$f" 2>/dev/null || stat -c '%a' "$f")
+[[ "$mode" == "600" ]] || { echo "foreman-seat: $f must be mode 600 (is $mode)" >&2; exit 78; }
+bin="${FOREMAN_BIN:-$(command -v foreman || true)}"
+[[ -n "$bin" ]] || { echo "foreman-seat: no foreman CLI found (set FOREMAN_BIN)" >&2; exit 78; }
+FOREMAN_API_TOKEN="$(<"$f")" exec "$bin" "$@"
