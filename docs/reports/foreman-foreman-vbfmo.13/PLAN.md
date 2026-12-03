@@ -16,7 +16,7 @@
    # Recommended LiteLLM & Pi Settings for Headless Agents
 
    ## LiteLLM configuration
-   ```yaml
+   ````yaml
    litellm:
      model_list:
        - model_name: qwen-flash-next
@@ -25,7 +25,7 @@
          token_budget_hook:
            max_budget: 40000
            reroute_to: qwen-flash-next
-   ```
+   ````
 
    ## Pi `smart_router` settings
    ```yaml

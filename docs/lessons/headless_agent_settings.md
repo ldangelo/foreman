@@ -19,7 +19,7 @@ litellm:
 pi:
   smart_router:
     model: "any-model"
-    maxTokens: 4096
+    maxTokens: 4096  # caps generated output per turn to 4096 tokens (input tokens unaffected)
     session_affinity: false
     classification_mode: every_request
 ```
