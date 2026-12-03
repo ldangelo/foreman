@@ -1,0 +1,40 @@
+# Example OpenRig rig for the Foreman seat bridge. Replace the bracketed values.
+# Only the lead gets Foreman access, and only through the seat wrapper. Never put a token
+# in `env:` or in any seat environment.
+version: "0.2"
+name: foreman
+summary: Foreman triage team; implementation waits for operator selection.
+culture_file: CULTURE.md
+pods:
+  - id: orch
+    label: Triage and Planning
+    members:
+      - id: lead
+        agent_ref: "path:<openrig install>/daemon/specs/agents/orchestration/orchestrator"
+        runtime: codex
+        profile: default
+        cwd: <path to your foreman checkout>
+        env:
+          FOREMAN_API_URL: http://127.0.0.1:4766
+    edges: []
+  - id: dev
+    label: Development
+    members:
+      - id: build
+        agent_ref: "path:<openrig install>/daemon/specs/agents/development/implementer"
+        runtime: claude-code
+        profile: default
+        cwd: <path to your foreman checkout>
+      - id: review
+        agent_ref: "path:<openrig install>/daemon/specs/agents/review/independent-reviewer"
+        runtime: codex
+        profile: default
+        cwd: <path to your foreman checkout>
+    edges: []
+edges:
+  - kind: delegates_to
+    from: orch.lead
+    to: dev.build
+  - kind: delegates_to
+    from: orch.lead
+    to: dev.review
