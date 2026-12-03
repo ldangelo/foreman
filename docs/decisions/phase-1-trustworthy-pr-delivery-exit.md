@@ -296,9 +296,9 @@ This is a forward-pointer, not a regrade. The 21 criteria, their grades (9 pass,
 
 **Citations in this record are as of `1e75e7a3` (the PR 9 head the record was written against) and have since drifted.** Checked for `lib/foreman_server/command_gateway.ex`: at `1e75e7a3`, `:89` was `@operator_only_gate_types` and `:169` the `dispatch_system` clause that refuses it, as cited; on `main` before #998 (`fdbceacf^`) they had already moved, and #998 moved them again. Read each citation by the clause it names, not the number; checklist item 3 treats a moved line as a documentation defect, and this record has not been re-pointed. The same drift is likely in the other cited files and has not been checked.
 
-## Amendment, 2026-12-02: evidence for AC-006-1 from the seat-bridge week (grade left to the operator)
+## Amendment, 2026-12-02: evidence for AC-006-1 from the seat-bridge week, graded pass
 
-This records the evidence for the proposed criterion above. **It does not grade AC-006-1.** The grade is the operator's. The earlier 21 criteria keep their grades (9 pass, 12 caveat, 0 fail, as of the 2026-11-13 regrade); grading AC-006-1 adds a 22nd criterion and changes the totals, which the operator restates below. This answers the earlier open item "No seat-held credential has been used end to end": the seat token was used end to end this week, with the qualification in the third bullet below (the surface matrix was run from the operator shell with the seat token; the in-rig seat's own attempt never reached the server).
+This records the evidence for the proposed criterion above. The operator graded AC-006-1 **pass** on this evidence (see the grade line at the end). The earlier 21 criteria keep their grades (9 pass, 12 caveat, 0 fail, as of the 2026-11-13 regrade); grading AC-006-1 adds a 22nd criterion and changes the totals, which the operator restates below. This answers the earlier open item "No seat-held credential has been used end to end": the seat token was used end to end this week, with the qualification in the third bullet below (the surface matrix was run from the operator shell with the seat token; the in-rig seat's own attempt never reached the server).
 
 **What was run.** An OpenRig rig (lead seat on Codex) drove Foreman against a private scratch GitHub repository, with a real pi agent, real PRs and real GitHub checks. Foreman ran from `f3cbc9b1` (includes #998, #999, #1000) with the operator and seat tokens split. The full log is the week's `DAY0.md` (kept under `~/.omp/foreman-openrig-week/`, not in this repository). The event store and per-run session artifacts from the week were deleted at cleanup; the record is the transcribed notes and the server log.
 
@@ -318,8 +318,8 @@ This records the evidence for the proposed criterion above. **It does not grade 
 * G-04 (an agent-authored review artifact) was not exercised. The seat-to-advisor report path was queued, not delivered live. One seat runtime, one repository, one week.
 * Defects found, not part of the criterion: `gh` 2.106 prints a hint to stderr when `AGENT`, `CLAUDECODE` or `OMPCODE` is set, and Foreman merges stderr into stdout when parsing `gh` JSON (`gh_unparsable`, no `run.pr.ready`); a required check can read `missing` for a minute or two after a push.
 
-**Grade (operator): ______**
+**Grade (operator): PASS** (graded by the operator, 2026-12-03, on the evidence above and with the limits above kept open).
 
-**Counts over the 22 criteria: ___ pass, ___ caveat, ___ fail.** (Pass: 10 / 12 / 0. Caveat: 9 / 13 / 0. Fail: 9 / 12 / 1. The 21-criterion counts above remain the point-in-time figures.)
+**Counts over the 22 criteria: 10 pass, 12 caveat, 0 fail.** The 21-criterion counts above (9 pass, 12 caveat, 0 fail) remain the point-in-time figures.
 
-**For the operator.** Grade AC-006-1 pass, caveat or fail against the above, and say whether the in-rig refusal-by-instruction (no 403 from inside the rig) is enough or the criterion needs that run first.
+**Open after grading.** The pass is on the evidence and limits listed above. In particular the 403 was not exercised from inside the rig (the in-rig seat refused by instruction), the same-user token residual stands, and "none can weaken the gate's own settings" still has no test of its own.
