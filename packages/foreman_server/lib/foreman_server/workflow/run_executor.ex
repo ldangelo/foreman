@@ -1831,7 +1831,8 @@ defmodule ForemanServer.Workflow.RunExecutor do
   def phase_finish(state, phase_spec, index, worktree_record, artifact_path) do
     phase_index = phase_number(phase_spec, index)
 
-    with :ok <- commit_secondary_worktrees(state, phase_spec, phase_index),
+    with :ok <- assert_review_report_present(artifact_path),
+         :ok <- commit_secondary_worktrees(state, phase_spec, phase_index),
          :ok <-
            maybe_record_phase_pr(state, phase_spec, phase_index, worktree_record, artifact_path),
          {:ok, artifact} <- __MODULE__.ArtifactTemplate.describe(artifact_path),
@@ -1847,6 +1848,29 @@ defmodule ForemanServer.Workflow.RunExecutor do
        }}
     end
   end
+
+  # A review phase's report (`REVIEW_*.md`, e.g. REVIEW_REPORT.md) is what the PR gate reads its
+  # findings from. A missing or whitespace-only one is a failed review, not a completed phase with
+  # `findings_absent`: it fails here, before the phase PR is requested or `PhaseCompleted` recorded.
+  # Reasons: `{:review_artifact_missing, path}`, `{:review_artifact_empty, path}`. Other phases'
+  # artifacts are not inspected.
+  defp assert_review_report_present(artifact_path) when is_binary(artifact_path) do
+    if artifact_path |> Path.basename() |> String.downcase() |> String.starts_with?("review") do
+      case File.read(artifact_path) do
+        {:ok, contents} ->
+          if String.trim(contents) == "",
+            do: {:error, {:review_artifact_empty, artifact_path}},
+            else: :ok
+
+        {:error, _} ->
+          {:error, {:review_artifact_missing, artifact_path}}
+      end
+    else
+      :ok
+    end
+  end
+
+  defp assert_review_report_present(_artifact_path), do: :ok
 
   # The report usually sits in the run's worktree, which is reclaimed after the run, so a copy
   # that outlives it is kept in the run's directory (`RunArtifacts.archive/5`, the one owner of

@@ -60,11 +60,36 @@ defmodule ForemanServer.PrRisk do
   @spec parse_judgement(String.t()) :: judgement
   def parse_judgement(contents) when is_binary(contents) do
     case ReviewFindings.extract_block(contents, @start_marker, @end_marker) do
-      :absent -> absent()
+      :absent -> misspelled_marker(contents)
       {:error, reason} -> malformed(reason)
       {:ok, block} -> parse_block(block)
     end
   end
+
+  # No exact-marker block: a start marker that differs from the exact one (the real near-miss is
+  # JUDGMENT for JUDGEMENT) is a malformed judgement naming both spellings, never a lenient parse
+  # and never plain "absent". Lines are matched like the exact marker's: trimmed, outside fences.
+  defp misspelled_marker(contents) do
+    found =
+      contents
+      |> ReviewFindings.unfenced_lines()
+      |> Enum.find_value(fn {_index, line} -> near_miss(String.trim(line)) end)
+
+    case found do
+      nil -> absent()
+      name -> malformed(:invalid_field, misspelled_detail(name))
+    end
+  end
+
+  defp near_miss(line) do
+    case Regex.run(~r/^<!--\s*(FOREMAN_RISK_JUDG\w*_START)\s*-->$/, line) do
+      [_, name] -> if "<!-- #{name} -->" == @start_marker, do: nil, else: name
+      _ -> nil
+    end
+  end
+
+  defp misspelled_detail(name),
+    do: "found #{name}, expected FOREMAN_RISK_JUDGEMENT_START"
 
   @max_listed_unresolved 20
   @max_listed_description 300
@@ -333,12 +358,14 @@ defmodule ForemanServer.PrRisk do
       not Regex.match?(~r/[\x00-\x08\x0B-\x1F\x7F]/u, value)
   end
 
-  defp malformed(reason) do
+  defp malformed(reason), do: malformed(reason, detail(reason))
+
+  defp malformed(reason, defect_detail) do
     %{
       absent()
       | status: "malformed",
         defect: Atom.to_string(reason),
-        defect_detail: detail(reason)
+        defect_detail: defect_detail
     }
   end
 
