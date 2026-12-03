@@ -315,6 +315,7 @@ This records the evidence for the proposed criterion above. The operator graded 
 * The coordinator still dispatches `project.repo.add`, `schedule.create` and `project.resume` as operator; that is a property of the compile-time list, not of a credential.
 * "None can weaken the gate's own settings" still has no test of its own, and this week did not probe it from a seat.
 * Merges on PRs #1 to #4 ran with the gate off (`--acknowledge-gate-off`); PR #5 merged with waived `findings_other_sha` and `risk_high`; the PR-fix agent ran on the host (`FOREMAN_PR_FIX_SANDBOX=host`) because the docker sandbox has no pi credentials. The scratch repository's `test` check only asserts that a file exists.
+* The scratch GitHub repository was deleted at cleanup, so the PR numbers cited in this section (#1 to #9) are historical and no longer resolve; the record is the transcribed notes, alongside the already-deleted event store and per-run session artifacts.
 * G-04 (an agent-authored review artifact) was not exercised. The seat-to-advisor report path was queued, not delivered live. One seat runtime, one repository, one week.
 * Defects found, not part of the criterion: `gh` 2.106 prints a hint to stderr when `AGENT`, `CLAUDECODE` or `OMPCODE` is set, and Foreman merges stderr into stdout when parsing `gh` JSON (`gh_unparsable`, no `run.pr.ready`); a required check can read `missing` for a minute or two after a push.
 
