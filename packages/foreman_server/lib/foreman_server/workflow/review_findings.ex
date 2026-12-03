@@ -69,6 +69,7 @@ defmodule ForemanServer.Workflow.ReviewFindings do
           | :invalid_field
           | :too_large
           | :too_many_findings
+          | {:invalid_field, String.t()}
   @type defect :: reason | :unreadable
 
   defmodule Finding do
@@ -181,12 +182,20 @@ defmodule ForemanServer.Workflow.ReviewFindings do
   the marker exactly and lies outside a fenced code block (`unfenced_lines/1`
   defines the fence).
 
+  When no line counts but an unfenced line BEGINS at column 0 with a marker text followed by more
+  text (the whole block on one line), the result is `{:error, {:invalid_field, detail}}` naming
+  the marker, which must stand alone on its own line; nothing inline is accepted. A mention
+  inside a code fence, an indented or `> `-quoted marker and a marker in running text stay
+  `:absent`: they are deliberate quotations, not an attempt at the block.
+
   Returns `{:ok, block}`, `:absent` (no counted marker), or
   `{:error, :multiple_blocks}` (a second counted start or end) /
   `{:error, :unterminated_block}` (a lone, misordered or never-closed marker).
   """
   @spec extract_block(String.t(), String.t(), String.t()) ::
-          {:ok, String.t()} | :absent | {:error, :multiple_blocks | :unterminated_block}
+          {:ok, String.t()}
+          | :absent
+          | {:error, :multiple_blocks | :unterminated_block | {:invalid_field, String.t()}}
   def extract_block(contents, start_marker, end_marker)
       when is_binary(contents) and is_binary(start_marker) and is_binary(end_marker) do
     lines = String.split(contents, "\n")
@@ -194,7 +203,7 @@ defmodule ForemanServer.Workflow.ReviewFindings do
 
     case {starts, ends} do
       {[], []} ->
-        :absent
+        inline_marker(lines, start_marker, end_marker)
 
       {[s], [e]} when s < e ->
         {:ok, lines |> Enum.slice((s + 1)..(e - 1)//1) |> Enum.join("\n")}
@@ -232,6 +241,9 @@ defmodule ForemanServer.Workflow.ReviewFindings do
   """
   @spec defect({:malformed, reason} | {:error, {:unreadable, term()}}) ::
           {defect, String.t()}
+  def defect({:malformed, {:invalid_field, detail}}) when is_binary(detail),
+    do: {:invalid_field, String.slice(detail, 0, @max_detail)}
+
   def defect({:malformed, reason}) when reason in @reasons, do: {reason, reason_detail(reason)}
 
   def defect({:error, {:unreadable, reason}}) do
@@ -500,6 +512,22 @@ defmodule ForemanServer.Workflow.ReviewFindings do
       end)
 
     {Enum.reverse(starts), Enum.reverse(ends)}
+  end
+
+  defp inline_marker(lines, start_marker, end_marker) do
+    unfenced = unfenced(lines)
+
+    case Enum.find([start_marker, end_marker], fn marker ->
+           Enum.any?(unfenced, fn {_idx, line} -> String.starts_with?(line, marker) end)
+         end) do
+      nil ->
+        :absent
+
+      marker ->
+        {:error,
+         {:invalid_field,
+          "the marker #{marker} must be alone on its own line, at column 0; it was found followed by other text"}}
+    end
   end
 
   # The one fence state machine: `{index, line}` of every line outside a fenced code block.

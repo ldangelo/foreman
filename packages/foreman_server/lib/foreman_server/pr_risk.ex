@@ -61,6 +61,7 @@ defmodule ForemanServer.PrRisk do
   def parse_judgement(contents) when is_binary(contents) do
     case ReviewFindings.extract_block(contents, @start_marker, @end_marker) do
       :absent -> misspelled_marker(contents)
+      {:error, {reason, defect_detail}} -> malformed(reason, defect_detail)
       {:error, reason} -> malformed(reason)
       {:ok, block} -> parse_block(block)
     end

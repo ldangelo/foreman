@@ -358,6 +358,24 @@ defmodule ForemanServer.Workflow.ReviewFindingsTest do
     end
   end
 
+  describe "parse/1 inline markers" do
+    test "the whole block on one line is malformed, naming the marker; nothing inline is parsed" do
+      inline = "#{@start} #{Jason.encode!(doc())} #{@end_}\n"
+
+      assert {:malformed, {:invalid_field, detail}} = ReviewFindings.parse(inline)
+      assert detail =~ @start
+      assert detail =~ "alone on its own line"
+
+      assert {:invalid_field, ^detail} =
+               ReviewFindings.defect({:malformed, {:invalid_field, detail}})
+    end
+
+    test "an inline mention inside a code fence stays absent; the exact block still parses" do
+      assert ReviewFindings.parse("```\n#{@start} {} #{@end_}\n```\n") == :absent
+      assert {:recorded, %{findings: [_]}} = ReviewFindings.parse(valid_block())
+    end
+  end
+
   describe "parse/1 counted one-pair rule" do
     test "a carried-forward block at column 0 then the final block is multiple_blocks" do
       assert ReviewFindings.parse(valid_block() <> "\nmore text\n" <> valid_block()) ==

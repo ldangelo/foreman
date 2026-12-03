@@ -41,6 +41,16 @@ defmodule ForemanServer.PrRiskTest do
       assert %{status: "absent", defect_detail: nil} = PrRisk.parse_judgement("# Review\n")
     end
 
+    test "the whole judgement on one line is malformed, naming the marker" do
+      text = "#{@start} #{json()} #{@end_}\n"
+
+      assert %{status: "malformed", defect: "invalid_field", defect_detail: detail} =
+               PrRisk.parse_judgement(text)
+
+      assert detail =~ "FOREMAN_RISK_JUDGEMENT_START"
+      assert detail =~ "alone on its own line"
+    end
+
     test "the exact marker still parses" do
       assert %{status: "recorded", level: "MEDIUM"} = PrRisk.parse_judgement(block())
     end

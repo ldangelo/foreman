@@ -3239,7 +3239,7 @@ HTML comment, alone on its line and starting at column 0, outside any code fence
 marker line quoted inside a code fence (or indented, or prefixed with `> `) is not
 counted; a marker line outside a fence counts. If a review writes a second counted
 start or end marker, the block has the defect `multiple_blocks` (a lone marker, or a
-start with no end, is `unterminated_block`). A start marker spelled differently from the exact one (such as `FOREMAN_RISK_JUDGMENT_START`) is not accepted: the judgement is `malformed` with defect `invalid_field` and a detail naming the spelling found and the one expected. In the findings block such a defect makes
+start with no end, is `unterminated_block`). A start marker spelled differently from the exact one (such as `FOREMAN_RISK_JUDGMENT_START`) is not accepted: the judgement is `malformed` with defect `invalid_field` and a detail naming the spelling found and the one expected. A marker followed by other text on the same line (the whole block on one line) is likewise `invalid_field`: each marker must be alone on its own line. In the findings block such a defect makes
 the findings record `malformed` (`findings_malformed`, which cannot be waived; only the
 old bullet format, defect `legacy_format`, reads `findings_legacy_format`, which can).
 In the risk judgement block the same defects only make the judgement `malformed`: no
