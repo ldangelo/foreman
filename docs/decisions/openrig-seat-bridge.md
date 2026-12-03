@@ -1,12 +1,12 @@
-# OpenRig seats and Foreman: the integration, in one page
+# Decision: OpenRig seats dispatch through a seat credential; Foreman keeps the merge gate
 
-Status: describes the design and the evidence as of 2026-12-03. It records what the seat-bridge
-week showed; the formal grading is in
+Status: accepted (2026-12-03). The operator may veto this in review. It records the design and
+what the seat-bridge week showed; the formal grading is in
 [`phase-1-trustworthy-pr-delivery-exit.md`](phase-1-trustworthy-pr-delivery-exit.md)
 (AC-006-1, graded pass, with its limits kept open there). This page adds no commands, events,
 routes, flags or config keys.
 
-## The idea
+## Context
 
 [OpenRig](https://openrig.dev) runs long-lived agent "seats" (a lead, a builder, a reviewer) in tmux.
 Foreman runs and governs units of work: it executes a workflow in a worktree, opens a PR,
@@ -21,7 +21,7 @@ OpenRig owns the persistent agents above; Foreman stays the run, PR and merge go
 Foreman's workflow engine is not grown to compete with OpenRig's, and the merge gate is not
 moved into OpenRig.
 
-## Who can do what
+## Decision: who can do what
 
 | Actor | Can | Cannot |
 |---|---|---|
@@ -55,10 +55,10 @@ skill) are OpenRig-native and are not in this repository.
 ## What the week showed
 
 Run once, by one operator, against a private scratch GitHub repository with a real pi agent, one
-Codex lead seat, and about a dozen real PRs.
+Codex lead seat, and nine real PRs.
 
 - Every forbidden path was refused with the seat token (credential matrix from a shell, on
-  `/api/commands`, the CLI and `/mcp`); no credential gives 401.
+  `/api/commands`, the CLI and `/mcp`); a request with no credential is refused with 401 on both `/api` and `/mcp`.
 - A real seat dispatched real runs; the operator kept approve and merge; the seat's report
   matched Foreman's own record.
 - A wrong head SHA was refused (`head_sha_mismatch`); a push after approval was refused
@@ -76,7 +76,7 @@ Decision recorded for the week: keep Foreman as the governance layer under OpenR
 - The 403 was not exercised from inside the rig: the in-rig seat declined the forbidden steps by
   its own rules and never sent them. The gateway refusal is evidenced by the shell matrix.
 - Not exercised: the agent-authored review artifact probe (G-04), conversation-preserving seat
-  restart, more than one repository, seat runtime or week.
+  restart, more than one repository, seat runtime, or week.
 - Used on scratch PRs and recorded as caveats: gate-off merges, waived findings, and a fix agent
   run unsandboxed on the host (the docker PR-fix sandbox has no pi credentials).
 - A same-user process can read a token; the coordinator still dispatches `project.repo.add`,
@@ -85,5 +85,6 @@ Decision recorded for the week: keep Foreman as the governance layer under OpenR
 - Defects found, not part of the criterion: `gh` 2.106 prints a hint to stderr when `AGENT`,
   `CLAUDECODE` or `OMPCODE` is set and Foreman merges stderr into stdout when parsing `gh` JSON;
   a required check can read `missing` for a minute or two after a push.
-- The week's event store and per-run session artifacts were deleted at cleanup. The scratch
-  repository is deleted, so PR numbers cited in the Phase 1 record are historical.
+- The week's event store and per-run session artifacts were deleted at cleanup, so the record is
+  the transcribed notes (the Phase 1 record says the same of the scratch repository and its PRs).
+- The seat skill and the rig spec are not published anywhere yet.
