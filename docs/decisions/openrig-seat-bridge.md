@@ -50,7 +50,9 @@ waivers.
    approval, or a wrong SHA, voids or refuses the merge.
 
 The seat-side artifacts (the `foreman-team` rig spec, its guidance, and the `foreman-delivery`
-skill) are OpenRig-native and are not in this repository.
+skill) are OpenRig-native files, kept as an example bundle in
+[`ops/openrig/foreman-team/`](../../ops/openrig/foreman-team/) (rig spec example, `CULTURE.md`,
+the skill, the `foreman-seat` wrapper and a seat-gate verification script).
 
 ## What the week showed
 
