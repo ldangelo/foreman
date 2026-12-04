@@ -21,6 +21,41 @@ defmodule ForemanServer.PrRiskTest do
 
   defp block(text \\ json()), do: "#{@start}\n#{text}\n#{@end_}\n"
 
+  describe "parse_judgement/1 misspelled marker" do
+    test "JUDGMENT (no E) is malformed invalid_field naming what was found and expected" do
+      text =
+        "# Review\n<!-- FOREMAN_RISK_JUDGMENT_START -->\n#{json()}\n<!-- FOREMAN_RISK_JUDGMENT_END -->\n"
+
+      assert %{
+               status: "malformed",
+               defect: "invalid_field",
+               defect_detail:
+                 "found FOREMAN_RISK_JUDGMENT_START, expected FOREMAN_RISK_JUDGEMENT_START"
+             } = PrRisk.parse_judgement(text)
+    end
+
+    test "a misspelled marker quoted in a code fence is absent; no marker is absent" do
+      assert %{status: "absent"} =
+               PrRisk.parse_judgement("```\n<!-- FOREMAN_RISK_JUDGMENT_START -->\n```\n")
+
+      assert %{status: "absent", defect_detail: nil} = PrRisk.parse_judgement("# Review\n")
+    end
+
+    test "the whole judgement on one line is malformed, naming the marker" do
+      text = "#{@start} #{json()} #{@end_}\n"
+
+      assert %{status: "malformed", defect: "invalid_field", defect_detail: detail} =
+               PrRisk.parse_judgement(text)
+
+      assert detail =~ "FOREMAN_RISK_JUDGEMENT_START"
+      assert detail =~ "alone on its own line"
+    end
+
+    test "the exact marker still parses" do
+      assert %{status: "recorded", level: "MEDIUM"} = PrRisk.parse_judgement(block())
+    end
+  end
+
   describe "parse_judgement/1 outcomes" do
     test "one valid block is recorded with its level and rationale" do
       assert %{status: "recorded", level: "MEDIUM", rationale: "changes the retry path"} =

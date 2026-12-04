@@ -1,0 +1,120 @@
+defmodule ForemanServer.Workflow.RunExecutorReviewReportTest do
+  @moduledoc """
+  `RunExecutor.phase_finish/5` fails a review phase (report named `REVIEW_*.md`) whose report is
+  missing, empty or whitespace-only with `{:review_artifact_empty | :review_artifact_missing, path}`,
+  records no `PhaseCompleted`, and leaves other phases' artifacts alone.
+  """
+  use ExUnit.Case, async: false
+
+  alias ForemanServer.{CommandRouter, ProjectionStore}
+  alias ForemanServer.TestSupport.{ProjectionStoreReset, RunSlotsReset, UniqueIds}
+  alias ForemanServer.Workflow.RunExecutor
+
+  @moduletag :tmp_dir
+
+  @content "# Implementation report\n\nwritten in a worktree that is reclaimed later ✓\n"
+
+  setup %{tmp_dir: dir} do
+    :ok = ForemanServer.DispatcherQuiesce.suspend!()
+    RunSlotsReset.reset!()
+    on_exit(&ProjectionStoreReset.reset!/0)
+
+    previous = System.get_env("HOME")
+    System.put_env("HOME", Path.join(dir, "home"))
+
+    on_exit(fn ->
+      if previous == nil, do: System.delete_env("HOME"), else: System.put_env("HOME", previous)
+    end)
+
+    run_id = UniqueIds.unique_run_id("review-report")
+    project_id = "project-#{run_id}"
+    repo = Path.join(dir, "repo")
+    File.mkdir_p!(repo)
+
+    {:ok, _} =
+      CommandRouter.dispatch(%{
+        type: "project.register",
+        payload: %{project_id: project_id, path: repo},
+        aggregate_id: "project:#{project_id}"
+      })
+
+    assert {:ok, started} =
+             ForemanServer.RunAdmission.start(project_id, %{
+               run_id: run_id,
+               task_id: "task-#{run_id}",
+               workflow_snapshot: %{phases: []},
+               phase_specs: []
+             })
+
+    refute started in [:queued, :slot_queued]
+
+    spec = %{name: "first"}
+
+    state = %{
+      run_id: run_id,
+      task: %{task_id: "task-#{run_id}", project_id: project_id},
+      resuming?: false,
+      resume_from: 0,
+      phase_specs: [spec, %{name: "second"}],
+      current_phase: nil,
+      status: :ready,
+      completed: [],
+      phase_statuses: %{},
+      worktree_spec: %{enabled: false},
+      plan_context: nil,
+      artifact_base: RunExecutor.artifact_base()
+    }
+
+    # The report of phase 1, where a `{task.projectReportsDir}` template puts it: in the worktree.
+    report = Path.join([dir, "worktree", "docs", "reports", "REVIEW_REPORT.md"])
+    File.mkdir_p!(Path.dirname(report))
+    File.write!(report, @content)
+
+    assert {:ok, state, record} = RunExecutor.phase_begin(state, spec, 0)
+
+    %{run_id: run_id, state: state, spec: spec, record: record, report: report, dir: dir}
+  end
+
+  test "an empty review report fails the phase", ctx do
+    %{run_id: run_id, state: state, spec: spec, record: record, report: report} = ctx
+    File.write!(report, "")
+
+    assert {:error, {:review_artifact_empty, ^report}} =
+             RunExecutor.phase_finish(state, spec, 0, record, report)
+
+    refute Enum.any?(ProjectionStore.phases_for_run(run_id), &(&1.status == "completed"))
+  end
+
+  test "a whitespace-only review report fails the phase", ctx do
+    %{state: state, spec: spec, record: record, report: report} = ctx
+    File.write!(report, " \n\t\n")
+
+    assert {:error, {:review_artifact_empty, ^report}} =
+             RunExecutor.phase_finish(state, spec, 0, record, report)
+  end
+
+  test "a missing review report fails the phase", ctx do
+    %{state: state, spec: spec, record: record, report: report} = ctx
+    File.rm!(report)
+
+    assert {:error, {:review_artifact_missing, ^report}} =
+             RunExecutor.phase_finish(state, spec, 0, record, report)
+  end
+
+  test "a non-empty review report completes the phase", ctx do
+    %{state: state, spec: spec, record: record, report: report} = ctx
+    File.write!(report, "# Review\nok\n")
+
+    assert {:ok, %{phase_statuses: %{1 => :completed}}} =
+             RunExecutor.phase_finish(state, spec, 0, record, report)
+  end
+
+  test "an empty non-review artifact is not inspected", ctx do
+    %{state: state, spec: spec, record: record, dir: dir} = ctx
+    other = Path.join(dir, "IMPLEMENT_REPORT.md")
+    File.write!(other, "")
+
+    assert {:ok, %{phase_statuses: %{1 => :completed}}} =
+             RunExecutor.phase_finish(state, spec, 0, record, other)
+  end
+end

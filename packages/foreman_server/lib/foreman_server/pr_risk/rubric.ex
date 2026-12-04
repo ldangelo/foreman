@@ -559,19 +559,28 @@ defmodule ForemanServer.PrRisk.Rubric do
       true ->
         judged(
           to_string_or_nil(get(judgement, :status)),
-          to_string_or_nil(get(judgement, :level))
+          to_string_or_nil(get(judgement, :level)),
+          to_string_or_nil(get(judgement, :defect_detail))
         )
     end
   end
 
-  defp judged("recorded", level) when level in @levels,
+  defp judged("recorded", level, _detail) when level in @levels,
     do: rule("judgement", level, "agent_claim", "the review judged #{level}")
 
-  defp judged("recorded", _level),
+  defp judged("recorded", _level, _detail),
     do: judgement_high("malformed", "the judgement has no valid level")
 
-  defp judged("absent", _level), do: judgement_high("missing", "the review wrote no judgement")
-  defp judged(_status, _level), do: judgement_high("malformed", "the judgement is malformed")
+  defp judged("absent", _level, _detail),
+    do: judgement_high("missing", "the review wrote no judgement")
+
+  # The parser's own defect detail (e.g. a misspelled marker: found X, expected Y) is what tells
+  # the operator what to fix, so it is shown when there is one.
+  defp judged(_status, _level, detail) when is_binary(detail) and detail != "",
+    do: judgement_high("malformed", "the judgement is malformed (#{detail})")
+
+  defp judged(_status, _level, _detail),
+    do: judgement_high("malformed", "the judgement is malformed")
 
   defp judgement_high(label, detail),
     do: rule("judgement", "HIGH", "agent_claim", "#{label}: #{detail}")
