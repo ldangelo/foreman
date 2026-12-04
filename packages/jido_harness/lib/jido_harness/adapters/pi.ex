@@ -457,6 +457,21 @@ defmodule Jido.Harness.Adapters.Pi do
     end
   end
 
+  # pi's retry loop gave up (`success: false`) after an earlier turn may have succeeded; no later `agent_end`
+  # need carry the failure. `"Retry cancelled"` is pi 1.7.0's text for an aborted retry (see UPSTREAM_PIN.md).
+  def map_event(%{"type" => "auto_retry_end", "success" => false, "finalError" => "Retry cancelled"} = raw),
+    do: [Helpers.event(:pi, :run_cancelled, nil, %{"reason" => "Retry cancelled"}, raw)]
+
+  def map_event(%{"type" => "auto_retry_end", "success" => false} = raw) do
+    error =
+      case raw do
+        %{"finalError" => error} when is_binary(error) and error != "" -> error
+        _raw -> "Pi retries exhausted"
+      end
+
+    [Helpers.event(:pi, :run_failed, nil, %{"error" => error}, raw)]
+  end
+
   def map_event(raw) when is_map(raw), do: [provider_event(raw)]
 
   def map_event(raw),

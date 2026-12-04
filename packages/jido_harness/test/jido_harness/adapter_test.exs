@@ -644,6 +644,70 @@ defmodule Jido.Harness.AdapterTest do
     end
   end
 
+  describe "pi auto_retry_end" do
+    defp retry_end(success, extra \\ %{}),
+      do: Map.merge(%{"type" => "auto_retry_end", "success" => success, "attempt" => 3}, extra)
+
+    defp retry_start, do: %{"type" => "auto_retry_start", "attempt" => 1, "maxAttempts" => 3}
+    defp settled, do: %{"type" => "agent_settled", "aborted" => false}
+
+    defp exhausted_records(final_error) do
+      [
+        stdout(message_end(text_turn("done"))),
+        stdout(retry_start()),
+        stdout(retry_end(false, %{"finalError" => final_error})),
+        stdout(settled()),
+        process_event(:exited, nil)
+      ]
+    end
+
+    test "retries spent after an earlier good turn fail the run with pi's final error (live input)" do
+      events = pi_run(exhausted_records("429 spent"), %{live_input: true})
+
+      assert run_failed_errors(events) == ["429 spent"]
+      refute Enum.any?(events, &(&1.type == :run_completed))
+    end
+
+    test "retries spent after an earlier good turn fail the run with pi's final error (run mode)" do
+      events = pi_run(exhausted_records("429 spent"))
+
+      assert run_failed_errors(events) == ["429 spent"]
+      refute Enum.any?(events, &(&1.type == :run_completed))
+    end
+
+    test "a retry that pi cancelled cancels the run instead of failing it" do
+      events = pi_run(exhausted_records("Retry cancelled"), %{live_input: true})
+
+      assert [%Event{payload: %{"reason" => "Retry cancelled"}}] = Enum.filter(events, &(&1.type == :run_cancelled))
+      assert run_failed_errors(events) == []
+    end
+
+    test "an exhausted retry without a final error text fails with a default" do
+      records = [stdout(retry_end(false)), process_event(:exited, nil)]
+
+      assert run_failed_errors(pi_run(records)) == ["Pi retries exhausted"]
+    end
+
+    test "a retry that succeeds does not fail the run" do
+      records = [
+        stdout(message_end(text_turn("first"))),
+        stdout(message_end(failed_turn("429 once"))),
+        stdout(%{"type" => "agent_end", "willRetry" => true, "messages" => [failed_turn("429 once")]}),
+        stdout(retry_start()),
+        stdout(message_end(text_turn("second"))),
+        stdout(retry_end(true)),
+        stdout(%{"type" => "agent_end", "willRetry" => false, "messages" => [text_turn("second")]}),
+        stdout(settled()),
+        process_event(:exited, nil)
+      ]
+
+      events = pi_run(records, %{live_input: true})
+
+      assert run_failed_errors(events) == []
+      refute Enum.any?(events, &(&1.type == :run_cancelled))
+    end
+  end
+
   defp pi_run(process_events, provider_options \\ %{}, process_manager \\ ReplayProcessManager) do
     request = RunRequest.new!(%{prompt: "x", provider_options: provider_options})
     context = %{run_id: "run_replay", config: %{}, run_owner: process_events, process_manager: process_manager}

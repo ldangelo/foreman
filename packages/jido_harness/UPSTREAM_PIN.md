@@ -63,7 +63,7 @@ The package name remains `:jido_harness`.
 ## Deviations from upstream
 
 This tree is not byte-identical to upstream at the pinned SHA. It differs in
-four ways; the first two are described under "Build role and sync" above.
+five ways; the first two are described under "Build role and sync" above.
 
 1. **Sync from the Sunstone-Partners fork** (`e41fc165`): the Grok 1.0 mapper
    and `Jido.Harness.Escript`, in neither upstream SHA `8bf0d52f` nor 2.0.0.
@@ -88,6 +88,11 @@ four ways; the first two are described under "Build role and sync" above.
    CLI prices a model name it does not know, such as a LiteLLM alias, at its default model's rate). A
    record that states no basis keeps its figure. Pinned by `test/jido_harness/claude_cost_test.exs` and
    `test/support/fixtures/claude_live_unknown_model.jsonl` (records of claude 2.1.309).
+5. **Pi retry exhaustion** (Foreman): `Pi.map_event/1` maps pi's `auto_retry_end` with `success: false` to
+   `run_failed` (error = `finalError`, default "Pi retries exhausted"), so a run whose retries run out after
+   an earlier good turn no longer completes. `finalError == "Retry cancelled"` (an aborted retry) maps to
+   `run_cancelled`; that text is pinned to pi 1.7.0, and the cancel test in `test/jido_harness/adapter_test.exs`
+   is what catches a reword. `auto_retry_start` and `auto_retry_end` with `success: true` stay provider events.
 
 Local-only additions: `UPSTREAM_PIN.md`, `patches/erlexec/` (the patch above),
 `deps/` (committed so `mix deps.get` and `mix compile` succeed offline) and
