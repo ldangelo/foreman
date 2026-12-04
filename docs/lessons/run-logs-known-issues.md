@@ -430,6 +430,17 @@ hide a split secret is shown twice, both redacted. The fix is write-time assembl
 message (`foreman-l30ao.5`). Until it lands, do not treat stored run output as free of secret values an agent echoed in
 pieces.
 
+## A pi turn that returns nothing is failed by a global extension, and its log is the record (2026-12-03, run-e8adc865)
+
+pi here loads a **global** extension, `billion-context` (v0.1.216, `npm:billion-context` in pi's `settings.json`), which runs a local proxy between pi and the model endpoint. When the upstream answers a turn with a completed reply that has no usable output, it retries once with a continuation nudge; if that is also empty it raises an in-band error, `[acp-proxy: the turn degenerated again after the continuation nudge]`, which pi records as an assistant message with `stopReason: "error"`. That text names the extension, not the model endpoint, and nothing on the endpoint's side need have logged it.
+
+Reading a run that shows it:
+
+- **The record is local:** `~/.local/state/billion-context/bili.log` (local time, not UTC; rotated into `bili.log.archive/`, retention is configurable). The lines to look for are `degenerate terminal turn (no usable output); retrying once` and `degenerate terminal turn again after the retry; emitting an in-band error`.
+- **The join key is the pi session id**, the `provider_session_id` of the run's `WorkerSessionBound` event; it is also the `[sess=...]` field in `bili.log` and the file name of the pi session JSONL under `~/.pi/agent/sessions/`.
+- **Whether the endpoint caused it is not decided by this log.** In run-e8adc865 the same events appear on days before the endpoint's database or disk failed, and phase 3 of the same run recovered from one. The endpoint's own logs may be missing when its disk is full.
+- A run that ends this way must fail, not complete: that is what the `auto_retry_end` mapping (pi retries exhausted) and the empty-`REVIEW*`-artifact check above are for.
+
 ## Outbound messaging delivery notes
 
 `ForemanServer.Messaging.notify/2` only enqueues provider-neutral notification
