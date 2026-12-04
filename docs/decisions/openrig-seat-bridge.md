@@ -135,6 +135,6 @@ completes the run (`foreman-5e6gd`); whether a marker may start a line with JSON
 - Defects found, not part of the criterion: `gh` 2.106 prints a hint to stderr when `AGENT`,
   `CLAUDECODE` or `OMPCODE` is set and Foreman merges stderr into stdout when parsing `gh` JSON;
   a required check can read `missing` for a minute or two after a push.
-- The week's event store and per-run session artifacts were deleted at cleanup, so the record is
-  the transcribed notes (the Phase 1 record says the same of the scratch repository and its PRs).
+- The scratch-repository week's event store and per-run session artifacts were deleted at cleanup,
+  so the record is the transcribed notes (the Phase 1 record says the same of the scratch repository and its PRs).
 - The seat skill and the rig spec are published as an example bundle in `ops/openrig/foreman-team/`; a seat dispatching on a real repository has not been shown (see the real-work test above).
