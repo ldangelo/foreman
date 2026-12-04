@@ -230,12 +230,13 @@ defmodule Jido.Harness.LiveInputTest do
 
       assert {:ok, result} = Run.await(run_id, 15_000)
       assert result.status == :failed
+      assert result.error.message =~ "429"
       assert result.error.message =~ "bili_throttle_hold"
 
-      # The records that would have failed the run never decoded and the harness went idle on agent_settled:
-      # the failed turns pi reported are the only outcome left.
+      # None of the agent_end records decoded; `auto_retry_end` (success: false) now fails the run with pi's final
+      # error before agent_settled is read, so the harness never goes idle.
       assert Enum.count(result.events, &undecodable?/1) == 4
-      assert Enum.count(result.events, &(&1.type == :input_idle)) == 1
+      assert Enum.count(result.events, &(&1.type == :input_idle)) == 0
       assert Enum.count(result.events, &(&1.type == :run_failed)) == 1
       refute Enum.any?(result.events, &(&1.type == :run_completed))
       refute Enum.any?(result.events, &exit_grace_expired?/1)

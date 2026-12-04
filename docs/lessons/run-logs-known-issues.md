@@ -274,6 +274,14 @@ turns, then exit 0 with no `agent_end` / `agent_settled`; `=silent`: answers the
 ("Pi.run/2 once pi has exited 0": json and rpc mode, replayed process events); against the pre-fix `pi.ex` /
 `cli_stream.ex` the e2e runs end `:completed`.
 
+**Follow-up: `auto_retry_end` is itself terminal (foreman-pi-auto-retry-end).** A pi whose earlier turn succeeded and whose
+later retries ran out, with no readable `agent_end`, still completed: the latest turn was fine and only `auto_retry_start` /
+`auto_retry_end {success: false, finalError}` carried the failure. `Pi.map_event/1` now maps `auto_retry_end` with
+`success: false` to `run_failed` (error = `finalError`, default "Pi retries exhausted"), or to `run_cancelled` when
+`finalError` is `"Retry cancelled"` (pi 1.7.0's text for an aborted retry; the cancel test in `adapter_test.exs` catches a
+reword). `auto_retry_start` and `auto_retry_end {success: true}` stay provider events. Not changed: an `agent_end`
+`willRetry: false` whose failed attempt is missing from `messages` still reads as a success.
+
 ## A headless pi's `ask` is an RPC dialog nobody can answer, so the harness cancels it (2026-11-06, foreman-vbfmo.3)
 
 **Symptom.** A phase sat on an `ask` until an operator stepped in: `run-ec9d1ce7` (ensemble `br-mvaw`, `coderabbit-review`: "Which
