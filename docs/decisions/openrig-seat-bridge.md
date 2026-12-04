@@ -49,6 +49,27 @@ waivers.
 5. The operator runs `run approve-merge` at the live head SHA, then `run merge`. A push after
    approval, or a wrong SHA, voids or refuses the merge.
 
+```mermaid
+flowchart LR
+  subgraph OR["OpenRig rig foreman@ (3 seats)"]
+    LEAD["orch-lead (codex)"]; BUILD["dev-build (claude-code)"]; REVIEW["dev-review (codex)"]
+    SKILL["foreman-delivery skill + CULTURE.md"]
+  end
+  WRAP["foreman-seat wrapper: reads the seat token file (mode 600) at call time"]
+  subgraph FM["Foreman server"]
+    API["/api: caller typed by token"]; ES[("event store + projections")]
+    ENG["execution engine: workflow runs in a worktree"]
+    MON["PR monitor: polls GitHub checks"]; GATE["merge gate: checks + review findings + risk"]
+  end
+  AGENT["agent worker (pi) in a git worktree"]; GH["GitHub PR + required checks"]
+  OP(["Operator: operator token"])
+  LEAD & BUILD & REVIEW --> SKILL --> WRAP -->|seat token| API
+  OP -->|operator token| API
+  API --> ES; API --> ENG --> AGENT
+  AGENT --> GH; ENG --> GH
+  GH --> MON --> GATE; ES --> GATE; GATE -.->|eligible| OP
+```
+
 The seat-side artifacts (the `foreman-team` rig spec, its guidance, and the `foreman-delivery`
 skill) are OpenRig-native files, kept as an example bundle in
 [`ops/openrig/foreman-team/`](../../ops/openrig/foreman-team/) (rig spec example, `CULTURE.md`,
@@ -73,6 +94,33 @@ Codex lead seat, and nine real PRs.
 
 Decision recorded for the week: keep Foreman as the governance layer under OpenRig seats.
 
+## What the real-work test found (2026-12-04)
+
+The same bridge, run on this repository with a real bead (`foreman-vbfmo.13`, a docs note). The
+seat leg was not exercised: the lead seat's model endpoint was down, so the operator dispatched
+with the operator token. Everything after dispatch ran as designed: base resolution, checks,
+gate, operator approval at the head SHA, merge.
+
+Defects it exposed:
+
+- A required check read `missing` until the PR monitor polled; the monitor is opt-in
+  (`FOREMAN_PR_MONITOR_ENABLED=true`) and makes its first poll five minutes after the server starts.
+- A review phase whose provider turn failed wrote a 0-byte report and was recorded completed, so
+  the gate read `findings_absent` and `risk_high`. Fixed: an empty or missing `REVIEW*` artifact
+  now fails the phase, and a misspelled or inline risk-judgement/findings marker is named as
+  malformed instead of absent (#1007). pi's `auto_retry_end` (retries exhausted) now fails the
+  run, and a cancelled retry cancels it (#1009).
+- The cause of the empty provider reply is not established. A global pi extension reported it
+  after one empty retry; its own log is the only record (see `docs/lessons/run-logs-known-issues.md`).
+- The re-run's review wrote valid findings and judgement blocks with each marker inline on one
+  line, which the parser reads as absent; the operator waived `findings_absent,risk_high` after
+  reading the PR, then approved and merged (#1008).
+
+Open, filed as beads: a finished CLI-submitted run never closes its bead and a retry needs a new
+work id (`foreman-5tsto`); a failed pi attempt omitted from the final `agent_end` messages still
+completes the run (`foreman-5e6gd`); whether a marker may start a line with JSON after it
+(`foreman-dcz9o`).
+
 ## What is not shown, and the known limits
 
 - The 403 was not exercised from inside the rig: the in-rig seat declined the forbidden steps by
@@ -87,6 +135,6 @@ Decision recorded for the week: keep Foreman as the governance layer under OpenR
 - Defects found, not part of the criterion: `gh` 2.106 prints a hint to stderr when `AGENT`,
   `CLAUDECODE` or `OMPCODE` is set and Foreman merges stderr into stdout when parsing `gh` JSON;
   a required check can read `missing` for a minute or two after a push.
-- The week's event store and per-run session artifacts were deleted at cleanup, so the record is
-  the transcribed notes (the Phase 1 record says the same of the scratch repository and its PRs).
-- The seat skill and the rig spec are not published anywhere yet.
+- The scratch-repository week's event store and per-run session artifacts were deleted at cleanup,
+  so the record is the transcribed notes (the Phase 1 record says the same of the scratch repository and its PRs).
+- The seat skill and the rig spec are published as an example bundle in `ops/openrig/foreman-team/`; a seat dispatching on a real repository has not been shown (see the real-work test above).
