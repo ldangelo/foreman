@@ -8,7 +8,7 @@ defmodule ForemanServer.MCP.Auth do
 
   ## Behaviour
 
-  Only the **operator** token (`:api_bearer_token`, `FOREMAN_API_TOKEN`) is ever
+  Only the **operator** token (`:api_bearer_token`, `FOREMAN_API_OPERATOR_TOKEN`) is ever
   accepted. The restricted seat token (`:api_seat_token`) is NOT accepted on MCP, so
   a seat can never reach the operator-only commands (`merge_approve`, `run.pr.merge`,
   `run.pr.waive_evidence`, ...) through an MCP tool.

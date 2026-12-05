@@ -10,7 +10,7 @@ defmodule ForemanServerWeb.Plugs.BearerAuth do
   token, with the same 401 body, so nothing reveals which credential matched):
 
     * **Operator** — `:foreman_server, :api_bearer_token`
-      (`FOREMAN_API_TOKEN` at runtime). Full API access: `:operator`.
+      (`FOREMAN_API_OPERATOR_TOKEN` at runtime). Full API access: `:operator`.
     * **Seat** — `:foreman_server, :api_seat_token`
       (`FOREMAN_API_SEAT_TOKEN` at runtime), optional. A restricted agent
       credential: `:seat`. It never widens: with no operator token
@@ -44,7 +44,7 @@ defmodule ForemanServerWeb.Plugs.BearerAuth do
   import Plug.Conn
 
   @no_token_detail "no API token is configured on the server " <>
-                     "(set FOREMAN_API_TOKEN, or allow_insecure_local for local development)"
+                     "(set FOREMAN_API_OPERATOR_TOKEN, or allow_insecure_local for local development)"
 
   @doc false
   def init(opts), do: opts

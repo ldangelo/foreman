@@ -63,7 +63,7 @@ config :foreman_server, :prod_secret_provider,
       app: :foreman_server,
       key: :api_bearer_token,
       config_key: nil,
-      env: "FOREMAN_API_TOKEN",
+      env: "FOREMAN_API_OPERATOR_TOKEN",
       secret_key: :api_bearer_token,
       required: false
     ]
