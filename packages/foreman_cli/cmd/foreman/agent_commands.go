@@ -183,8 +183,8 @@ func commandsInstall(args []string) error {
 	for rel, body := range result.Files {
 		path := filepath.Join(dir, filepath.FromSlash(rel))
 		paths[path] = body
-		if strings.Contains(body, os.Getenv("FOREMAN_API_TOKEN")) && os.Getenv("FOREMAN_API_TOKEN") != "" {
-			return fmt.Errorf("foreman commands install: refusing to write asset containing FOREMAN_API_TOKEN literal: %s", path)
+		if assetContainsOperatorToken(body) {
+			return fmt.Errorf("foreman commands install: refusing to write asset containing operator token literal: %s", path)
 		}
 		if _, err := os.Stat(path); err == nil && !*force {
 			return fmt.Errorf("foreman commands install: target exists; pass --force to overwrite: %s", path)
