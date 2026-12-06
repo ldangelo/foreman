@@ -105,7 +105,7 @@ config :foreman_server, :mcp,
 # JSON `/api` pipeline (ForemanServerWeb.Plugs.BearerAuth). With no
 # `:api_bearer_token` configured the API answers 401 unless
 # `allow_insecure_local` is exactly `true`. Opt-in for local development only:
-# dev.exs/test.exs enable it; production uses FOREMAN_API_TOKEN (or
+# dev.exs/test.exs enable it; production uses FOREMAN_API_OPERATOR_TOKEN (or
 # FOREMAN_API_ALLOW_INSECURE_LOCAL=true via runtime.exs).
 config :foreman_server, :api, allow_insecure_local: false
 

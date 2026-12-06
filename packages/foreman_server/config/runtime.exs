@@ -5,11 +5,11 @@ import Config
 # set unless its variable is present, so an unset variable never overrides
 # `dev.exs`/`prod.exs`, and the API stays off by default.
 #
-#   FOREMAN_API_TOKEN                        OPERATOR bearer token every /api call must present (unset = /api answers 401); full access
+#   FOREMAN_API_OPERATOR_TOKEN                        OPERATOR bearer token every /api call must present (unset = /api answers 401); full access
 #   FOREMAN_API_SEAT_TOKEN                   optional restricted SEAT bearer token for agents: GET any /api route, and POST
 #                                            /api/commands for task.create, run.cancel and the run.pr.fix_* commands only.
-#                                            Must differ from FOREMAN_API_TOKEN (the node refuses to boot with an equal pair).
-#                                            Also refused at boot with no FOREMAN_API_TOKEN while FOREMAN_API_ALLOW_INSECURE_LOCAL is on.
+#                                            Must differ from FOREMAN_API_OPERATOR_TOKEN (the node refuses to boot with an equal pair).
+#                                            Also refused at boot with no FOREMAN_API_OPERATOR_TOKEN while FOREMAN_API_ALLOW_INSECURE_LOCAL is on.
 #                                            Not accepted on /mcp or the browser dashboard.
 #   FOREMAN_API_ALLOW_INSECURE_LOCAL=true    with no token set, let /api through unauthenticated (local use only)
 #   FOREMAN_PR_FIX_SANDBOX=docker|host       where PR fix runs execute (default docker)
@@ -40,7 +40,7 @@ if config_env() != :test do
 
   config :foreman_server, :secret_store, dir: Path.join(System.user_home!(), ".foreman/secrets")
 
-  case System.get_env("FOREMAN_API_TOKEN") do
+  case System.get_env("FOREMAN_API_OPERATOR_TOKEN") do
     token when token in [nil, ""] -> :ok
     token -> config :foreman_server, :api_bearer_token, token
   end

@@ -18,7 +18,7 @@ examples to copy and adapt, not something Foreman reads.
 - **A Foreman server with the credential split (#998) and a CLI with `run submit --auto-approve[=false]`
   and `task approve` (#1000).** Without #998 there is no seat gate: the seat credential would be the
   operator credential, and the promise below that a seat cannot approve or merge would be false.
-- A server started with BOTH `FOREMAN_API_TOKEN` (operator) and `FOREMAN_API_SEAT_TOKEN`, and the two
+- A server started with BOTH `FOREMAN_API_OPERATOR_TOKEN` (operator) and `FOREMAN_API_SEAT_TOKEN`, and the two
   values must differ (the server refuses an equal pair at boot).
 - The seat token in `~/.foreman/seat-token` with mode exactly 600 (the wrapper exits 78 otherwise).
   The operator token stays wherever you already keep it; it must never be in that file or in a seat's
@@ -41,7 +41,7 @@ the skill in `CULTURE.md`, and where `foreman-seat` lives.
 
 ## Setup
 
-1. Run a Foreman server that has both tokens. The operator token is `FOREMAN_API_TOKEN`, the seat
+1. Run a Foreman server that has both tokens. The operator token is `FOREMAN_API_OPERATOR_TOKEN`, the seat
    token is `FOREMAN_API_SEAT_TOKEN`. Mint two different random values; nothing in the repo does it.
 2. Put the seat token in `~/.foreman/seat-token` (mode 600). The operator token stays in your own
    shell, never in the seat's file, environment or rig spec.

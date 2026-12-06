@@ -75,14 +75,14 @@ changes here to update. Herdr hot-reloads the mods, so no restart is needed.
 
 ## Authentication
 
-When the server has `FOREMAN_API_TOKEN` configured, `/api` requires it. The Herdr
+When the server has `FOREMAN_API_OPERATOR_TOKEN` configured, `/api` requires it. The Herdr
 app does not carry your shell's variables, so the panel takes the token from the
 environment if present and otherwise from `FOREMAN_API_TOKEN=` in the checkout's
 `.env`. It is read inside the shell that runs the CLI, so it never appears in a
 process argument list. To use a different file, install with
 `FOREMAN_ENV_FILE=/path/to/.env ops/herdr-sidebar/install.sh`.
 
-A server started with `devbox run server` (dev) now requires `FOREMAN_API_TOKEN` too: dev no longer
+A server started with `devbox run server` (dev) now requires `FOREMAN_API_OPERATOR_TOKEN` too: dev no longer
 allows unauthenticated `/api`, so put the same token in the Herdr app's environment or in that `.env`.
 With no token found anywhere the panel still sends its request unauthenticated (a server that opted in
 with `FOREMAN_API_ALLOW_INSECURE_LOCAL=true` accepts it), but a `401` is reported as
@@ -383,7 +383,7 @@ notification (`tab: "activity"`).
 | Symptom | Likely cause |
 |---|---|
 | `HTTP 401 …: the server requires a token and FOREMAN_API_TOKEN is not set for the sidebar` in the panel | The server requires a token (dev does now) and none was found. Set it in the Herdr app's environment, or as `FOREMAN_API_TOKEN=` in the `.env` named by `ENV_FILE` in `mods/foreman-runs/common.js`. |
-| `HTTP 401: unauthorized` in the panel | A token was sent and the server refused it. Check it matches the server's `FOREMAN_API_TOKEN` (or `FOREMAN_API_SEAT_TOKEN`). |
+| `HTTP 401: unauthorized` in the panel | A token was sent and the server refused it. Check it matches the server's `FOREMAN_API_OPERATOR_TOKEN` (or `FOREMAN_API_SEAT_TOKEN`). |
 | `role_forbidden` / `HTTP 403` on a merge or approve action | The token is the server's restricted seat token; those actions need the operator token. |
 | `connection refused` | The server is not running on `FOREMAN_API_URL` (default `127.0.0.1:4766`). |
 | `foreman: command not found` | `foreman` is not on the `PATH` the Herdr app inherits. |

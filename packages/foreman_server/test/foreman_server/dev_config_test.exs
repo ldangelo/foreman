@@ -1,8 +1,8 @@
 defmodule ForemanServer.DevConfigTest do
   @moduledoc """
   `config/dev.exs` must not allow credential-less `/api` or `/mcp`: dev requires
-  FOREMAN_API_TOKEN. `Config.Reader.read!/2` evaluates the real file for `:dev`, so a
-  re-added `allow_insecure_local: true` fails here.
+  FOREMAN_API_OPERATOR_TOKEN (the server's operator token). `Config.Reader.read!/2`
+  evaluates the real file for `:dev`, so a re-added `allow_insecure_local: true` fails here.
   """
   use ExUnit.Case, async: false
 
@@ -21,11 +21,21 @@ defmodule ForemanServer.DevConfigTest do
   describe "runtime.exs" do
     setup do
       previous = System.get_env("FOREMAN_API_SEAT_TOKEN")
+      previous_cli = System.get_env("FOREMAN_API_TOKEN")
+      previous_operator = System.get_env("FOREMAN_API_OPERATOR_TOKEN")
 
       on_exit(fn ->
         if previous,
           do: System.put_env("FOREMAN_API_SEAT_TOKEN", previous),
           else: System.delete_env("FOREMAN_API_SEAT_TOKEN")
+
+        if previous_operator,
+          do: System.put_env("FOREMAN_API_OPERATOR_TOKEN", previous_operator),
+          else: System.delete_env("FOREMAN_API_OPERATOR_TOKEN")
+
+        if previous_cli,
+          do: System.put_env("FOREMAN_API_TOKEN", previous_cli),
+          else: System.delete_env("FOREMAN_API_TOKEN")
       end)
     end
 
@@ -48,6 +58,22 @@ defmodule ForemanServer.DevConfigTest do
 
       System.put_env("FOREMAN_API_SEAT_TOKEN", "")
       refute Keyword.has_key?(runtime_server_config(), :api_seat_token)
+    end
+
+    test "FOREMAN_API_OPERATOR_TOKEN configures :api_bearer_token" do
+      System.put_env("FOREMAN_API_OPERATOR_TOKEN", "operator-from-env")
+      System.delete_env("FOREMAN_API_TOKEN")
+
+      assert runtime_server_config()[:api_bearer_token] == "operator-from-env"
+    end
+
+    test "an unset or empty FOREMAN_API_OPERATOR_TOKEN leaves :api_bearer_token unset" do
+      System.delete_env("FOREMAN_API_OPERATOR_TOKEN")
+      System.delete_env("FOREMAN_API_TOKEN")
+      refute Keyword.has_key?(runtime_server_config(), :api_bearer_token)
+
+      System.put_env("FOREMAN_API_OPERATOR_TOKEN", "")
+      refute Keyword.has_key?(runtime_server_config(), :api_bearer_token)
     end
   end
 end

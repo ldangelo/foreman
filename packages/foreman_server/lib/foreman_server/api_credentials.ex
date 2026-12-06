@@ -1,7 +1,7 @@
 defmodule ForemanServer.ApiCredentials do
   @moduledoc """
   Boot-time check of the two `/api` credentials: the operator token
-  (`:api_bearer_token`, `FOREMAN_API_TOKEN`) and the optional restricted seat
+  (`:api_bearer_token`, `FOREMAN_API_OPERATOR_TOKEN`) and the optional restricted seat
   token (`:api_seat_token`, `FOREMAN_API_SEAT_TOKEN`).
 
   A seat token equal to the operator token would make the seat credential
@@ -38,7 +38,7 @@ defmodule ForemanServer.ApiCredentials do
   def validate!(operator, seat, _insecure_local?)
       when is_binary(operator) and operator != "" and operator == seat do
     raise ArgumentError,
-          "FOREMAN_API_SEAT_TOKEN must differ from FOREMAN_API_TOKEN: " <>
+          "FOREMAN_API_SEAT_TOKEN must differ from FOREMAN_API_OPERATOR_TOKEN: " <>
             "an identical seat token would grant the operator role. " <>
             "Set a distinct seat token or unset FOREMAN_API_SEAT_TOKEN."
   end
@@ -46,10 +46,10 @@ defmodule ForemanServer.ApiCredentials do
   def validate!(operator, seat, true)
       when is_binary(seat) and seat != "" and not (is_binary(operator) and operator != "") do
     raise ArgumentError,
-          "FOREMAN_API_SEAT_TOKEN is set but FOREMAN_API_TOKEN is not, and " <>
+          "FOREMAN_API_SEAT_TOKEN is set but FOREMAN_API_OPERATOR_TOKEN is not, and " <>
             "FOREMAN_API_ALLOW_INSECURE_LOCAL is on: every unauthenticated caller would be " <>
             "the operator, so the seat token would restrict nothing. " <>
-            "Set FOREMAN_API_TOKEN, turn off allow_insecure_local, or unset FOREMAN_API_SEAT_TOKEN."
+            "Set FOREMAN_API_OPERATOR_TOKEN, turn off allow_insecure_local, or unset FOREMAN_API_SEAT_TOKEN."
   end
 
   def validate!(_operator, _seat, _insecure_local?), do: :ok

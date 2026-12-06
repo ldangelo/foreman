@@ -29,7 +29,7 @@ moved into OpenRig.
 | Operator | everything, including approve, approve-merge at a head SHA, merge, waive evidence | n/a |
 | Foreman | run the workflow, open the PR, refuse a merge that does not match the approved head or lacks passing evidence, resolve the PR base from the checkout the run was cut from | guess a base branch |
 
-Enforcement is two bearer tokens (PR #998). The operator token is `FOREMAN_API_TOKEN`. The seat
+Enforcement is two bearer tokens (PR #998). The operator token is `FOREMAN_API_OPERATOR_TOKEN`. The seat
 token is `FOREMAN_API_SEAT_TOKEN`, accepted only in the `Authorization` header and refused on
 `/mcp` and the dashboard. `CommandGateway` derives a typed caller from the token presented; a
 seat asking for a command outside its allowed set gets HTTP 403 `role_forbidden`.

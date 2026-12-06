@@ -21,8 +21,10 @@
 #
 # Requirements:
 #   - Phoenix server reachable at FOREMAN_API_URL (default http://127.0.0.1:4766)
-#   - FOREMAN_API_TOKEN set to the server's OPERATOR token, in this shell (the CLI and the
-#     curl calls below both send it). Dev requires a token now; a seat token is refused
+# - FOREMAN_API_TOKEN set to the server's OPERATOR token, in shell (the CLI
+# curl calls below both send it). The server reads it from
+# FOREMAN_API_OPERATOR_TOKEN; export the same value under that name too.
+# Dev requires token now; seat token refused
 #     (task.approve is operator-only). Only a server that opted in to unauthenticated local
 #     use (FOREMAN_API_ALLOW_INSECURE_LOCAL=true) runs without one.
 #   - Workflow catalog installed under the server's workflow dir
@@ -86,9 +88,9 @@ code=$(curl_api -s -o /dev/null -w "%{http_code}" "${API}/api/tasks/__no_such_id
 case "$code" in
   401)
     if [[ -z "${FOREMAN_API_TOKEN:-}" ]]; then
-      die "${API} requires a token and FOREMAN_API_TOKEN is not set: export the server's operator token"
+      die "${API} requires a token and FOREMAN_API_TOKEN is not set: export the server's operator token as FOREMAN_API_OPERATOR_TOKEN too"
     fi
-    die "${API} refused FOREMAN_API_TOKEN (HTTP 401): it must match the server's operator token"
+    die "${API} refused FOREMAN_API_TOKEN (HTTP 401): it must match the server's FOREMAN_API_OPERATOR_TOKEN"
     ;;
   200|201|400|404) ;; # reachable
   *) die "cannot reach ${API} (HTTP $code)" ;;

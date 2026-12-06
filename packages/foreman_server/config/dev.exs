@@ -61,7 +61,7 @@ config :foreman_server, :mcp,
   allow_insecure_local: false
 
 # JSON `/api` pipeline: no unauthenticated local calls in dev either. Dev now requires
-# FOREMAN_API_TOKEN: set it in the shell that runs the server AND the CLI/agents, and send
+# FOREMAN_API_OPERATOR_TOKEN: server reads this token; FOREMAN_API_TOKEN: CLI/agents still use this token, and send
 # `Authorization: Bearer <token>` from MCP clients (/mcp). config.exs keeps it closed too.
 config :foreman_server, :api, allow_insecure_local: false
 
