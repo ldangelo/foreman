@@ -8,7 +8,7 @@ defmodule ForemanServer.ApiCredentialsTest do
       assert_raise ArgumentError, fn -> ApiCredentials.validate!("same-token", "same-token") end
 
     assert error.message =~ "FOREMAN_API_SEAT_TOKEN"
-    assert error.message =~ "FOREMAN_API_TOKEN"
+    assert error.message =~ "FOREMAN_API_OPERATOR_TOKEN"
     refute error.message =~ "same-token"
   end
 
@@ -28,7 +28,7 @@ defmodule ForemanServer.ApiCredentialsTest do
         end
 
       assert error.message =~ "FOREMAN_API_SEAT_TOKEN"
-      assert error.message =~ "FOREMAN_API_TOKEN"
+      assert error.message =~ "FOREMAN_API_OPERATOR_TOKEN"
       assert error.message =~ "FOREMAN_API_ALLOW_INSECURE_LOCAL"
       refute error.message =~ "s3cr3t-seat-value"
 

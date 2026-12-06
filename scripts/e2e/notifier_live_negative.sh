@@ -163,7 +163,7 @@ boot_probe() {
     env -u CLAUDECODE -u CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS -u MY_ANTHROPIC_API_KEY -u ANTHROPIC_API_KEY \
       MIX_ENV=dev DATABASE_URL="$DATABASE_URL" SHELL=/bin/sh \
       HOME="$WORK/home" MIX_HOME="${MIX_HOME:-$REAL_HOME/.mix}" HEX_HOME="${HEX_HOME:-$REAL_HOME/.hex}" \
-      PATH="$PATH" FOREMAN_API_TOKEN="$E2E_API_TOKEN" "$@" \
+      PATH="$PATH" FOREMAN_API_TOKEN="$E2E_API_TOKEN" FOREMAN_API_OPERATOR_TOKEN="$E2E_API_TOKEN" "$@" \
       mix run --no-start -e ':ok'
   ) >"$OUT/boot.out" 2>&1
   BOOT_RC=$?

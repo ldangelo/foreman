@@ -292,7 +292,7 @@ Steps, in order. Every failure returns an error, launches no browser, and never 
 
 Security: the token travels in the URL, so it is in the opener's argv for an instant and then in the browser's history and address bar. That is the same exposure as typing `?token=` by hand; the command does not add or remove it. No flag prints the token.
 
-Known limit: step 2 proves the project exists and that the API accepts the token. It does not prove the dashboard accepts it: a server with no `FOREMAN_API_TOKEN` configured serves `/api` open in dev but answers 401 on `/dashboard`, so the browser can still show a 401 after a successful `project open`.
+Known limit: step 2 proves the project exists and that the API accepts the token. It does not prove the dashboard accepts it: a server with no `FOREMAN_API_OPERATOR_TOKEN` configured serves `/api` open in dev but answers 401 on `/dashboard`, so the browser can still show a 401 after a successful `project open`.
 
 ```
 foreman project open project-123
@@ -1558,10 +1558,10 @@ config :foreman_server, :mcp,
 | `enabled` | `true` | Start the MCP server child |
 | `mount` | `/mcp` | Path on the Phoenix endpoint |
 | `allow_workflow_writes` | `false` (`true` in `dev.exs`) | Advertise and permit write tools |
-| `allow_insecure_local` | `false` | Accept requests with no bearer token, only while no `FOREMAN_API_TOKEN` is configured |
+| `allow_insecure_local` | `false` | Accept requests with no bearer token, only while no `FOREMAN_API_OPERATOR_TOKEN` is configured |
 
 Requests must send `Authorization: Bearer <token>` matching the operator token,
-`:foreman_server, :api_bearer_token` (`FOREMAN_API_TOKEN`); dev no longer opts in,
+`:foreman_server, :api_bearer_token` (`FOREMAN_API_OPERATOR_TOKEN`); dev no longer opts in,
 so set it in the shell that runs the server. A configured token is required even
 with `allow_insecure_local: true`. The restricted seat token
 (`FOREMAN_API_SEAT_TOKEN`) is rejected on `/mcp`.

@@ -183,8 +183,8 @@ func commandsInstall(args []string) error {
 	for rel, body := range result.Files {
 		path := filepath.Join(dir, filepath.FromSlash(rel))
 		paths[path] = body
-		if strings.Contains(body, os.Getenv("FOREMAN_API_TOKEN")) && os.Getenv("FOREMAN_API_TOKEN") != "" {
-			return fmt.Errorf("foreman commands install: refusing to write asset containing FOREMAN_API_TOKEN literal: %s", path)
+		if assetContainsOperatorToken(body) {
+			return fmt.Errorf("foreman commands install: refusing to write asset containing the operator token literal: %s", path)
 		}
 		if _, err := os.Stat(path); err == nil && !*force {
 			return fmt.Errorf("foreman commands install: target exists; pass --force to overwrite: %s", path)
@@ -236,13 +236,26 @@ func commandsValidate(args []string) error {
 			if strings.Contains(body, "{{") || strings.Contains(body, "}}") || strings.Contains(body, "<TODO") {
 				return fmt.Errorf("foreman commands validate: unresolved template variable in %s/%s", agent, rel)
 			}
-			if strings.Contains(body, os.Getenv("FOREMAN_API_TOKEN")) && os.Getenv("FOREMAN_API_TOKEN") != "" {
-				return fmt.Errorf("foreman commands validate: generated asset contains FOREMAN_API_TOKEN literal in %s/%s", agent, rel)
+			if assetContainsOperatorToken(body) {
+				return fmt.Errorf("foreman commands validate: generated asset contains the operator token literal in %s/%s", agent, rel)
 			}
 		}
 	}
 	fmt.Println("Foreman command asset validation passed.")
 	return nil
+}
+
+// assetContainsOperatorToken reports whether body embeds the operator token's
+// value. The server reads its operator token from FOREMAN_API_OPERATOR_TOKEN;
+// the CLI and the generated assets keep using FOREMAN_API_TOKEN, so both
+// variables' values are checked.
+func assetContainsOperatorToken(body string) bool {
+	for _, name := range []string{"FOREMAN_API_TOKEN", "FOREMAN_API_OPERATOR_TOKEN"} {
+		if value := os.Getenv(name); value != "" && strings.Contains(body, value) {
+			return true
+		}
+	}
+	return false
 }
 
 // TRD-018 (2026-09-13) removed `foreman task create`/`get`/`list`/`update`

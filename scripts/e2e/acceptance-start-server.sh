@@ -2,6 +2,7 @@
 export DATABASE_URL=postgres://postgres:postgres@localhost:55432/foreman_accept
 export FOREMAN_HTTP_PORT=47661
 export FOREMAN_API_TOKEN=accept-token
+export FOREMAN_API_OPERATOR_TOKEN=accept-token
 export FOREMAN_START_BEADS_WATCHER=false
 export FOREMAN_PR_FIX_SANDBOX=host FOREMAN_JOBSITES_ALLOW_HOST_SANDBOX=true
 export FOREMAN_PR_MONITOR_ENABLED=true

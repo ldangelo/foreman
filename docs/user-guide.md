@@ -316,17 +316,18 @@ coordinator-crash scenario's duplicate-action check is probabilistic (see the ev
 
 ### Authentication
 
-- Set `FOREMAN_API_TOKEN` (CLI) and the server's
-  `:foreman_server, :api_bearer_token` config to require
-  `Authorization: Bearer <token>` on every `/api/*` request.
+- Set `FOREMAN_API_OPERATOR_TOKEN` on the server (the server's
+  `:foreman_server, :api_bearer_token` config) and `FOREMAN_API_TOKEN` in the
+  CLI's shell, to require `Authorization: Bearer <token>` on every `/api/*`
+  request.
 - `/api/*` also accepts `?token=<token>` for narrow tooling only (the token
   ends up in URLs and logs).
 - When the server has no token configured, `/api/*` **fails closed**: every
   request gets `401` with `{"error":"unauthorized","detail":"no API token is
-  configured on the server ..."}`. Set `FOREMAN_API_TOKEN` before exposing the
+  configured on the server ..."}`. Set `FOREMAN_API_OPERATOR_TOKEN` before exposing the
   server. **Dev now requires it too**: `config/dev.exs` sets
   `allow_insecure_local: false` for both `/api` and `/mcp`, so set
-  `FOREMAN_API_TOKEN` in the shell that runs the server and in the shell of the
+  `FOREMAN_API_OPERATOR_TOKEN` in the shell that runs the server and `FOREMAN_API_TOKEN` in the shell of the
   CLI and any agent (the CLI sends it as `Authorization: Bearer`), and give MCP
   clients an `Authorization: Bearer <token>` header. For token-less local use
   on a trusted machine, opt in explicitly with
@@ -341,13 +342,13 @@ coordinator-crash scenario's duplicate-action check is probabilistic (see the ev
 
 #### Operator and seat credentials
 
-`FOREMAN_API_TOKEN` is the **operator** credential: full `/api` access,
+`FOREMAN_API_OPERATOR_TOKEN` is the **operator** credential: full `/api` access,
 including the merge gate (`merge_approve`, `run.pr.merge`,
 `run.pr.waive_evidence`). To give an agent a credential that cannot merge, also
 set `FOREMAN_API_SEAT_TOKEN` on the server (`:foreman_server, :api_seat_token`;
 optional, unset or empty means no seat credential; it must differ from
-`FOREMAN_API_TOKEN`, an equal pair refuses to boot, and so does a seat token with no
-`FOREMAN_API_TOKEN` while `FOREMAN_API_ALLOW_INSECURE_LOCAL` is on, since every
+`FOREMAN_API_OPERATOR_TOKEN`, an equal pair refuses to boot, and so does a seat token with no
+`FOREMAN_API_OPERATOR_TOKEN` while `FOREMAN_API_ALLOW_INSECURE_LOCAL` is on, since every
 unauthenticated caller would then be the operator). The agent then sets
 `FOREMAN_API_TOKEN=<the seat token>` for the CLI. The seat token is accepted only in
 the `Authorization: Bearer` header (in `?token=` it is a plain `401`, like any wrong
@@ -2363,7 +2364,7 @@ and behavior cannot diverge.
 The HTTP endpoint is up whenever `config :foreman_server, :mcp, enabled: true` (the dev
 config sets it), however the server was started (`mix phx.server`, `mix run --no-halt`, a
 release); it does not depend on `PHX_SERVER` (`foreman-cnn1l`). Agents reach it with
-`Authorization: Bearer <FOREMAN_API_TOKEN>` (the operator token; the seat token is rejected; optional only under `allow_insecure_local: true` and only while no token is configured; dev no longer opts in, so dev needs the token);
+`Authorization: Bearer <FOREMAN_API_OPERATOR_TOKEN>` (the operator token; the seat token is rejected; optional only under `allow_insecure_local: true` and only while no token is configured; dev no longer opts in, so dev needs the token);
 `scripts/e2e/multi_repo_agent.sh` drives it from a real `claude` (see
 [the live run](acceptance/multi-repo-agent-live-run.md)).
 

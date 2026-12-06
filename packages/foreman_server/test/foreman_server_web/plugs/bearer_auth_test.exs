@@ -9,7 +9,7 @@ defmodule ForemanServerWeb.Plugs.BearerAuthTest do
   @endpoint ForemanServerWeb.Endpoint
   @token "bearer-auth-test-token"
   @no_token_detail "no API token is configured on the server " <>
-                     "(set FOREMAN_API_TOKEN, or allow_insecure_local for local development)"
+                     "(set FOREMAN_API_OPERATOR_TOKEN, or allow_insecure_local for local development)"
 
   setup do
     previous_token = Application.get_env(:foreman_server, :api_bearer_token)

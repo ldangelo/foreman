@@ -397,6 +397,30 @@ func TestCommandsGenerateWritesFilesUnderOutput(t *testing.T) {
 	}
 }
 
+func TestAssetContainsOperatorTokenChecksBothVariables(t *testing.T) {
+	t.Setenv("FOREMAN_API_TOKEN", "cli-token-value")
+	t.Setenv("FOREMAN_API_OPERATOR_TOKEN", "opTokVal")
+
+	if !assetContainsOperatorToken("bearer cli-token-value") {
+		t.Fatal("expected the CLI token value to be detected")
+	}
+	if !assetContainsOperatorToken("bearer opTokVal") {
+		t.Fatal("expected the operator token value to be detected")
+	}
+	if assetContainsOperatorToken("no secret here") {
+		t.Fatal("expected no detection for an asset without a token value")
+	}
+}
+
+func TestAssetContainsOperatorTokenIgnoresEmptyVariables(t *testing.T) {
+	t.Setenv("FOREMAN_API_TOKEN", "")
+	t.Setenv("FOREMAN_API_OPERATOR_TOKEN", "")
+
+	if assetContainsOperatorToken("any body at all") {
+		t.Fatal("an unset token must not match every body")
+	}
+}
+
 func TestMarshalJSONPrettyPrintsValue(t *testing.T) {
 	got := marshalJSON(map[string]string{"key": "value"})
 	var decoded map[string]string
