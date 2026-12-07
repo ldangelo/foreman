@@ -1131,6 +1131,21 @@ foreman recover bd-abc1 --execute-clean-replay  # Full clean replay flow
 | `--push-clean-replay` | — | Push the validated clean replay branch |
 | `--execute-clean-replay` | — | Run full clean replay: apply, validate, commit, and push |
 
+### `foreman seat-token generate`
+
+Writes a fresh random seat token (32 bytes, hex) to the seat token file with mode 600. It makes no API call and never prints the token, so the value cannot land in a log or a transcript. The file is `FOREMAN_SEAT_TOKEN_FILE` when set, else `~/.foreman/seat-token`: the same path `ops/openrig/foreman-team/bin/foreman-seat` reads.
+
+```bash
+foreman seat-token generate           # create the file; refuses if it already exists
+foreman seat-token generate --force   # rotate an existing token
+```
+
+| Option | Description |
+|--------|-------------|
+| `--force` | Replace an existing seat token file (without it, an existing file is an error) |
+
+The server reads `FOREMAN_API_SEAT_TOKEN` at boot, so restart it after generating or rotating (`~/bin/foreman-server stop && ~/bin/foreman-server start` for the dev launcher); until then the old token is still the one it accepts.
+
 ### `foreman doctor`
 
 Reports the health checks the server really performs, via `GET /api/doctor`: server reachable, read model (event store projection) reachable, one row per `jido_harness` provider (the same data as the `foreman_doctor` MCP tool), workflow catalog installed, a `workflows.bead_types` row (below), one `warn` row `workflow.<file>.yaml` per workflow manifest the catalog refused to load (its detail is the validation error; a never-loaded manifest is not startable, while a refused edit over a loaded one leaves the previous valid version running and the row says so), a `notifier` row (`ok` when outbound notifications are off or on and running, with the counts since the server started; `warn` when they are enabled but the messaging config is invalid, the notifier or the dispatcher process is stopped, or events were refused; the detail never names a destination URL), an `effect_keys` row (below), a `pr_observation` row (`ok`, titled `PR observation: watcher on, monitor on|off, webhook secret set|not set`; a `warn` titled `PR watcher is off: fix pushes and PR events are not observed` when `FOREMAN_PR_WATCHER_ENABLED=false`, which `--strict` fails on like any `warn`; its detail lists the watcher, the monitor (`FOREMAN_PR_MONITOR_ENABLED=true`), whether `FOREMAN_GITHUB_WEBHOOK_SECRET` is set (never the value), and says the merge gate does not depend on them because approval re-reads GitHub. Since Phase 1 PR 4 the detail also has a `gated project <name>: ...` line for each non-archived project with `required_checks` set, plus a line when the idempotency store is not durable; the row is a `warn` titled `Gated project(s) <names>: neither the monitor nor the webhook is on, so a head or check change is not observed` when such a project exists and neither is on, and a `warn` titled `Gated projects could not be read: <reason>` when the project list cannot be read, each taking precedence over the watcher states), and, with `--project`, a summary of that project's setup recommendations (see `foreman project recommend`).

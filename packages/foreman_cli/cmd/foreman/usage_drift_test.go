@@ -17,14 +17,15 @@ import (
 // `switch args[0]` selects its subcommand. A top-level verb that is absent here
 // has no subcommand switch (`usage`, `init`, `doctor`).
 var subcommandDispatchers = map[string]string{
-	"project":   "runProject",
-	"run":       "runRun",
-	"thread":    "runThread",
-	"task":      "runTask",
-	"workflow":  "runWorkflow",
-	"approvals": "runApprovals",
-	"questions": "runQuestions",
-	"commands":  "runCommands",
+	"project":    "runProject",
+	"run":        "runRun",
+	"thread":     "runThread",
+	"task":       "runTask",
+	"workflow":   "runWorkflow",
+	"approvals":  "runApprovals",
+	"questions":  "runQuestions",
+	"commands":   "runCommands",
+	"seat-token": "runSeatToken",
 }
 
 // switchCases returns the string-literal case labels of the first switch in

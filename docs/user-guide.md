@@ -349,7 +349,11 @@ set `FOREMAN_API_SEAT_TOKEN` on the server (`:foreman_server, :api_seat_token`;
 optional, unset or empty means no seat credential; it must differ from
 `FOREMAN_API_OPERATOR_TOKEN`, an equal pair refuses to boot, and so does a seat token with no
 `FOREMAN_API_OPERATOR_TOKEN` while `FOREMAN_API_ALLOW_INSECURE_LOCAL` is on, since every
-unauthenticated caller would then be the operator). The agent then sets
+unauthenticated caller would then be the operator). Mint the seat token with
+`foreman seat-token generate` (`--force` to rotate): it writes `~/.foreman/seat-token`
+(or `FOREMAN_SEAT_TOKEN_FILE`) with mode 600 and does not print the value. Start the server with
+that file's content as `FOREMAN_API_SEAT_TOKEN`; the server reads it at boot, so restart it after
+a rotation or the old token stays the accepted one. The agent then sets
 `FOREMAN_API_TOKEN=<the seat token>` for the CLI. The seat token is accepted only in
 the `Authorization: Bearer` header (in `?token=` it is a plain `401`, like any wrong
 token). A **seat** may:
