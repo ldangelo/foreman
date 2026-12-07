@@ -708,6 +708,29 @@ defmodule ForemanServer.Workflow.BootReconciliationAmbiguousKeysTest do
       assert Process.whereis(KeyStore) == store
     end
 
+    test "an unreadable key is neither settled nor made repeatable: recovery leaves it and Effect refuses it" do
+      run_id = unique_run("unreadable-fails-closed")
+      key = Effect.key("scan_probe", run_id, "probe")
+
+      :ets.insert(
+        @rows,
+        {key, :ambiguous, %{"run_id" => run_id, "effect_class" => "scan_probe"}}
+      )
+
+      :ets.insert(@rows, {:raise_get, true})
+
+      # An unreadable status is reported as unknown, not read as "no such key" (`:fresh`)
+      # and not as a settled one; nothing is written.
+      assert {:retry, :unknown_state} =
+               ForemanServer.Idempotency.CrashRecovery.reconcile(key)
+
+      # The effect itself is refused, not run again.
+      assert {:error, _refused} = Effect.preflight("scan_probe", key, %{run_id: run_id})
+
+      :ets.delete(@rows, :raise_get)
+      assert {:ok, :ambiguous} = KeyStore.status(key)
+    end
+
     test "both reads failing count twice, and the next sweep decides the key once the database answers",
          %{effect_ref: ref} do
       run_id = unique_run("read-both")
