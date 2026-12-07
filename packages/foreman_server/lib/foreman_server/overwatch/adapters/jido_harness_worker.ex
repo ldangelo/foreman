@@ -59,6 +59,7 @@ defmodule ForemanServer.Overwatch.Adapters.JidoHarnessWorker do
   alias ForemanServer.Overwatch.{RunMeta, WorkerLogEntry, WorkerLogPolicy, WorkerProtocol}
   alias ForemanServer.RunControl
   alias ForemanServer.Usage
+  alias ForemanServer.WorkerEnvironment
   alias ForemanServer.Workflow.LiveSteer
   alias Jido.Harness.{Run, RunInfo}
 
@@ -138,24 +139,33 @@ defmodule ForemanServer.Overwatch.Adapters.JidoHarnessWorker do
   # adapter and `Process.Spec` to erlexec, so these keys overlay the
   # ambient environment rather than replacing it.
   #
-  # Absent and empty are both "nothing to inject". A non-map means a
-  # caller bypassed the `Overwatch` boundary — a programming error, so it
-  # raises rather than launching an agent with a silently dropped env.
+  # That overlay is also how the server's own credentials reached the agent: the worker's
+  # environment is the server's ambient one, and the server process holds its API credentials. So
+  # the env handed to the harness is always `WorkerEnvironment.scrub_inherited/1` of the caller's
+  # map (the one list of names, unset with `false`, never `env_mode: :replace`), and an entry the
+  # caller names itself wins. This is the last Foreman hop of the workflow phases and of the
+  # scripted jobsite launch (it dispatches through `Overwatch.start_phase/2` to this worker).
+  #
+  # An absent or empty `:env_map` therefore still injects the scrub, and the scrub is applied
+  # here, not in `Overwatch`, because a task with no project replaces the map with `%{}`
+  # upstream. A non-map means a caller bypassed the `Overwatch` boundary: a programming error,
+  # so it raises rather than launching an agent with a silently dropped env.
   defp put_env(driver_opts, opts) do
-    case Keyword.get(opts, :env_map) do
-      nil ->
-        driver_opts
+    env =
+      case Keyword.get(opts, :env_map) do
+        nil ->
+          %{}
 
-      env when is_map(env) and map_size(env) == 0 ->
-        driver_opts
+        env when is_map(env) ->
+          env
 
-      env when is_map(env) ->
-        Keyword.put(driver_opts, :env, env)
+        other ->
+          raise ArgumentError,
+                "JidoHarnessWorker expects :env_map to be a map, got: #{inspect(other)}"
+      end
 
-      other ->
-        raise ArgumentError,
-              "JidoHarnessWorker expects :env_map to be a map, got: #{inspect(other)}"
-    end
+    existing = Keyword.get(driver_opts, :env, %{})
+    Keyword.put(driver_opts, :env, WorkerEnvironment.scrub_inherited(Map.merge(existing, env)))
   end
 
   @impl true

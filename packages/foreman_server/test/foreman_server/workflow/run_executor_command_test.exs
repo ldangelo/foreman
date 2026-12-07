@@ -774,7 +774,7 @@ defmodule ForemanServer.Workflow.RunExecutorCommandTest do
              RunExecutor.phase_launch(state, %{name: :implement}, 0, %{})
   end
 
-  test "a project with no config.env gets only the FOREMAN_* env and the pi child marker" do
+  test "a project with no config.env gets only the FOREMAN_* env, the pi child marker and the unset credential names" do
     %{run_id: run_id} =
       run_plan_capture_phase!(write_paths: ["docs/PRD/PRD-2026-22222222-no-project-env.md"])
 
@@ -791,9 +791,15 @@ defmodule ForemanServer.Workflow.RunExecutorCommandTest do
     # not project environment, so the namespace check allows it explicitly.
     assert delivered["PI_SUBAGENT_CHILD"] == "1"
 
+    # The inherited server credentials are unset (`false`) in every agent launch, so their names
+    # are present with a `false` value; nothing else outside the FOREMAN_* namespace is delivered.
+    scrubbed = ForemanServer.WorkerEnvironment.inherited_secret_names()
+
     assert Enum.all?(Map.keys(delivered), fn key ->
-             String.starts_with?(key, "FOREMAN_") or key == "PI_SUBAGENT_CHILD"
+             String.starts_with?(key, "FOREMAN_") or key == "PI_SUBAGENT_CHILD" or key in scrubbed
            end)
+
+    for name <- scrubbed, do: assert(delivered[name] == false)
 
     assert worker_state.secrets == []
 

@@ -28,6 +28,7 @@ defmodule ForemanServer.Coordinator.Agent.Harness do
   alias ForemanServer.AgentRuntime.JidoHarness.DetachedRun
   alias ForemanServer.Coordinator.{ActionSource, Context, Error, Turn}
   alias ForemanServer.Usage
+  alias ForemanServer.WorkerEnvironment
   alias Jido.Harness.{RunRequest, RunResult}
 
   @await_slack_ms 5_000
@@ -88,6 +89,7 @@ defmodule ForemanServer.Coordinator.Agent.Harness do
       sandbox_mode: :read_only,
       runtime_timeout_ms: timeout,
       idle_timeout_ms: timeout,
+      env: WorkerEnvironment.scrub_inherited(%{}),
       provider_options: provider_options(provider)
     }
 

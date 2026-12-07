@@ -324,6 +324,7 @@ defmodule ForemanServer.Review.EvaluatorAgentTest do
       assert_received {:request, request}
       assert request.sandbox_mode == :read_only
       assert request.approval_mode == :default
+      assert request.env == ForemanServer.WorkerEnvironment.scrub_inherited(%{})
       assert request.model == "m-test"
       assert request.reasoning_effort == :high
       assert request.runtime_timeout_ms == 20_000

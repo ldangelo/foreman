@@ -25,6 +25,7 @@ defmodule ForemanServer.Exec.AgentRunner do
 
   alias ForemanServer.AgentRuntime.JidoHarness.{Driver, ForkSession}
   alias ForemanServer.Exec.{Error, IterationResult, Sandbox}
+  alias ForemanServer.WorkerEnvironment
   alias Jido.Harness.{Run, RunInfo, RunRequest, RunResult}
 
   @default_idle_timeout_ms 600_000
@@ -193,7 +194,9 @@ defmodule ForemanServer.Exec.AgentRunner do
       provider_session_id: provider_session_id,
       idle_timeout_ms: idle_ms,
       runtime_timeout_ms: runtime_ms,
-      env: env,
+      # Scrubbed here, after `merged_env/2` stringified it and `agent_cli_path/3` wrote the docker
+      # env-file from it: a `false` marker would be `"false"` (a SET variable) through either.
+      env: WorkerEnvironment.scrub_inherited(env),
       provider_options: provider_options
     ]
 
