@@ -114,6 +114,12 @@ Example (replace the placeholder entry with your real findings):
 <!-- FOREMAN_REVIEW_FINDINGS_END -->
 ```
 
+Wrong, and rejected as malformed: a marker with anything after it on the same
+line, such as `<!-- FOREMAN_REVIEW_FINDINGS_START --> {"schema": ...}`, or the
+JSON and the closing marker joined onto one line. A marker is a line by
+itself: the START marker on one line, the JSON on the next, the END marker on
+the line after. The same holds for the risk judgement markers below.
+
 Then, after the findings block and as the last thing in the file, the risk
 judgement block: your overall risk level for this run's work, as a second
 machine-read JSON document between two marker lines. Write it exactly once.
@@ -138,6 +144,9 @@ Example (replace the placeholder level and rationale with your own):
 {"schema": "foreman.risk_judgement/1", "level": "MEDIUM", "rationale": "PLACEHOLDER: replace with your reason."}
 <!-- FOREMAN_RISK_JUDGEMENT_END -->
 ```
+
+Check before you finish: no line of the file may hold a marker together with
+any other text.
 
 Unresolved findings do not fail this phase. Hiding them does.
 
