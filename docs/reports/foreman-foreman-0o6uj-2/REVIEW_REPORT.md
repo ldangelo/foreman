@@ -1,0 +1,3 @@
+<!-- FOREMAN_REVIEW_FINDINGS_START --> {"schema": "foreman.review_findings/1", "reviewed": true, "findings": [{"severity": "critical", "path": "packages/foreman_server/lib/foreman_server/worker_environment.ex", "line": null, "description": "Missing implementation of scrub_inherited/1 and credential scrubbing logic.", "disposition": "open", "source": "repo-rules"}]} <!-- FOREMAN_REVIEW_FINDINGS_END -->
+
+<!-- FOREMAN_RISK_JUDGEMENT_START --> {"schema": "foreman.risk_judgement/1", "level": "HIGH", "rationale": "The run lacks any implementation of the required credential scrubbing, meaning worker environments may inadvertently inherit secret credentials, posing a significant security risk."} <!-- FOREMAN_RISK_JUDGEMENT_END -->
