@@ -13,6 +13,8 @@ design_readiness_score: 3.8
 
 # TRD: Phase 1 — Trustworthy PR Delivery
 
+> **Forward-pointer (2026-12-07).** A review report whose findings or risk-judgement block is malformed now fails the review phase itself (`{:review_findings_malformed, path, reason}` / `{:review_risk_judgement_malformed, path, defect}` from `RunExecutor.phase_finish/5`), instead of completing it and leaving the PR gate to report `findings_malformed`. A report with no block is unchanged (`findings_absent`). See `docs/lessons/phase-execution-and-pr-mechanics.md`. The claims below are left as written.
+
 ## TRD Health Summary
 
 | Metric | Value |
