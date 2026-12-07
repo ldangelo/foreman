@@ -34,6 +34,7 @@
 //	workflow install    Install workflow assets from --source or --remote
 //	init --force        Refresh the installed runtime copy of bundled prompts/workflows
 //	doctor              GET /api/doctor
+//	seat-token generate Write a fresh random seat token to the seat token file (mode 600; no API call)
 //
 // `foreman init --force` is the canonical developer-facing entry point
 // for refreshing the runtime asset cache after editing bundled source
@@ -119,6 +120,7 @@ Commands:
   workflow remove     Remove installed workflow assets (--all)
   init --force        Refresh the installed runtime copy of bundled prompts/workflows
   doctor              Server, provider, workflow and project-setup checks (--project, --strict, --format json)
+  seat-token generate Write a fresh random seat token to ~/.foreman/seat-token (--force to rotate; no API call)
 Env:
   FOREMAN_API_URL    Base URL (default http://127.0.0.1:4766)
   FOREMAN_API_TOKEN  Bearer token (required unless the server opts into allow_insecure_local)
@@ -164,6 +166,8 @@ func main() {
 		err = runInit(c, args)
 	case "doctor":
 		err = runDoctor(c, args)
+	case "seat-token":
+		err = runSeatToken(args)
 	default:
 		err = usageTextError(fmt.Sprintf("foreman: unknown command %q", os.Args[1]), usage)
 	}

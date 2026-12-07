@@ -41,10 +41,15 @@ the skill in `CULTURE.md`, and where `foreman-seat` lives.
 
 ## Setup
 
+Short version below; `SEAT_INTEGRATION.md` is the one-page guide with the verification step and the pitfalls.
+
 1. Run a Foreman server that has both tokens. The operator token is `FOREMAN_API_OPERATOR_TOKEN`, the seat
-   token is `FOREMAN_API_SEAT_TOKEN`. Mint two different random values; nothing in the repo does it.
-2. Put the seat token in `~/.foreman/seat-token` (mode 600). The operator token stays in your own
-   shell, never in the seat's file, environment or rig spec.
+   token is `FOREMAN_API_SEAT_TOKEN`. Mint two different random values.
+2. Create the seat token with `foreman seat-token generate` (add `--force` to rotate it). It writes
+   `~/.foreman/seat-token` (or `FOREMAN_SEAT_TOKEN_FILE`) with mode 600 and never prints the value.
+   Start the server with that file's content as `FOREMAN_API_SEAT_TOKEN`; the server reads it at boot, so
+   restart it after a rotation. The operator token stays in your own shell, never in the seat's file,
+   environment or rig spec.
 3. Put `bin/foreman-seat` on the seat's `PATH` (or give the seat its absolute path). It runs the
    `foreman` CLI on `PATH`, or `FOREMAN_BIN`. Use a `foreman` build that has `run submit
    --auto-approve=false` and `task approve`.
