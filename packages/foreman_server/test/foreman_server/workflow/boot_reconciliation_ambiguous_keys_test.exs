@@ -664,6 +664,50 @@ defmodule ForemanServer.Workflow.BootReconciliationAmbiguousKeysTest do
       assert_receive {@effect_event, ^ref, %{unresolved: 1, retried: 0, audit_failed: 0}, _}
     end
 
+    test "a stored row whose read raises is an error answer, and the store stays the same process" do
+      run_id = unique_run("get-raises")
+      key = Effect.key("scan_probe", run_id, "probe")
+
+      # Listed by the database, unknown to the store's ETS copy: reading it goes to the repo.
+      :ets.insert(
+        @rows,
+        {key, :started, %{"run_id" => run_id, "effect_class" => "scan_probe"}}
+      )
+
+      store = Process.whereis(KeyStore)
+      :ets.insert(@rows, {:raise_get, true})
+
+      assert {:error, %DBConnection.ConnectionError{}} = KeyStore.get(key)
+      assert {:error, %DBConnection.ConnectionError{}} = KeyStore.status(key)
+
+      # Not a crash and a restart: the same process, still answering once the database does.
+      assert Process.whereis(KeyStore) == store
+      :ets.delete(@rows, :raise_get)
+      assert {:ok, %{status: :started}} = KeyStore.get(key)
+      assert {:ok, :started} = KeyStore.status(key)
+      assert Process.whereis(KeyStore) == store
+    end
+
+    test "a started key whose read raises costs the sweep one unresolved read and not its store",
+         %{effect_ref: ref} do
+      run_id = unique_run("get-raises-sweep")
+      key = Effect.key("scan_probe", run_id, "probe")
+
+      :ets.insert(
+        @rows,
+        {key, :started, %{"run_id" => run_id, "effect_class" => "scan_probe"}}
+      )
+
+      store = Process.whereis(KeyStore)
+      :ets.insert(@rows, {:raise_get, true})
+
+      capture_log(fn -> sweep() end)
+
+      # The ambiguous listing that follows reads from a live store, so it is not counted again.
+      assert_receive {@effect_event, ^ref, %{unresolved: 1, retried: 0, audit_failed: 0}, _}
+      assert Process.whereis(KeyStore) == store
+    end
+
     test "both reads failing count twice, and the next sweep decides the key once the database answers",
          %{effect_ref: ref} do
       run_id = unique_run("read-both")

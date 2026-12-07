@@ -92,6 +92,10 @@ defmodule ForemanServer.Idempotency.Reconcilers.PrCreate do
 
       {:ok, %{status: _settled}} ->
         :ok
+
+      # The row could not be read: not "absent", so the key is not settled and the caller is told.
+      {:error, reason} ->
+        {:error, {:key_store_unavailable, reason}}
     end
   catch
     :exit, reason -> {:error, {:key_store_unavailable, reason}}

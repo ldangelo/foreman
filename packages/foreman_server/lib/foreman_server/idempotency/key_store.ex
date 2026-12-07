@@ -251,16 +251,22 @@ defmodule ForemanServer.Idempotency.KeyStore do
 
   @doc """
   Return the current status of an idempotency key.
-  Returns `{:ok, status}` when found, `:not_found` otherwise.
+  Returns `{:ok, status}` when found, `:not_found` when there is no such key, and
+  `{:error, reason}` when the stored row could not be read (the store stays up; a read that
+  fails is not "no such key").
   """
+  @spec status(String.t()) :: {:ok, atom()} | :not_found | {:error, term()}
   def status(key) do
     GenServer.call(__MODULE__, {:status, key})
   end
 
   @doc """
   Return the full record (status + metadata) for an idempotency key.
-  Returns `{:ok, record}` when found, `:not_found` otherwise.
+  Returns `{:ok, record}` when found, `:not_found` when there is no such key, and
+  `{:error, reason}` when the stored row could not be read (the store stays up; a read that
+  fails is not "no such key").
   """
+  @spec get(String.t()) :: {:ok, stored_record()} | :not_found | {:error, term()}
   def get(key) do
     GenServer.call(__MODULE__, {:get, key})
   end
@@ -635,6 +641,10 @@ defmodule ForemanServer.Idempotency.KeyStore do
       end
 
     {:reply, result, state}
+  rescue
+    err -> {:reply, {:error, err}, state}
+  catch
+    :exit, reason -> {:reply, {:error, {:exit, reason}}, state}
   end
 
   # Fallback path: ETS status lookup
@@ -669,6 +679,13 @@ defmodule ForemanServer.Idempotency.KeyStore do
       end
 
     {:reply, result, state}
+  rescue
+    # A failed repo read is an answer, never the store's death: an exit here would also fail
+    # every other caller of the store and race the supervisor's restart (a read right after
+    # it finds no process). The checked listings and the `mark_*` handlers answer the same way.
+    err -> {:reply, {:error, err}, state}
+  catch
+    :exit, reason -> {:reply, {:error, {:exit, reason}}, state}
   end
 
   # Fallback path: ETS full record lookup
