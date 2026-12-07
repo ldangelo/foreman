@@ -719,8 +719,10 @@ defmodule ForemanServer.Workflow.BootReconciliationAmbiguousKeysTest do
 
       :ets.insert(@rows, {:raise_get, true})
 
-      # An unreadable status is reported as unknown, not read as "no such key" (`:fresh`)
-      # and not as a settled one; nothing is written.
+      # An unreadable status is not read as "no such key" (`:fresh`) and not as a settled one;
+      # nothing is written. This pins the CURRENT misreport, not the desired verdict: the sweep
+      # counts an unreadable key as retried. foreman-h41tf adds a cannot-decide answer and
+      # changes the `{:retry, :unknown_state}` assertion; the no-write and refusal checks stay.
       assert {:retry, :unknown_state} =
                ForemanServer.Idempotency.CrashRecovery.reconcile(key)
 
