@@ -664,6 +664,75 @@ defmodule ForemanServer.Workflow.BootReconciliationAmbiguousKeysTest do
       assert_receive {@effect_event, ^ref, %{unresolved: 1, retried: 0, audit_failed: 0}, _}
     end
 
+    test "a stored row whose read raises is an error answer, and the store stays the same process" do
+      run_id = unique_run("get-raises")
+      key = Effect.key("scan_probe", run_id, "probe")
+
+      # Listed by the database, unknown to the store's ETS copy: reading it goes to the repo.
+      :ets.insert(
+        @rows,
+        {key, :started, %{"run_id" => run_id, "effect_class" => "scan_probe"}}
+      )
+
+      store = Process.whereis(KeyStore)
+      :ets.insert(@rows, {:raise_get, true})
+
+      assert {:error, %DBConnection.ConnectionError{}} = KeyStore.get(key)
+      assert {:error, %DBConnection.ConnectionError{}} = KeyStore.status(key)
+
+      # Not a crash and a restart: the same process, still answering once the database does.
+      assert Process.whereis(KeyStore) == store
+      :ets.delete(@rows, :raise_get)
+      assert {:ok, %{status: :started}} = KeyStore.get(key)
+      assert {:ok, :started} = KeyStore.status(key)
+      assert Process.whereis(KeyStore) == store
+    end
+
+    test "a started key whose read raises costs the sweep one unresolved read and not its store",
+         %{effect_ref: ref} do
+      run_id = unique_run("get-raises-sweep")
+      key = Effect.key("scan_probe", run_id, "probe")
+
+      :ets.insert(
+        @rows,
+        {key, :started, %{"run_id" => run_id, "effect_class" => "scan_probe"}}
+      )
+
+      store = Process.whereis(KeyStore)
+      :ets.insert(@rows, {:raise_get, true})
+
+      capture_log(fn -> sweep() end)
+
+      # The ambiguous listing that follows reads from a live store, so it is not counted again.
+      assert_receive {@effect_event, ^ref, %{unresolved: 1, retried: 0, audit_failed: 0}, _}
+      assert Process.whereis(KeyStore) == store
+    end
+
+    test "an unreadable key is neither settled nor made repeatable: recovery leaves it and Effect refuses it" do
+      run_id = unique_run("unreadable-fails-closed")
+      key = Effect.key("scan_probe", run_id, "probe")
+
+      :ets.insert(
+        @rows,
+        {key, :ambiguous, %{"run_id" => run_id, "effect_class" => "scan_probe"}}
+      )
+
+      :ets.insert(@rows, {:raise_get, true})
+
+      # An unreadable status is not read as "no such key" (`:fresh`) and not as a settled one;
+      # nothing is written. This pins the CURRENT misreport, not the desired verdict: the sweep
+      # counts an unreadable key as retried. foreman-h41tf adds a cannot-decide answer and
+      # changes the `{:retry, :unknown_state}` assertion; the no-write and refusal checks stay.
+      assert {:retry, :unknown_state} =
+               ForemanServer.Idempotency.CrashRecovery.reconcile(key)
+
+      # The effect itself is refused, not run again.
+      assert {:error, _refused} = Effect.preflight("scan_probe", key, %{run_id: run_id})
+
+      :ets.delete(@rows, :raise_get)
+      assert {:ok, :ambiguous} = KeyStore.status(key)
+    end
+
     test "both reads failing count twice, and the next sweep decides the key once the database answers",
          %{effect_ref: ref} do
       run_id = unique_run("read-both")
