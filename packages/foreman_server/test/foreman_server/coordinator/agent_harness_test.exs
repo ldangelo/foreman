@@ -37,6 +37,18 @@ defmodule ForemanServer.Coordinator.AgentHarnessTest do
            } = request.provider_options
   end
 
+  test "the run carries exactly the scrub as its env: the server's credentials are unset for the agent" do
+    assert {:ok, request} = Harness.build_request("prompt", provider: :pi, project_id: "p")
+
+    assert request.env == ForemanServer.WorkerEnvironment.scrub_inherited(%{})
+
+    for name <- ForemanServer.WorkerEnvironment.inherited_secret_names() do
+      assert request.env[name] === false, "#{name} is not an unset marker"
+    end
+
+    assert request.env_mode == :overlay
+  end
+
   test "the pi argv carries the isolation flags and read-only tools only" do
     {:ok, request} = Harness.build_request("prompt", provider: :pi, project_id: "p")
     {:ok, argv} = Jido.Harness.Adapters.Pi.build_argv(request, request.provider_options)
