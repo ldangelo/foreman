@@ -28,6 +28,7 @@ defmodule ForemanServer.Review.Evaluator.Agent do
   alias ForemanServer.AgentRuntime.JidoHarness.{DetachedRun, FailureCause}
   alias ForemanServer.Review.{Archive, Error, Gap, Prompt, Subject, Verdict}
   alias ForemanServer.Usage
+  alias ForemanServer.WorkerEnvironment
   alias Jido.Harness.{RunRequest, RunResult}
 
   @dimension_atoms %{
@@ -222,7 +223,8 @@ defmodule ForemanServer.Review.Evaluator.Agent do
       approval_mode: :default,
       sandbox_mode: :read_only,
       runtime_timeout_ms: cfg.timeout,
-      idle_timeout_ms: cfg.timeout
+      idle_timeout_ms: cfg.timeout,
+      env: WorkerEnvironment.scrub_inherited(%{})
     }
 
     case RunRequest.new(attrs) do

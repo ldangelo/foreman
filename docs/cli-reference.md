@@ -521,7 +521,7 @@ Folder rules (client and server): hidden files and directories, `node_modules`, 
 
 ### `foreman commands`
 
-Generate, validate, or install agent command assets for Foreman operators. The generated assets were thin wrappers over Go CLI commands: `foreman task create`, `foreman task get <task-id>`, `foreman task list`, and `foreman task update` are all REMOVED (TRD-018, 2026-09-13) — every generated shortcut wrapping the `task` verb group now fails with the CLI's "unknown command" error until the generator is updated. `foreman run submit`, `foreman run list`, and `foreman run get <run-id>` are unaffected and round out the wrapped set. They inherit `FOREMAN_API_URL` and `FOREMAN_API_TOKEN`; generated files must not embed secret values.
+Generate, validate, or install agent command assets for Foreman operators. The generated assets were thin wrappers over Go CLI commands: `foreman task create`, `foreman task get <task-id>`, `foreman task list`, and `foreman task update` are all REMOVED (TRD-018, 2026-09-13) — every generated shortcut wrapping the `task` verb group now fails with the CLI's "unknown command" error until the generator is updated. `foreman run submit`, `foreman run list`, and `foreman run get <run-id>` are unaffected and round out the wrapped set. They inherit `FOREMAN_API_URL` and `FOREMAN_API_TOKEN` from the shell that runs them; generated files must not embed secret values. An agent that Foreman launches does not inherit the server's credentials (`FOREMAN_API_OPERATOR_TOKEN`, `FOREMAN_API_TOKEN`, `FOREMAN_API_SEAT_TOKEN` and `SECRET_KEY_BASE` are unset in its environment), so an asset run inside such an agent needs a credential passed to it explicitly.
 
 **Subcommands:**
 | Command | Description |

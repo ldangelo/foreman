@@ -364,7 +364,7 @@ go run ./cmd/foreman commands install --agent claude --scope project
 go run ./cmd/foreman commands validate
 ```
 
-Generated assets call the real `foreman` CLI and inherit `FOREMAN_API_URL` / `FOREMAN_API_TOKEN`; they do not embed credentials. See [`docs/user-guide.md`](./docs/user-guide.md) and [`docs/cli-reference.md`](./docs/cli-reference.md) for support states and exact flags.
+Generated assets call the real `foreman` CLI and inherit `FOREMAN_API_URL` / `FOREMAN_API_TOKEN` from the shell that runs them; they do not embed credentials. An agent Foreman launches (a workflow phase, a coordinator, a review evaluator) does not inherit the server's own credentials: `FOREMAN_API_OPERATOR_TOKEN`, `FOREMAN_API_TOKEN`, `FOREMAN_API_SEAT_TOKEN` and `SECRET_KEY_BASE` are unset in its environment, so an asset run by such an agent needs a credential handed to it explicitly. See [`docs/user-guide.md`](./docs/user-guide.md) and [`docs/cli-reference.md`](./docs/cli-reference.md) for support states and exact flags.
 
 ## API authentication
 

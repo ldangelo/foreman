@@ -103,6 +103,16 @@ defmodule ForemanServer.AgentRuntime.JidoHarness.DriverTest do
       assert_receive {:stub_run, request}
       assert request.runtime_timeout_ms == 1_000
     end
+
+    test "delivers :env to the adapter's request, keeping `false` (unset) values and the overlay mode" do
+      env = %{"FOREMAN_API_OPERATOR_TOKEN" => false, "BEADS_DB" => "/db"}
+
+      assert {:ok, %Jido.Harness.RunResult{}} = Driver.run(:pi, "ping", env: env)
+
+      assert_receive {:stub_run, request}
+      assert request.env == env
+      assert request.env_mode == :overlay
+    end
   end
 
   describe "await/2" do

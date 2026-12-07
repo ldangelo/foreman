@@ -47,6 +47,13 @@ rejected-option rows C and D and the residual-risk text no longer treat an inher
 operator token as unmitigated or unqualified; the critical-path figure is re-derived
 from the task graph.
 
+**Forward-pointer (2026-12-07, bead `foreman-0o6uj`).** The scrub described in DP-12 and
+TRD-AMC-20 … 23 is implemented as `ForemanServer.WorkerEnvironment.scrub_inherited/1` and
+`inherited_secret_names/0`. The server's operator token was renamed
+`FOREMAN_API_OPERATOR_TOKEN` after this TRD, so the scrubbed list is `FOREMAN_API_OPERATOR_TOKEN`,
+`FOREMAN_API_TOKEN`, `FOREMAN_API_SEAT_TOKEN` and `SECRET_KEY_BASE`, not the two names above. The
+claims in this document are left as written.
+
 ## Requirements Validation
 
 Source PRD validated before ingestion:

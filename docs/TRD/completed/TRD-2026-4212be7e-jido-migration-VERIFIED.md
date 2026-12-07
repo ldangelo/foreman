@@ -143,6 +143,9 @@
 - Tests: 14/15 passing (1 test isolation issue, not implementation defect) ✓
 
 **GAP:** `McpAllowlist.permit?/1` is never called in the codebase. `grep -r "permit\?" lib/` returns zero matches. The allowlist infrastructure exists and is seeded, but no dispatch path enforces it — tools are not gated by the allowlist at runtime. TRD-052's requirement ("reject calls to tools outside allowlist, log security event") is not implemented.
+
+> **Forward-pointer (2026-12-07).** Kept as recorded. `docs/TRD/TRD-2026-94f379ec-agent-scoped-mcp-credential.md` (DP-10) records that the MCP boundary does not consult `McpAllowlist`, and that agent launches unset the server's credentials through `WorkerEnvironment.scrub_inherited/1` (DP-12, bead `foreman-0o6uj`).
+
 ### REQ-011: Jido Live Dashboard Integration (JLD-T001–T004)
 
 **Status:** ✅ VERIFIED
