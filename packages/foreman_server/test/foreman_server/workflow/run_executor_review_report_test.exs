@@ -194,6 +194,22 @@ defmodule ForemanServer.Workflow.RunExecutorReviewReportTest do
              RunExecutor.phase_finish(state, undeclared, 0, record, default_path)
   end
 
+  test "an agent phase whose artifact is declared as a map with a path is checked too", ctx do
+    %{state: state, record: record, dir: dir} = ctx
+    plan = Path.join(dir, "PLAN.md")
+    File.write!(plan, "")
+
+    mapped =
+      PhaseSpec.normalize(%{
+        "name" => "first",
+        "prompt" => "plan.md",
+        "artifact" => %{"path" => "{task.projectReportsDir}/PLAN.md"}
+      })
+
+    assert {:error, {:phase_artifact_empty, ^plan}} =
+             RunExecutor.phase_finish(state, mapped, 0, record, plan)
+  end
+
   test "a command or bash phase may leave its artifact empty", ctx do
     %{state: state, record: record, dir: dir} = ctx
     empty = Path.join(dir, "OUTPUT.txt")

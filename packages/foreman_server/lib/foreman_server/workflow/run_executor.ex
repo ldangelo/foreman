@@ -1923,10 +1923,18 @@ defmodule ForemanServer.Workflow.RunExecutor do
 
   defp assert_agent_artifact_present(_phase_spec, _artifact_path), do: :ok
 
+  # The shapes `resolve_path/3` accepts for a declared artifact: a non-empty string, or a map with a non-empty
+  # `path` (atom or string key). Anything else resolves to the default `phase-N.md`, which declares nothing.
   defp declared_artifact?(phase_spec) do
     case phase_value(phase_spec, :artifact_template) do
-      template when is_binary(template) -> template != ""
-      _none -> false
+      template when is_binary(template) ->
+        template != ""
+
+      template when is_map(template) ->
+        match?(path when is_binary(path) and path != "", template[:path] || template["path"])
+
+      _none ->
+        false
     end
   end
 
