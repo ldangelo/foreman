@@ -281,6 +281,31 @@ defmodule Jido.Harness.LiveInputTest do
                Jido.Harness.ProcessManager.await_process(run_process(run_id).process_id, 15_000)
     end
 
+    # foreman-n0td6 (run-3527ff6d): pi's agent_end leaves the failed attempt out of its messages, so no record names the
+    # error, and the pi outlives its closed stdin. The harness used to stop it at the exit grace and finish the run
+    # from what it had recorded: a completion, with `stream_end/1` (which held the failed turn) never asked.
+    test "pi: an errored final turn that agent_end leaves out, then agent_settled, fails the run even when pi outlives EOF (foreman-n0td6)" do
+      put_provider_config(:pi, %{live_exit_grace_ms: 300})
+      run_id = start_live(:pi, "prompt", %{"FAKE_PI_OUTCOME" => "omitted", "FAKE_PI_IGNORE_EOF" => "1"})
+
+      assert {:ok, result} = Run.await(run_id, 15_000)
+      assert result.status == :failed
+      assert result.error.message =~ "the turn degenerated again after the continuation nudge"
+      assert Enum.count(result.events, &(&1.type == :run_failed)) == 1
+      assert Enum.count(result.events, &(&1.type == :input_idle)) == 0
+      refute Enum.any?(result.events, &(&1.type == :run_completed))
+    end
+
+    test "pi: the same errored final turn fails the run when pi exits on EOF too" do
+      run_id = start_live(:pi, "prompt", %{"FAKE_PI_OUTCOME" => "omitted"})
+
+      assert {:ok, result} = Run.await(run_id, 15_000)
+      assert result.status == :failed
+      assert result.error.message =~ "the turn degenerated again after the continuation nudge"
+      assert Enum.count(result.events, &(&1.type == :run_failed)) == 1
+      refute Enum.any?(result.events, &exit_grace_expired?/1)
+    end
+
     test "a CLI that outlives its closed stdin after a SUCCESSFUL turn is stopped after the exit grace, and the run completes" do
       put_provider_config(:pi, %{live_exit_grace_ms: 300})
       run_id = start_live(:pi, "prompt", %{"FAKE_PI_IGNORE_EOF" => "1"})

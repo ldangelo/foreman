@@ -265,12 +265,20 @@ assistant turn at all (pi answered the `prompt` and went quiet): `run_failed` sa
 nothing is added, so a turn that failed and was retried successfully is not a failure. This is still not an idle timeout: it
 runs only once the process has EXITED, and a silent but alive pi is a running agent. Not changed: `CLIStream` still cannot
 decode a record with a control character in front of it, so such a pi's `agent_end` (and its `willRetry`) stays invisible.
-Not covered either: the hook runs only for a pi that exits by itself. A live pi that outlives its closed stdin past
-`live_exit_grace_ms` is stopped, and when its failure was unreadable (the BEL case) the run still finishes completed from
-its idle turn (`run/worker.ex`, as before). A final turn that ended `aborted` behind an unreadable `agent_end` counts as a
-worked turn.
+That hook runs only for a pi that exits by itself, and a live pi (`live_input`) that outlives its closed stdin past
+`live_exit_grace_ms` is stopped and the run finished from what it recorded (`run/worker.ex`), which with no terminal event
+is a completion. So a failed latest turn behind an unreadable or turn-omitting `agent_end` still finished completed
+(foreman-n0td6, run-3527ff6d: pi leaves a failed recovery attempt out of `agent_end`'s `messages`
+(`_omitRecoveryAttempt`), so no record named the error; the errored turn was at 18:00:58.6Z and `WorkerExited` /
+`PhaseCompleted` at 18:01:09.0Z, one grace later, with an empty `PLAN.md`). Closed in `track/1`: an `agent_settled` that
+arrives while the latest turn is failed becomes the terminal `run_failed` (that turn's `errorMessage`) instead of
+`:input_idle`. Pi emits `agent_settled` once, in the `finally` after its retry loop (`agent-session.js`,
+`_emitAgentSettled`), so a failed latest turn there is the final outcome; a turn that failed and was then retried
+successfully has already reset the outcome. A settle with `aborted: true` is not converted (it stays a cancel). A final
+turn that ended `aborted` behind an unreadable `agent_end` counts as a worked turn.
 Pinned by `live_input_test.exs` (`FAKE_PI_OUTCOME=exhausted`: the incident's stream, BEL included; `=no_settle`: four 429
-turns, then exit 0 with no `agent_end` / `agent_settled`; `=silent`: answers the prompt, then exit 0) and `adapter_test.exs`
+turns, then exit 0 with no `agent_end` / `agent_settled`; `=silent`: answers the prompt, then exit 0; `=omitted`: an errored
+final turn that `agent_end` leaves out, then `agent_settled`, with and without `FAKE_PI_IGNORE_EOF=1`) and `adapter_test.exs`
 ("Pi.run/2 once pi has exited 0": json and rpc mode, replayed process events); against the pre-fix `pi.ex` /
 `cli_stream.ex` the e2e runs end `:completed`.
 

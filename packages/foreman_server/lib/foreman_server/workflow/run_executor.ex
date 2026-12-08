@@ -1832,6 +1832,7 @@ defmodule ForemanServer.Workflow.RunExecutor do
     phase_index = phase_number(phase_spec, index)
 
     with :ok <- assert_review_report_wellformed(artifact_path),
+         :ok <- assert_agent_artifact_present(phase_spec, artifact_path),
          :ok <- commit_secondary_worktrees(state, phase_spec, phase_index),
          :ok <-
            maybe_record_phase_pr(state, phase_spec, phase_index, worktree_record, artifact_path),
@@ -1896,6 +1897,43 @@ defmodule ForemanServer.Workflow.RunExecutor do
   # A report named `REVIEW*.md` (REVIEW_REPORT.md and REVIEW_CODERABBIT_REPORT.md alike).
   defp review_artifact?(artifact_path),
     do: artifact_path |> Path.basename() |> String.downcase() |> String.starts_with?("review")
+
+  # Every OTHER agent phase's declared artifact (PLAN.md, FIX_REPORT.md, ...) must exist and hold
+  # something. `ArtifactTemplate.write` falls back to the agent's final text when the agent wrote no
+  # file, so an agent whose turn ended in an error (or said nothing) leaves a missing or
+  # whitespace-only artifact and the phase used to complete anyway (foreman-n0td6: an empty PLAN.md
+  # shipped in a PR, and the fix phase then ran on nothing). It fails here, before the phase PR and
+  # before `PhaseCompleted`, with `{:phase_artifact_missing | :phase_artifact_empty, path}` or
+  # `{:phase_artifact_unreadable, path, posix}`.
+  #
+  # Only a `:prompt` phase has an agent: a `command:` or `bash:` phase may legitimately print nothing.
+  # Review artifacts keep their own reasons and checks (`assert_review_report_wellformed/1`). A
+  # report over the 4 MiB read bound is plainly not empty, so it passes; the read is the bounded
+  # `ReviewFindings.load/1`, never an unbounded `File.read`.
+  defp assert_agent_artifact_present(%{action: :prompt}, artifact_path)
+       when is_binary(artifact_path) do
+    if review_artifact?(artifact_path) do
+      :ok
+    else
+      case ReviewFindings.load(artifact_path) do
+        {:ok, contents} ->
+          if String.trim(contents) == "",
+            do: {:error, {:phase_artifact_empty, artifact_path}},
+            else: :ok
+
+        {:malformed, :too_large} ->
+          :ok
+
+        {:error, {:unreadable, :enoent}} ->
+          {:error, {:phase_artifact_missing, artifact_path}}
+
+        {:error, {:unreadable, reason}} ->
+          {:error, {:phase_artifact_unreadable, artifact_path, reason}}
+      end
+    end
+  end
+
+  defp assert_agent_artifact_present(_phase_spec, _artifact_path), do: :ok
 
   defp assert_markers_wellformed(contents, artifact_path) do
     case ReviewFindings.parse(contents) do

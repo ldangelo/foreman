@@ -523,10 +523,60 @@ defmodule Jido.Harness.AdapterTest do
           %{live_input: true}
         )
 
-      assert events |> Enum.map(& &1.type) |> Enum.filter(&(&1 in [:input_idle, :run_failed])) ==
-               [:input_idle, :run_failed]
-
+      # The settle itself fails the run (a terminal event), so the harness never goes idle on a failed turn.
+      assert events |> Enum.map(& &1.type) |> Enum.filter(&(&1 in [:input_idle, :run_failed])) == [:run_failed]
       assert run_failed_errors(events) == ["429 live"]
+    end
+
+    # foreman-n0td6: the harness does not wait for pi to exit once it has the terminal event, and a pi that outlives
+    # its closed stdin is stopped from the outside. No `:exited` record is replayed here, so `stream_end/1` is never
+    # asked: only the settle can fail this run.
+    test "rpc mode: agent_settled fails the run on its own, whatever pi does next (no exit is replayed)" do
+      tool_turn = %{"role" => "assistant", "stopReason" => "toolUse", "content" => []}
+
+      events =
+        pi_run(
+          [
+            stdout(message_end(tool_turn)),
+            stdout(message_end(failed_turn("[acp-proxy: the turn degenerated again after the continuation nudge]"))),
+            stdout(%{"type" => "agent_end", "willRetry" => false, "messages" => [tool_turn]}),
+            stdout(%{"type" => "agent_settled", "aborted" => false})
+          ],
+          %{live_input: true}
+        )
+
+      assert run_failed_errors(events) == ["[acp-proxy: the turn degenerated again after the continuation nudge]"]
+      refute Enum.any?(events, &(&1.type == :input_idle))
+    end
+
+    test "rpc mode: a failed turn that a later turn recovered from does not fail the run at agent_settled" do
+      events =
+        pi_run(
+          [
+            stdout(message_end(failed_turn("429 live"))),
+            stdout(message_end(text_turn("done"))),
+            stdout(%{"type" => "agent_settled", "aborted" => false}),
+            process_event(:exited, nil)
+          ],
+          %{live_input: true}
+        )
+
+      assert Enum.filter(events, &(&1.type in [:input_idle, :run_failed])) |> Enum.map(& &1.type) == [:input_idle]
+      assert run_failed_errors(events) == []
+    end
+
+    test "rpc mode: an aborted agent_settled is not turned into a failure by the settle itself" do
+      events =
+        pi_run(
+          [
+            stdout(message_end(failed_turn("429 live"))),
+            stdout(%{"type" => "agent_settled", "aborted" => true})
+          ],
+          %{live_input: true}
+        )
+
+      assert run_failed_errors(events) == []
+      assert Enum.any?(events, &(&1.type == :input_idle))
     end
 
     # run-4290a162: a pi extension wrote a BEL to stdout right before every `agent_end`, so the one record that
@@ -547,7 +597,7 @@ defmodule Jido.Harness.AdapterTest do
         )
 
       assert Enum.any?(events, &match?(%Event{type: :provider_event, payload: %{"decode_error" => _}}, &1))
-      assert Enum.any?(events, &(&1.type == :input_idle))
+      refute Enum.any?(events, &(&1.type == :input_idle))
       assert run_failed_errors(events) == ["429 live"]
     end
 

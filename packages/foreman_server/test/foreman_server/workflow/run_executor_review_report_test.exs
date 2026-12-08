@@ -4,14 +4,16 @@ defmodule ForemanServer.Workflow.RunExecutorReviewReportTest do
   missing, empty or whitespace-only with `{:review_artifact_empty | :review_artifact_missing, path}`, one that exists but cannot be read with `{:review_artifact_unreadable, path, reason}`,
   and one whose findings or risk-judgement block is malformed, or whose report is over the size
   bound, with `{:review_findings_malformed | :review_risk_judgement_malformed, path, reason}`.
-  It records no `PhaseCompleted` and leaves other phases' artifacts alone. A report with no block
-  at all is not an error here.
+  It records no `PhaseCompleted`. A report with no block at all is not an error here. The declared
+  artifact of every OTHER agent (`:prompt`) phase must exist and hold something, or the phase fails
+  with `{:phase_artifact_missing | :phase_artifact_empty, path}` / `{:phase_artifact_unreadable, path, reason}`
+  (foreman-n0td6); a `command:` or `bash:` phase may print nothing.
   """
   use ExUnit.Case, async: false
 
   alias ForemanServer.{CommandRouter, ProjectionStore}
   alias ForemanServer.TestSupport.{ProjectionStoreReset, RunSlotsReset, UniqueIds}
-  alias ForemanServer.Workflow.RunExecutor
+  alias ForemanServer.Workflow.{PhaseSpec, RunExecutor}
 
   @moduletag :tmp_dir
 
@@ -112,13 +114,88 @@ defmodule ForemanServer.Workflow.RunExecutorReviewReportTest do
              RunExecutor.phase_finish(state, spec, 0, record, report)
   end
 
-  test "an empty non-review artifact is not inspected", ctx do
-    %{state: state, spec: spec, record: record, dir: dir} = ctx
-    other = Path.join(dir, "IMPLEMENT_REPORT.md")
-    File.write!(other, "")
+  # foreman-n0td6: a plan phase whose pi turn errored left an empty PLAN.md, the phase completed, and the fix phase
+  # then ran on nothing. Every agent phase's artifact is checked, not only REVIEW*. The phase specs below go through
+  # `PhaseSpec.normalize/1` as production does, which is where `:action` comes from.
+  defp agent_spec, do: PhaseSpec.normalize(%{"name" => "first", "prompt" => "plan.md"})
+
+  test "an agent phase whose artifact is empty fails the phase and records no PhaseCompleted",
+       ctx do
+    %{run_id: run_id, state: state, record: record, dir: dir} = ctx
+    plan = Path.join(dir, "PLAN.md")
+    File.write!(plan, "")
+
+    assert {:error, {:phase_artifact_empty, ^plan}} =
+             RunExecutor.phase_finish(state, agent_spec(), 0, record, plan)
+
+    refute Enum.any?(ProjectionStore.phases_for_run(run_id), &(&1.status == "completed"))
+  end
+
+  test "an agent phase whose artifact is whitespace-only fails the phase", ctx do
+    %{state: state, record: record, dir: dir} = ctx
+    plan = Path.join(dir, "PLAN.md")
+    File.write!(plan, "\n\n")
+
+    assert {:error, {:phase_artifact_empty, ^plan}} =
+             RunExecutor.phase_finish(state, agent_spec(), 0, record, plan)
+  end
+
+  test "an agent phase whose artifact is missing fails the phase", ctx do
+    %{state: state, record: record, dir: dir} = ctx
+    plan = Path.join(dir, "PLAN.md")
+
+    assert {:error, {:phase_artifact_missing, ^plan}} =
+             RunExecutor.phase_finish(state, agent_spec(), 0, record, plan)
+  end
+
+  test "an agent phase whose artifact exists but cannot be read is unreadable, not missing",
+       ctx do
+    %{state: state, record: record, dir: dir} = ctx
+    plan = Path.join(dir, "PLAN.md")
+    File.mkdir_p!(plan)
+
+    assert {:error, {:phase_artifact_unreadable, ^plan, :not_regular}} =
+             RunExecutor.phase_finish(state, agent_spec(), 0, record, plan)
+  end
+
+  test "an agent phase with a non-empty artifact completes", ctx do
+    %{state: state, record: record, dir: dir} = ctx
+    plan = Path.join(dir, "PLAN.md")
+    File.write!(plan, "# Plan\n\n1. do it\n")
 
     assert {:ok, %{phase_statuses: %{1 => :completed}}} =
-             RunExecutor.phase_finish(state, spec, 0, record, other)
+             RunExecutor.phase_finish(state, agent_spec(), 0, record, plan)
+  end
+
+  test "an agent phase's artifact over the read bound is not empty and completes", ctx do
+    %{state: state, record: record, dir: dir} = ctx
+    plan = Path.join(dir, "PLAN.md")
+    File.write!(plan, String.duplicate("x", 4 * 1024 * 1024 + 1))
+
+    assert {:ok, %{phase_statuses: %{1 => :completed}}} =
+             RunExecutor.phase_finish(state, agent_spec(), 0, record, plan)
+  end
+
+  test "a command or bash phase may leave its artifact empty", ctx do
+    %{state: state, record: record, dir: dir} = ctx
+    empty = Path.join(dir, "OUTPUT.txt")
+    File.write!(empty, "")
+    command = PhaseSpec.normalize(%{"name" => "first", "command" => "true"})
+    bash = PhaseSpec.normalize(%{"name" => "first", "bash" => "true"})
+
+    assert {:ok, %{phase_statuses: %{1 => :completed}}} =
+             RunExecutor.phase_finish(state, command, 0, record, empty)
+
+    assert {:ok, %{phase_statuses: %{1 => :completed}}} =
+             RunExecutor.phase_finish(state, bash, 0, record, empty)
+  end
+
+  test "an agent phase's REVIEW report keeps the review reasons, not the phase ones", ctx do
+    %{state: state, record: record, report: report} = ctx
+    File.write!(report, "")
+
+    assert {:error, {:review_artifact_empty, ^report}} =
+             RunExecutor.phase_finish(state, agent_spec(), 0, record, report)
   end
 
   # The blocks a review report carries, each marker alone on its own line.

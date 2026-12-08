@@ -24,6 +24,11 @@ FAKE_PI_OUTCOME picks what the run ends in (default `steer`, the success above):
             turn and an `agent_end`, each behind a BEL that a global extension wrote to stdout (so
             no `agent_end` decodes), then `auto_retry_end` and `agent_settled`. Then it waits for
             stdin EOF like the real rpc CLI.
+  omitted   foreman-n0td6 (run-3527ff6d): a tool-use turn succeeds, the next turn fails (billion-context's
+            "the turn degenerated again after the continuation nudge", `stopReason: "error"`), and pi's
+            `agent_end` (`willRetry: false`) leaves the failed attempt OUT of its `messages` (pi's
+            `_omitRecoveryAttempt`), so no record names the error but the turn's own `message_end` and
+            `turn_end`. Then `agent_settled`, then it waits for stdin EOF (ignoring it with FAKE_PI_IGNORE_EOF=1).
   silent    pi answers the `prompt` command and writes nothing else before exiting 0.
   ask       pi 1.5.0 with an extension whose `ask` tool raises dialogs (`ctx.ui.select`, `confirm`, `input`, `editor`).
             rpc mode has ctx.hasUI, so each one is an `extension_ui_request` that blocks pi until the client answers
@@ -43,6 +48,7 @@ recordings = {
     "rejected": None,
     "no_settle": None,
     "exhausted": None,
+    "omitted": None,
     "silent": None,
     "ask": None,
 }
@@ -119,6 +125,32 @@ if outcome == "exhausted":
                   "delayMs": 2000 * 2 ** attempt, "errorMessage": ERR_429})
             emit({"type": "agent_start"})
     emit({"type": "auto_retry_end", "success": False, "attempt": 3, "finalError": ERR_429})
+    emit({"type": "agent_settled", "aborted": False})
+    wait_for_eof()
+    sys.exit(0)
+
+if outcome == "omitted":
+    emit({"id": "foreman-prompt", "type": "response", "command": "prompt", "success": True,
+          "data": {"disposition": "started"}})
+    emit({"id": "foreman-get-state", "type": "response", "command": "get_state", "success": True,
+          "data": {"sessionId": "01a251a8-8307-7225-9954-e41faff2846e"}})
+    user = {"role": "user", "content": [{"type": "text", "text": "prompt"}]}
+    tool_turn = {"role": "assistant", "stopReason": "toolUse",
+                 "content": [{"type": "toolCall", "id": "call_1", "name": "bash", "arguments": {"command": "ls"}}]}
+    degenerate = failed_turn_message()
+    degenerate["errorMessage"] = "[acp-proxy: the turn degenerated again after the continuation nudge]"
+    emit({"type": "agent_start"})
+    emit({"type": "turn_start"})
+    emit({"type": "message_start", "message": user})
+    emit({"type": "message_end", "message": user})
+    emit({"type": "message_start", "message": tool_turn})
+    emit({"type": "message_end", "message": tool_turn})
+    emit({"type": "turn_end", "message": tool_turn, "toolResults": []})
+    emit({"type": "turn_start"})
+    emit({"type": "message_start", "message": degenerate})
+    emit({"type": "message_end", "message": degenerate})
+    emit({"type": "turn_end", "message": degenerate, "toolResults": []})
+    emit({"type": "agent_end", "messages": [user, tool_turn], "willRetry": False})
     emit({"type": "agent_settled", "aborted": False})
     wait_for_eof()
     sys.exit(0)
