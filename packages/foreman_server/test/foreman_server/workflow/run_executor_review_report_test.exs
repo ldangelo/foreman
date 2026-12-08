@@ -2,7 +2,10 @@ defmodule ForemanServer.Workflow.RunExecutorReviewReportTest do
   @moduledoc """
   `RunExecutor.phase_finish/5` fails a review phase (report named `REVIEW_*.md`) whose report is
   missing, empty or whitespace-only with `{:review_artifact_empty | :review_artifact_missing, path}`,
-  records no `PhaseCompleted`, and leaves other phases' artifacts alone.
+  and one whose findings or risk-judgement block is malformed, or whose report is over the size
+  bound, with `{:review_findings_malformed | :review_risk_judgement_malformed, path, reason}`.
+  It records no `PhaseCompleted` and leaves other phases' artifacts alone. A report with no block
+  at all is not an error here.
   """
   use ExUnit.Case, async: false
 
@@ -113,6 +116,83 @@ defmodule ForemanServer.Workflow.RunExecutorReviewReportTest do
     %{state: state, spec: spec, record: record, dir: dir} = ctx
     other = Path.join(dir, "IMPLEMENT_REPORT.md")
     File.write!(other, "")
+
+    assert {:ok, %{phase_statuses: %{1 => :completed}}} =
+             RunExecutor.phase_finish(state, spec, 0, record, other)
+  end
+
+  # The blocks a review report carries, each marker alone on its own line.
+  @findings_start "<!-- FOREMAN_REVIEW_FINDINGS_START -->"
+  @findings_end "<!-- FOREMAN_REVIEW_FINDINGS_END -->"
+  @findings_json ~s({"schema": "foreman.review_findings/1", "reviewed": true, "findings": []})
+  @risk_start "<!-- FOREMAN_RISK_JUDGEMENT_START -->"
+  @risk_end "<!-- FOREMAN_RISK_JUDGEMENT_END -->"
+  @risk_json ~s({"schema": "foreman.risk_judgement/1", "level": "LOW", "rationale": "docs only"})
+
+  defp findings_block, do: Enum.join([@findings_start, @findings_json, @findings_end], "\n")
+  defp risk_block, do: Enum.join([@risk_start, @risk_json, @risk_end], "\n")
+
+  test "a review report with both blocks well formed completes the phase", ctx do
+    %{state: state, spec: spec, record: record, report: report} = ctx
+    File.write!(report, "# Review\n\n" <> findings_block() <> "\n\n" <> risk_block() <> "\n")
+
+    assert {:ok, %{phase_statuses: %{1 => :completed}}} =
+             RunExecutor.phase_finish(state, spec, 0, record, report)
+  end
+
+  test "a findings marker followed by its JSON on one line fails the phase", ctx do
+    %{run_id: run_id, state: state, spec: spec, record: record, report: report} = ctx
+
+    File.write!(
+      report,
+      "# Review\n\n" <> @findings_start <> " " <> @findings_json <> "\n" <> @findings_end <> "\n"
+    )
+
+    assert {:error, {:review_findings_malformed, ^report, _reason}} =
+             RunExecutor.phase_finish(state, spec, 0, record, report)
+
+    refute Enum.any?(ProjectionStore.phases_for_run(run_id), &(&1.status == "completed"))
+  end
+
+  test "a malformed risk judgement fails the phase even when the findings are fine", ctx do
+    %{run_id: run_id, state: state, spec: spec, record: record, report: report} = ctx
+
+    File.write!(
+      report,
+      "# Review\n\n" <>
+        findings_block() <>
+        "\n\n" <> @risk_start <> " " <> @risk_json <> "\n" <> @risk_end <> "\n"
+    )
+
+    assert {:error, {:review_risk_judgement_malformed, ^report, defect}} =
+             RunExecutor.phase_finish(state, spec, 0, record, report)
+
+    assert is_binary(defect)
+    refute Enum.any?(ProjectionStore.phases_for_run(run_id), &(&1.status == "completed"))
+  end
+
+  test "a review report over the size bound fails the phase", ctx do
+    %{state: state, spec: spec, record: record, report: report} = ctx
+    File.write!(report, String.duplicate("x", 4 * 1024 * 1024 + 1))
+
+    assert {:error, {:review_findings_malformed, ^report, :too_large}} =
+             RunExecutor.phase_finish(state, spec, 0, record, report)
+  end
+
+  test "a review report with no block at all is not an error here", ctx do
+    %{state: state, spec: spec, record: record, dir: dir} = ctx
+    # The CodeRabbit review writes no block when its engine could not run.
+    coderabbit = Path.join(dir, "REVIEW_CODERABBIT_REPORT.md")
+    File.write!(coderabbit, "# Review\nThe review engine did not run.\n")
+
+    assert {:ok, %{phase_statuses: %{1 => :completed}}} =
+             RunExecutor.phase_finish(state, spec, 0, record, coderabbit)
+  end
+
+  test "a non-review artifact with a malformed block is not inspected", ctx do
+    %{state: state, spec: spec, record: record, dir: dir} = ctx
+    other = Path.join(dir, "PLAN.md")
+    File.write!(other, @findings_start <> " " <> @findings_json <> "\n")
 
     assert {:ok, %{phase_statuses: %{1 => :completed}}} =
              RunExecutor.phase_finish(state, spec, 0, record, other)
