@@ -440,6 +440,7 @@ Reading a run that shows it:
 - **The join key is the pi session id**, the `provider_session_id` of the run's `WorkerSessionBound` event; it is also the `[sess=...]` field in `bili.log` and the file name of the pi session JSONL under `~/.pi/agent/sessions/`.
 - **Whether the endpoint caused it is not decided by this log.** In run-e8adc865 the same events appear on days before the endpoint's database or disk failed, and phase 3 of the same run recovered from one. The endpoint's own logs may be missing when its disk is full.
 - A run that ends this way must fail, not complete: that is what the `auto_retry_end` mapping (pi retries exhausted) and the `REVIEW*`-artifact check (empty, unreadable or malformed findings/risk block: `review_artifact_*`, `review_findings_malformed`, `review_risk_judgement_malformed`; see `docs/lessons/phase-execution-and-pr-mechanics.md`) are for.
+- **It recurs.** On 2026-12-08 it killed the `coderabbit-review` phase of a review run (`run-0b95f0e4`, `{:other, :execution}: execution: pi: [acp-proxy: the turn degenerated again after the continuation nudge]`) before any review ran; the same prompt succeeded on resubmission. Earlier runs this week hit it in other phases too. Treat it as a retry-once failure on the pi provider, and read the failure reason before judging a run: it says nothing about the work, a review gate or a report.
 
 ## Outbound messaging delivery notes
 
