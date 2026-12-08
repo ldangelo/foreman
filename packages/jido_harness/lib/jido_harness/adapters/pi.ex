@@ -581,12 +581,32 @@ defmodule Jido.Harness.Adapters.Pi do
   # left: seven phases the model never answered were recorded as completed. A pi that ended its process without
   # writing `agent_end` at all would read the same way. `stream_end/1` fails such a run from what `track/1` kept,
   # whatever became of the terminal record.
+  #
+  # `stream_end/1` only runs when pi EXITS 0. In live-input mode the harness closes pi's stdin on `agent_settled`
+  # and, if pi does not exit within the exit grace, stops it and finishes the run from what it recorded: with no
+  # terminal event that is a completion (foreman-n0td6: an errored final turn, whose failed attempt pi had left out
+  # of `agent_end`'s messages, was recorded as a completed phase 10 s later). So `agent_settled` itself must fail a
+  # run whose latest turn failed: pi emits it once, after its retry loop is over (a pending retry keeps the loop
+  # running), so a failed latest turn at that point is the final outcome. A settle with `aborted: true` (the run was
+  # aborted, so the failed turn may be the abort's own doing) is left to the mapper, which reads it as an idle;
+  # `stream_end/1` still fails it if pi then exits 0 with the failed turn as its latest. The conversion wraps both the
+  # live mapper and `map_event/1` (json mode), where `agent_settled` is otherwise only a provider event.
   defp track(mapper) do
     fn raw, outcome ->
-      events = mapper.(raw)
-      {events, next_outcome(outcome, events, raw)}
+      case failed_settle(raw, outcome) do
+        {:ok, error} ->
+          {[Helpers.event(:pi, :run_failed, nil, %{"error" => error}, raw)], :reported}
+
+        :none ->
+          events = mapper.(raw)
+          {events, next_outcome(outcome, events, raw)}
+      end
     end
   end
+
+  defp failed_settle(%{"type" => "agent_settled", "aborted" => true}, _outcome), do: :none
+  defp failed_settle(%{"type" => "agent_settled"}, {:turn_failed, error}), do: {:ok, error}
+  defp failed_settle(_raw, _outcome), do: :none
 
   # A mapped terminal event already told the harness how the run ended; nothing may contradict it.
   defp next_outcome(:reported, _events, _raw), do: :reported

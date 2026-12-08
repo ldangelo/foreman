@@ -226,7 +226,7 @@ the plain control failed in 0.5 s.
 **Fix (`packages/jido_harness`).** (1) `RunWorker.live_after_event/2`: a terminal event closes the CLI's stdin at once.
 (2) Closing starts a clock. A CLI still alive `live_exit_grace_ms` after its stdin closed (default 10 s, `:provider_config`;
 pi exits in ~5 ms) is stopped like a cancel and the run finishes from what it recorded: the terminal event if there is
-one, otherwise the idle turn it ended on is a completion. A `:provider_event` with `"kind" => "live_exit_grace_expired"`
+one, otherwise the idle turn it ended on is a completion (for pi, an `agent_settled` after a failed turn is now itself a terminal `run_failed`, so this branch is no longer reached after one: foreman-n0td6, below). A `:provider_event` with `"kind" => "live_exit_grace_expired"`
 lands in the run's events, so a wedged CLI is visible instead of silent; this is the only watchdog, and it is armed by the
 close, not by silence. (3) pi's failed `prompt` `response` maps to `run_failed` with pi's own message (`Pi.map_live_event/1`).
 The e2e's thread now ends `failed` with the provider's error in its `FailureCause` instead of waiting out the deadline.
@@ -265,12 +265,20 @@ assistant turn at all (pi answered the `prompt` and went quiet): `run_failed` sa
 nothing is added, so a turn that failed and was retried successfully is not a failure. This is still not an idle timeout: it
 runs only once the process has EXITED, and a silent but alive pi is a running agent. Not changed: `CLIStream` still cannot
 decode a record with a control character in front of it, so such a pi's `agent_end` (and its `willRetry`) stays invisible.
-Not covered either: the hook runs only for a pi that exits by itself. A live pi that outlives its closed stdin past
-`live_exit_grace_ms` is stopped, and when its failure was unreadable (the BEL case) the run still finishes completed from
-its idle turn (`run/worker.ex`, as before). A final turn that ended `aborted` behind an unreadable `agent_end` counts as a
-worked turn.
+That hook runs only for a pi that exits by itself, and a live pi (`live_input`) that outlives its closed stdin past
+`live_exit_grace_ms` is stopped and the run finished from what it recorded (`run/worker.ex`), which with no terminal event
+is a completion. So a failed latest turn behind an unreadable or turn-omitting `agent_end` still finished completed
+(foreman-n0td6, run-3527ff6d: pi leaves a failed recovery attempt out of `agent_end`'s `messages`
+(`_omitRecoveryAttempt`), so no record named the error; the errored turn was at 18:00:58.6Z and `WorkerExited` /
+`PhaseCompleted` at 18:01:09.0Z, one grace later, with an empty `PLAN.md`). Closed in `track/1`: an `agent_settled` that
+arrives while the latest turn is failed becomes the terminal `run_failed` (that turn's `errorMessage`) instead of
+`:input_idle`. Pi emits `agent_settled` once, in the `finally` after its retry loop (`agent-session.js`,
+`_emitAgentSettled`), so a failed latest turn there is the final outcome; a turn that failed and was then retried
+successfully has already reset the outcome. A settle with `aborted: true` is not converted (it is left to the mapper, which reads it as an idle, and `stream_end/1` still fails it if pi then exits 0 on a failed latest turn). A final
+turn that ended `aborted` behind an unreadable `agent_end` counts as a worked turn.
 Pinned by `live_input_test.exs` (`FAKE_PI_OUTCOME=exhausted`: the incident's stream, BEL included; `=no_settle`: four 429
-turns, then exit 0 with no `agent_end` / `agent_settled`; `=silent`: answers the prompt, then exit 0) and `adapter_test.exs`
+turns, then exit 0 with no `agent_end` / `agent_settled`; `=silent`: answers the prompt, then exit 0; `=omitted`: an errored
+final turn that `agent_end` leaves out, then `agent_settled`, with and without `FAKE_PI_IGNORE_EOF=1`) and `adapter_test.exs`
 ("Pi.run/2 once pi has exited 0": json and rpc mode, replayed process events); against the pre-fix `pi.ex` /
 `cli_stream.ex` the e2e runs end `:completed`.
 
@@ -280,7 +288,7 @@ later retries ran out, with no readable `agent_end`, still completed: the latest
 `success: false` to `run_failed` (error = `finalError`, default "Pi retries exhausted"), or to `run_cancelled` when
 `finalError` is `"Retry cancelled"` (pi 1.7.0's text for an aborted retry; the cancel test in `adapter_test.exs` catches a
 reword). `auto_retry_start` and `auto_retry_end {success: true}` stay provider events. Not changed: an `agent_end`
-`willRetry: false` whose failed attempt is missing from `messages` still reads as a success.
+`willRetry: false` whose failed attempt is missing from `messages` still reads as a success (the `agent_settled` after that failed turn no longer does: foreman-n0td6 above, which also covers the class tracked as foreman-5e6gd).
 
 ## A headless pi's `ask` is an RPC dialog nobody can answer, so the harness cancels it (2026-11-06, foreman-vbfmo.3)
 
@@ -439,7 +447,7 @@ Reading a run that shows it:
 - **The record is local:** `~/.local/state/billion-context/bili.log` (local time, not UTC; rotated into `bili.log.archive/`, retention is configurable). The lines to look for are `degenerate terminal turn (no usable output); retrying once` and `degenerate terminal turn again after the retry; emitting an in-band error`.
 - **The join key is the pi session id**, the `provider_session_id` of the run's `WorkerSessionBound` event; it is also the `[sess=...]` field in `bili.log` and the file name of the pi session JSONL under `~/.pi/agent/sessions/`.
 - **Whether the endpoint caused it is not decided by this log.** In run-e8adc865 the same events appear on days before the endpoint's database or disk failed, and phase 3 of the same run recovered from one. The endpoint's own logs may be missing when its disk is full.
-- A run that ends this way must fail, not complete: that is what the `auto_retry_end` mapping (pi retries exhausted) and the `REVIEW*`-artifact check (empty, unreadable or malformed findings/risk block: `review_artifact_*`, `review_findings_malformed`, `review_risk_judgement_malformed`; see `docs/lessons/phase-execution-and-pr-mechanics.md`) are for.
+- A run that ends this way must fail, not complete: that is what the `auto_retry_end` mapping (pi retries exhausted) and the settle conversion in `Pi.track/1` (an `agent_settled` after a failed latest turn is `run_failed`) and the agent-phase artifact check (`phase_artifact_missing` / `_empty` / `_unreadable` for a declared `PLAN.md` / `FIX_REPORT.md` / `ASSESS_REPORT.md`) and the `REVIEW*`-artifact check (empty, unreadable or malformed findings/risk block: `review_artifact_*`, `review_findings_malformed`, `review_risk_judgement_malformed`; see `docs/lessons/phase-execution-and-pr-mechanics.md`) are for.
 - **It recurs.** On 2026-12-08 it killed the `coderabbit-review` phase of a review run (`run-0b95f0e4`, `{:other, :execution}: execution: pi: [acp-proxy: the turn degenerated again after the continuation nudge]`) before any review ran; the same prompt succeeded on resubmission. Earlier runs this week hit it in other phases too. Treat it as a retry-once failure on the pi provider, and read the failure reason before judging a run: it says nothing about the work, a review gate or a report.
 
 ## Outbound messaging delivery notes

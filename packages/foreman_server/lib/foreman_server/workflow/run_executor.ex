@@ -1832,6 +1832,7 @@ defmodule ForemanServer.Workflow.RunExecutor do
     phase_index = phase_number(phase_spec, index)
 
     with :ok <- assert_review_report_wellformed(artifact_path),
+         :ok <- assert_agent_artifact_present(phase_spec, artifact_path),
          :ok <- commit_secondary_worktrees(state, phase_spec, phase_index),
          :ok <-
            maybe_record_phase_pr(state, phase_spec, phase_index, worktree_record, artifact_path),
@@ -1896,6 +1897,68 @@ defmodule ForemanServer.Workflow.RunExecutor do
   # A report named `REVIEW*.md` (REVIEW_REPORT.md and REVIEW_CODERABBIT_REPORT.md alike).
   defp review_artifact?(artifact_path),
     do: artifact_path |> Path.basename() |> String.downcase() |> String.starts_with?("review")
+
+  # Every OTHER agent phase's DECLARED artifact (`artifact:` in the workflow: PLAN.md, FIX_REPORT.md,
+  # ASSESS_REPORT.md) must exist and hold something. `ArtifactTemplate.write` falls back to the agent's
+  # final text when the agent wrote no file, so the artifact is empty only when the agent produced no text
+  # at all (a turn that ended in an error, or said nothing), and the phase used to complete anyway
+  # (foreman-n0td6: an empty PLAN.md shipped in a PR, and the fix phase then ran on nothing). It fails
+  # here, before the phase PR and before `PhaseCompleted`, with `{:phase_artifact_missing |
+  # :phase_artifact_empty, path}` or `{:phase_artifact_unreadable, path, posix}`. The check runs after the
+  # commit step, so a failing phase leaves its empty report committed on the branch (as the review gate does).
+  #
+  # Only a `:prompt` phase has an agent: a `command:` or `bash:` phase may legitimately print nothing. A phase
+  # that declares NO artifact is not checked either: its path is the default `phase-N.md` the harness fills
+  # with the agent's final text, a report the workflow never asked for. Production specs always come through
+  # `PhaseSpec.normalize/1`, which sets `:action` and `:artifact_template`; a spec without them (a hand-built
+  # one in a test) is simply not an agent phase with a declared report.
+  # Review artifacts keep their own reasons and checks (`assert_review_report_wellformed/1`). A
+  # report over the 4 MiB read bound is plainly not empty, so it passes; the read is the bounded
+  # `ReviewFindings.load/1`, never an unbounded `File.read`.
+  defp assert_agent_artifact_present(phase_spec, artifact_path) when is_binary(artifact_path) do
+    if phase_action(phase_spec) == :prompt and declared_artifact?(phase_spec),
+      do: assert_declared_artifact_present(artifact_path),
+      else: :ok
+  end
+
+  defp assert_agent_artifact_present(_phase_spec, _artifact_path), do: :ok
+
+  # The shapes `resolve_path/3` accepts for a declared artifact: a non-empty string, or a map with a non-empty
+  # `path` (atom or string key). Anything else resolves to the default `phase-N.md`, which declares nothing.
+  defp declared_artifact?(phase_spec) do
+    case phase_value(phase_spec, :artifact_template) do
+      template when is_binary(template) ->
+        template != ""
+
+      template when is_map(template) ->
+        match?(path when is_binary(path) and path != "", template[:path] || template["path"])
+
+      _none ->
+        false
+    end
+  end
+
+  defp assert_declared_artifact_present(artifact_path) do
+    if review_artifact?(artifact_path) do
+      :ok
+    else
+      case ReviewFindings.load(artifact_path) do
+        {:ok, contents} ->
+          if String.trim(contents) == "",
+            do: {:error, {:phase_artifact_empty, artifact_path}},
+            else: :ok
+
+        {:malformed, :too_large} ->
+          :ok
+
+        {:error, {:unreadable, :enoent}} ->
+          {:error, {:phase_artifact_missing, artifact_path}}
+
+        {:error, {:unreadable, reason}} ->
+          {:error, {:phase_artifact_unreadable, artifact_path, reason}}
+      end
+    end
+  end
 
   defp assert_markers_wellformed(contents, artifact_path) do
     case ReviewFindings.parse(contents) do
