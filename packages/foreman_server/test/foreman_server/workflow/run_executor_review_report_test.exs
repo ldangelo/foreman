@@ -115,9 +115,16 @@ defmodule ForemanServer.Workflow.RunExecutorReviewReportTest do
   end
 
   # foreman-n0td6: a plan phase whose pi turn errored left an empty PLAN.md, the phase completed, and the fix phase
-  # then ran on nothing. Every agent phase's artifact is checked, not only REVIEW*. The phase specs below go through
-  # `PhaseSpec.normalize/1` as production does, which is where `:action` comes from.
-  defp agent_spec, do: PhaseSpec.normalize(%{"name" => "first", "prompt" => "plan.md"})
+  # then ran on nothing. The DECLARED artifact of every agent phase is checked, not only REVIEW*. The phase specs
+  # below go through `PhaseSpec.normalize/1` as production does, which is where `:action` and `:artifact_template`
+  # come from.
+  defp agent_spec,
+    do:
+      PhaseSpec.normalize(%{
+        "name" => "first",
+        "prompt" => "plan.md",
+        "artifact" => "{task.projectReportsDir}/PLAN.md"
+      })
 
   test "an agent phase whose artifact is empty fails the phase and records no PhaseCompleted",
        ctx do
@@ -176,12 +183,35 @@ defmodule ForemanServer.Workflow.RunExecutorReviewReportTest do
              RunExecutor.phase_finish(state, agent_spec(), 0, record, plan)
   end
 
+  test "an agent phase that declares no artifact is not checked (its default path holds the agent's final text)",
+       ctx do
+    %{state: state, record: record, dir: dir} = ctx
+    default_path = Path.join(dir, "phase-1.md")
+    File.write!(default_path, "")
+    undeclared = PhaseSpec.normalize(%{"name" => "first", "prompt" => "plan.md"})
+
+    assert {:ok, %{phase_statuses: %{1 => :completed}}} =
+             RunExecutor.phase_finish(state, undeclared, 0, record, default_path)
+  end
+
   test "a command or bash phase may leave its artifact empty", ctx do
     %{state: state, record: record, dir: dir} = ctx
     empty = Path.join(dir, "OUTPUT.txt")
     File.write!(empty, "")
-    command = PhaseSpec.normalize(%{"name" => "first", "command" => "true"})
-    bash = PhaseSpec.normalize(%{"name" => "first", "bash" => "true"})
+
+    command =
+      PhaseSpec.normalize(%{
+        "name" => "first",
+        "command" => "true",
+        "artifact" => "{task.projectReportsDir}/OUT.txt"
+      })
+
+    bash =
+      PhaseSpec.normalize(%{
+        "name" => "first",
+        "bash" => "true",
+        "artifact" => "{task.projectReportsDir}/OUT.txt"
+      })
 
     assert {:ok, %{phase_statuses: %{1 => :completed}}} =
              RunExecutor.phase_finish(state, command, 0, record, empty)

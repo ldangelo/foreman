@@ -579,6 +579,18 @@ defmodule Jido.Harness.AdapterTest do
       assert Enum.any?(events, &(&1.type == :input_idle))
     end
 
+    # `track/1` wraps both mappers: in json mode `agent_settled` was only a provider event, so a failed last turn
+    # followed by a settle is now a failed run there too. No exit is replayed: only the settle can fail it.
+    test "json mode: agent_settled after a failed final turn fails the run as well" do
+      events =
+        pi_run([
+          stdout(message_end(failed_turn("429 json"))),
+          stdout(%{"type" => "agent_settled", "aborted" => false})
+        ])
+
+      assert run_failed_errors(events) == ["429 json"]
+    end
+
     # run-4290a162: a pi extension wrote a BEL to stdout right before every `agent_end`, so the one record that
     # fails a run never decoded and only `agent_settled` (an idle, not an outcome) was left.
     test "rpc mode: an agent_end that does not decode (a BEL in front of it) does not hide the failed turns" do

@@ -587,8 +587,10 @@ defmodule Jido.Harness.Adapters.Pi do
   # terminal event that is a completion (foreman-n0td6: an errored final turn, whose failed attempt pi had left out
   # of `agent_end`'s messages, was recorded as a completed phase 10 s later). So `agent_settled` itself must fail a
   # run whose latest turn failed: pi emits it once, after its retry loop is over (a pending retry keeps the loop
-  # running), so a failed latest turn at that point is the final outcome. A settle with `aborted: true` is a cancel,
-  # not a failure, and is left to the mapper.
+  # running), so a failed latest turn at that point is the final outcome. A settle with `aborted: true` (the run was
+  # aborted, so the failed turn may be the abort's own doing) is left to the mapper, which reads it as an idle;
+  # `stream_end/1` still fails it if pi then exits 0 with the failed turn as its latest. The conversion wraps both the
+  # live mapper and `map_event/1` (json mode), where `agent_settled` is otherwise only a provider event.
   defp track(mapper) do
     fn raw, outcome ->
       case failed_settle(raw, outcome) do
