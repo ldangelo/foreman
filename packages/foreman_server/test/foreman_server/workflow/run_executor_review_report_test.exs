@@ -1,7 +1,7 @@
 defmodule ForemanServer.Workflow.RunExecutorReviewReportTest do
   @moduledoc """
   `RunExecutor.phase_finish/5` fails a review phase (report named `REVIEW_*.md`) whose report is
-  missing, empty or whitespace-only with `{:review_artifact_empty | :review_artifact_missing, path}`,
+  missing, empty or whitespace-only with `{:review_artifact_empty | :review_artifact_missing, path}`, one that exists but cannot be read with `{:review_artifact_unreadable, path, reason}`,
   and one whose findings or risk-judgement block is malformed, or whose report is over the size
   bound, with `{:review_findings_malformed | :review_risk_judgement_malformed, path, reason}`.
   It records no `PhaseCompleted` and leaves other phases' artifacts alone. A report with no block
@@ -177,6 +177,16 @@ defmodule ForemanServer.Workflow.RunExecutorReviewReportTest do
 
     assert {:error, {:review_findings_malformed, ^report, :too_large}} =
              RunExecutor.phase_finish(state, spec, 0, record, report)
+  end
+
+  test "a review report that exists but cannot be read is unreadable, not missing", ctx do
+    %{state: state, spec: spec, record: record, dir: dir} = ctx
+    # A directory named like a report: present, never a readable report.
+    unreadable = Path.join(dir, "REVIEW_REPORT_DIR.md")
+    File.mkdir_p!(unreadable)
+
+    assert {:error, {:review_artifact_unreadable, ^unreadable, :not_regular}} =
+             RunExecutor.phase_finish(state, spec, 0, record, unreadable)
   end
 
   test "a review report with no block at all is not an error here", ctx do

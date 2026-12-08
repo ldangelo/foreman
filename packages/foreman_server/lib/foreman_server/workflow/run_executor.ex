@@ -1831,8 +1831,7 @@ defmodule ForemanServer.Workflow.RunExecutor do
   def phase_finish(state, phase_spec, index, worktree_record, artifact_path) do
     phase_index = phase_number(phase_spec, index)
 
-    with :ok <- assert_review_report_present(artifact_path),
-         :ok <- assert_review_markers_wellformed(artifact_path),
+    with :ok <- assert_review_report_wellformed(artifact_path),
          :ok <- commit_secondary_worktrees(state, phase_spec, phase_index),
          :ok <-
            maybe_record_phase_pr(state, phase_spec, phase_index, worktree_record, artifact_path),
@@ -1850,57 +1849,39 @@ defmodule ForemanServer.Workflow.RunExecutor do
     end
   end
 
-  # A review phase's report (`REVIEW_*.md`, e.g. REVIEW_REPORT.md) is what the PR gate reads its
-  # findings from. A missing or whitespace-only one is a failed review, not a completed phase with
-  # `findings_absent`: it fails here, before the phase PR is requested or `PhaseCompleted` recorded.
-  # Reasons: `{:review_artifact_missing, path}`, `{:review_artifact_empty, path}`. Other phases'
-  # artifacts are not inspected.
-  defp assert_review_report_present(artifact_path) when is_binary(artifact_path) do
-    if review_artifact?(artifact_path) do
-      case File.read(artifact_path) do
-        {:ok, contents} ->
-          if String.trim(contents) == "",
-            do: {:error, {:review_artifact_empty, artifact_path}},
-            else: :ok
-
-        {:error, _} ->
-          {:error, {:review_artifact_missing, artifact_path}}
-      end
-    else
-      :ok
-    end
-  end
-
-  defp assert_review_report_present(_artifact_path), do: :ok
-
-  # The same test for both review checks, so they cannot drift apart: a report named `REVIEW*.md`
-  # (REVIEW_REPORT.md and REVIEW_CODERABBIT_REPORT.md alike).
-  defp review_artifact?(artifact_path),
-    do: artifact_path |> Path.basename() |> String.downcase() |> String.starts_with?("review")
-
-  # A review report whose findings or risk-judgement block is MALFORMED fails the phase here, before
-  # the phase PR is requested or `PhaseCompleted` recorded. Without this the run finished green and
-  # the PR gate only reported `findings_malformed` / a missing judgement afterwards, on a PR that
-  # already existed (run-3527ff6d: a marker followed by its JSON on one line).
+  # A review phase's report (`REVIEW*.md`, e.g. REVIEW_REPORT.md and REVIEW_CODERABBIT_REPORT.md) is
+  # what the PR gate reads its findings from. It must be a usable report, or the phase fails here,
+  # before the phase PR is requested or `PhaseCompleted` recorded, instead of completing with
+  # `findings_absent` / `findings_malformed` on a PR that already exists (run-3527ff6d: a marker
+  # followed by its JSON on one line). Other phases' artifacts are not inspected.
   #
-  # Only a block that is present and unreadable fails. NO block is not an error here: a review that
-  # did not run writes none (the CodeRabbit prompt does exactly that when the engine could not
-  # run), and `findings_absent` / `risk_missing` stay the downstream evidence for it. `:legacy_format`
-  # is a malformed reason and fails too, so a run's own report cannot reach the PR gate in the old
-  # shape (its waivable `findings_legacy_format` remains for reports that already exist).
+  # The report is read ONCE, through the bounded `ReviewFindings.load/1` (4 MiB; non-regular files
+  # are refused). Reasons:
+  #   * `{:review_artifact_missing, path}`: no such file
+  #   * `{:review_artifact_unreadable, path, posix}`: any other read failure (permission, a directory)
+  #   * `{:review_artifact_empty, path}`: whitespace only
+  #   * `{:review_findings_malformed, path, reason}`: the findings block is malformed, or the report
+  #     is over the size bound (`:too_large`); `:legacy_format` is a malformed reason and fails too,
+  #     so a run's own report cannot reach the PR gate in the old shape (the waivable
+  #     `findings_legacy_format` remains for reports that already exist)
+  #   * `{:review_risk_judgement_malformed, path, defect}`: the risk-judgement block is malformed
   #
-  # The artifact is read once, through the bounded `ReviewFindings.load/1`: an oversized one is
-  # `{:malformed, :too_large}` and fails. Reasons: `{:review_findings_malformed, path, reason}`,
-  # `{:review_risk_judgement_malformed, path, defect}`, `{:review_artifact_unreadable, path, reason}`.
-  # Other phases' artifacts are not inspected.
-  defp assert_review_markers_wellformed(artifact_path) when is_binary(artifact_path) do
+  # NO block is not an error: a review that did not run writes none (the CodeRabbit prompt does
+  # exactly that when its engine could not run), and `findings_absent` / `risk_missing` stay the
+  # downstream evidence for it.
+  defp assert_review_report_wellformed(artifact_path) when is_binary(artifact_path) do
     if review_artifact?(artifact_path) do
       case ReviewFindings.load(artifact_path) do
         {:ok, contents} ->
-          assert_markers_wellformed(contents, artifact_path)
+          if String.trim(contents) == "",
+            do: {:error, {:review_artifact_empty, artifact_path}},
+            else: assert_markers_wellformed(contents, artifact_path)
 
         {:malformed, :too_large} ->
           {:error, {:review_findings_malformed, artifact_path, :too_large}}
+
+        {:error, {:unreadable, :enoent}} ->
+          {:error, {:review_artifact_missing, artifact_path}}
 
         {:error, {:unreadable, reason}} ->
           {:error, {:review_artifact_unreadable, artifact_path, reason}}
@@ -1910,7 +1891,11 @@ defmodule ForemanServer.Workflow.RunExecutor do
     end
   end
 
-  defp assert_review_markers_wellformed(_artifact_path), do: :ok
+  defp assert_review_report_wellformed(_artifact_path), do: :ok
+
+  # A report named `REVIEW*.md` (REVIEW_REPORT.md and REVIEW_CODERABBIT_REPORT.md alike).
+  defp review_artifact?(artifact_path),
+    do: artifact_path |> Path.basename() |> String.downcase() |> String.starts_with?("review")
 
   defp assert_markers_wellformed(contents, artifact_path) do
     case ReviewFindings.parse(contents) do

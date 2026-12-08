@@ -439,7 +439,7 @@ Reading a run that shows it:
 - **The record is local:** `~/.local/state/billion-context/bili.log` (local time, not UTC; rotated into `bili.log.archive/`, retention is configurable). The lines to look for are `degenerate terminal turn (no usable output); retrying once` and `degenerate terminal turn again after the retry; emitting an in-band error`.
 - **The join key is the pi session id**, the `provider_session_id` of the run's `WorkerSessionBound` event; it is also the `[sess=...]` field in `bili.log` and the file name of the pi session JSONL under `~/.pi/agent/sessions/`.
 - **Whether the endpoint caused it is not decided by this log.** In run-e8adc865 the same events appear on days before the endpoint's database or disk failed, and phase 3 of the same run recovered from one. The endpoint's own logs may be missing when its disk is full.
-- A run that ends this way must fail, not complete: that is what the `auto_retry_end` mapping (pi retries exhausted) and the empty-`REVIEW*`-artifact check (in `docs/lessons/phase-execution-and-pr-mechanics.md`) are for.
+- A run that ends this way must fail, not complete: that is what the `auto_retry_end` mapping (pi retries exhausted) and the `REVIEW*`-artifact check (empty, unreadable or malformed findings/risk block: `review_artifact_*`, `review_findings_malformed`, `review_risk_judgement_malformed`; see `docs/lessons/phase-execution-and-pr-mechanics.md`) are for.
 
 ## Outbound messaging delivery notes
 
