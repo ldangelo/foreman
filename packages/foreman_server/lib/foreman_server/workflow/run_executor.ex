@@ -45,6 +45,7 @@ defmodule ForemanServer.Workflow.RunExecutor do
   }
 
   alias ForemanServer.CommandGateway
+  alias ForemanServer.Workflow.ArtifactStructure
   alias ForemanServer.Workflow.Validator
   alias ForemanServer.Workflow.BeadsTreeCompletion
   alias ForemanServer.Workflow.CheckoutGuard
@@ -2011,7 +2012,7 @@ defmodule ForemanServer.Workflow.RunExecutor do
   # `ReviewFindings.load/1`, never an unbounded `File.read`.
   defp assert_agent_artifact_present(phase_spec, artifact_path) when is_binary(artifact_path) do
     if phase_action(phase_spec) == :prompt and declared_artifact?(phase_spec),
-      do: assert_declared_artifact_present(artifact_path),
+      do: assert_declared_artifact_present(phase_spec, artifact_path),
       else: :ok
   end
 
@@ -2032,7 +2033,7 @@ defmodule ForemanServer.Workflow.RunExecutor do
     end
   end
 
-  defp assert_declared_artifact_present(artifact_path) do
+  defp assert_declared_artifact_present(phase_spec, artifact_path) do
     if review_artifact?(artifact_path) do
       :ok
     else
@@ -2040,7 +2041,7 @@ defmodule ForemanServer.Workflow.RunExecutor do
         {:ok, contents} ->
           if String.trim(contents) == "",
             do: {:error, {:phase_artifact_empty, artifact_path}},
-            else: :ok
+            else: assert_artifact_structure(phase_spec, artifact_path, contents)
 
         {:malformed, :too_large} ->
           :ok
@@ -2051,6 +2052,25 @@ defmodule ForemanServer.Workflow.RunExecutor do
         {:error, {:unreadable, reason}} ->
           {:error, {:phase_artifact_unreadable, artifact_path, reason}}
       end
+    end
+  end
+
+  # foreman-oilgv: a phase on a bundled prompt (`fix-plan.md` -> PLAN.md, `fix.md` -> FIX_REPORT.md,
+  # `assess.md` -> ASSESS_REPORT.md, ...) must carry EVERY section that prompt mandates (or the
+  # prompt's sanctioned `Blocked:` artifact), or the phase fails with
+  # `{:phase_artifact_malformed, path, {:missing_sections, names}}`. A custom prompt gets the presence
+  # check only. Runs on the contents of the single bounded read above. See `ArtifactStructure`.
+  # A report over the read bound never reaches here (`{:malformed, :too_large}` passes above).
+  defp assert_artifact_structure(phase_spec, artifact_path, contents) do
+    case ArtifactStructure.requirement_for(phase_value(phase_spec, :prompt)) do
+      nil ->
+        :ok
+
+      requirement ->
+        case ArtifactStructure.check(requirement, contents) do
+          :ok -> :ok
+          {:error, reason} -> {:error, {:phase_artifact_malformed, artifact_path, reason}}
+        end
     end
   end
 

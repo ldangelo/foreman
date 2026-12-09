@@ -7,7 +7,8 @@ defmodule ForemanServer.Workflow.RunExecutorReviewReportTest do
   It records no `PhaseCompleted`. A report with no block at all is not an error here. The declared
   artifact of every OTHER agent (`:prompt`) phase must exist and hold something, or the phase fails
   with `{:phase_artifact_missing | :phase_artifact_empty, path}` / `{:phase_artifact_unreadable, path, reason}`
-  (foreman-n0td6); a `command:` or `bash:` phase may print nothing.
+  (foreman-n0td6), and a phase on a bundled prompt must carry that prompt's mandated sections or fails with
+  `{:phase_artifact_malformed, path, {:missing_sections, names}}` (foreman-oilgv); a `command:` or `bash:` phase may print nothing.
   """
   use ExUnit.Case, async: false
 
@@ -208,6 +209,165 @@ defmodule ForemanServer.Workflow.RunExecutorReviewReportTest do
 
     assert {:error, {:phase_artifact_empty, ^plan}} =
              RunExecutor.phase_finish(state, mapped, 0, record, plan)
+  end
+
+  # foreman-oilgv: a bundled prompt's artifact must carry every section that prompt mandates.
+  @fixtures Path.expand("../../fixtures/artifact_structure", __DIR__)
+  @fragment ~s({"path":"packages/foreman_cli/cmd/foreman/task.go","line_start":100,"line_end":250})
+
+  defp bundled_spec(prompt, artifact),
+    do:
+      PhaseSpec.normalize(%{
+        "name" => "first",
+        "prompt" => prompt,
+        "artifact" => "{task.projectReportsDir}/#{artifact}"
+      })
+
+  defp sections_body(names),
+    do: Enum.map_join(names, "\n\n", &"## #{&1}\n\nUnknown: nothing recorded.")
+
+  @plan_sections [
+    "Verdict",
+    "Root cause",
+    "Failing check first",
+    "Edits",
+    "Verification",
+    "Out of scope"
+  ]
+  @fix_sections [
+    "Root cause",
+    "Change",
+    "Deviations from the plan",
+    "Tests",
+    "Local verification",
+    "Follow-ups"
+  ]
+
+  test "the 83-byte JSON fragment as PLAN.md fails the plan phase as malformed", ctx do
+    %{state: state, record: record, dir: dir, run_id: run_id} = ctx
+    plan = Path.join(dir, "PLAN.md")
+    File.write!(plan, @fragment)
+    assert byte_size(@fragment) == 83
+
+    assert {:error, {:phase_artifact_malformed, ^plan, {:missing_sections, missing}}} =
+             RunExecutor.phase_finish(
+               state,
+               bundled_spec("fix-plan.md", "PLAN.md"),
+               0,
+               record,
+               plan
+             )
+
+    assert missing == @plan_sections
+    refute Enum.any?(ProjectionStore.phases_for_run(run_id), &(&1.status == "completed"))
+  end
+
+  test "a long junk PLAN.md with no sections fails (size is not the check)", ctx do
+    %{state: state, record: record, dir: dir} = ctx
+    plan = Path.join(dir, "PLAN.md")
+    File.write!(plan, String.duplicate(@fragment <> "\n", 200))
+    assert File.stat!(plan).size > 10_000
+
+    assert {:error, {:phase_artifact_malformed, ^plan, {:missing_sections, _}}} =
+             RunExecutor.phase_finish(
+               state,
+               bundled_spec("fix-plan.md", "PLAN.md"),
+               0,
+               record,
+               plan
+             )
+  end
+
+  test "a real six-section PLAN.md passes", ctx do
+    %{state: state, record: record, dir: dir} = ctx
+    plan = Path.join(dir, "PLAN.md")
+    File.cp!(Path.join(@fixtures, "PLAN.md"), plan)
+
+    assert {:ok, %{phase_statuses: %{1 => :completed}}} =
+             RunExecutor.phase_finish(
+               state,
+               bundled_spec("fix-plan.md", "PLAN.md"),
+               0,
+               record,
+               plan
+             )
+  end
+
+  test "a PLAN.md with only three of the six sections fails", ctx do
+    %{state: state, record: record, dir: dir} = ctx
+    plan = Path.join(dir, "PLAN.md")
+    File.write!(plan, sections_body(Enum.take(@plan_sections, 3)))
+
+    assert {:error,
+            {:phase_artifact_malformed, ^plan,
+             {:missing_sections, ["Edits", "Verification", "Out of scope"]}}} =
+             RunExecutor.phase_finish(
+               state,
+               bundled_spec("fix-plan.md", "PLAN.md"),
+               0,
+               record,
+               plan
+             )
+  end
+
+  test "the prompt-sanctioned Blocked plan passes", ctx do
+    %{state: state, record: record, dir: dir} = ctx
+    plan = Path.join(dir, "PLAN.md")
+    File.write!(plan, "Blocked: no issue description supplied\n")
+
+    assert {:ok, %{phase_statuses: %{1 => :completed}}} =
+             RunExecutor.phase_finish(
+               state,
+               bundled_spec("fix-plan.md", "PLAN.md"),
+               0,
+               record,
+               plan
+             )
+  end
+
+  test "a real FIX_REPORT.md passes and a junk one fails", ctx do
+    %{state: state, record: record, dir: dir} = ctx
+    report = Path.join(dir, "FIX_REPORT.md")
+    spec = bundled_spec("fix.md", "FIX_REPORT.md")
+    File.cp!(Path.join(@fixtures, "FIX_REPORT.md"), report)
+
+    assert {:ok, %{phase_statuses: %{1 => :completed}}} =
+             RunExecutor.phase_finish(state, spec, 0, record, report)
+
+    File.write!(report, String.duplicate("x = 1;\n", 2_000))
+
+    assert {:error, {:phase_artifact_malformed, ^report, {:missing_sections, @fix_sections}}} =
+             RunExecutor.phase_finish(state, spec, 0, record, report)
+  end
+
+  test "a FIX_REPORT.md whose sections all say Unknown passes", ctx do
+    %{state: state, record: record, dir: dir} = ctx
+    report = Path.join(dir, "FIX_REPORT.md")
+    File.write!(report, sections_body(@fix_sections))
+
+    assert {:ok, %{phase_statuses: %{1 => :completed}}} =
+             RunExecutor.phase_finish(
+               state,
+               bundled_spec("fix.md", "FIX_REPORT.md"),
+               0,
+               record,
+               report
+             )
+  end
+
+  test "a custom prompt with junk in PLAN.md gets the presence check only", ctx do
+    %{state: state, record: record, dir: dir} = ctx
+    plan = Path.join(dir, "PLAN.md")
+    File.write!(plan, @fragment)
+
+    assert {:ok, %{phase_statuses: %{1 => :completed}}} =
+             RunExecutor.phase_finish(
+               state,
+               bundled_spec("my-plan.md", "PLAN.md"),
+               0,
+               record,
+               plan
+             )
   end
 
   test "a command or bash phase may leave its artifact empty", ctx do
