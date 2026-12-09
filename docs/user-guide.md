@@ -1778,7 +1778,7 @@ operator-only: with the seat token the server answers
 `403 {"error":"role_forbidden","role":"seat","type":"task.update"}`. There is no
 `--reason` (the command has no reason field). **It closes the Foreman row only**:
 the bead in the task provider stays blocked/failed, so `br close <id>` is still
-needed.
+needed. Closing the row does not stop a live run bound to it (use `foreman run cancel`). The `foreman_task_update` MCP tool (a gated write tool, allowed per agent) also accepts `status: "closed"` and dispatches `task.update` as the operator, so an agent granted that tool can close a row; "operator-only" here means the HTTP seat credential is refused.
 
 ### Task dependencies at approval
 
