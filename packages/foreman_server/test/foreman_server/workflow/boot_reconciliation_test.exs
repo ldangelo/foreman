@@ -417,6 +417,170 @@ defmodule ForemanServer.Workflow.BootReconciliationTest do
                      %{project_id: ^project_id, issue_id: ^task_id}}
   end
 
+  describe "Beads-watcher task ids (foreman-o2o3a)" do
+    # A watcher task is `beads:<project_id>:<bead_id>`; the provider reports the raw bead id.
+    test "an in-progress bead held by a live watcher run is not reopened", %{
+      temp_dir: temp_dir
+    } do
+      ref = attach_boot_events([@orphan_reopen_event, @matching_in_progress_event])
+      project_id = unique_id("project")
+      bead_id = unique_id("bead")
+      database_path = unique_database_path("watcher-live")
+
+      seed_project_task_and_run!(
+        project_id,
+        "beads:" <> project_id <> ":" <> bead_id,
+        unique_id("run"),
+        %{phases: []},
+        project_task_provider(database_path)
+      )
+
+      register_project!(project_id, database_path)
+      expect_coordination_status(temp_dir, database_path, bead_id)
+
+      # A reopen would be a second BrRunnerMock call, which the setup stub flunks.
+      assert :ok = BootReconciliation.reconcile()
+
+      assert_receive {@matching_in_progress_event, ^ref, %{count: 1}, metadata}, 1_000
+      assert metadata.issue_id == bead_id
+      assert metadata.has_matching_run? == true
+
+      refute_received {@orphan_reopen_event, ^ref, _measurements, %{issue_id: ^bead_id}}
+    end
+
+    test "an in-progress bead whose watcher run is cancelled is still reopened", %{
+      temp_dir: temp_dir
+    } do
+      ref = attach_boot_events([@orphan_reopen_event])
+      project_id = unique_id("project")
+      bead_id = unique_id("bead")
+      run_id = unique_id("run")
+      database_path = unique_database_path("watcher-cancelled")
+
+      seed_project_task_and_run!(
+        project_id,
+        "beads:" <> project_id <> ":" <> bead_id,
+        run_id,
+        %{phases: []},
+        project_task_provider(database_path)
+      )
+
+      assert :ok =
+               ProjectionStore.apply_events([
+                 %{
+                   event_type: "RunCancelled",
+                   payload: %{
+                     run_id: run_id,
+                     project_id: project_id,
+                     reason: "operator says stop",
+                     status: "cancelled"
+                   }
+                 }
+               ])
+
+      register_project!(project_id, database_path)
+      expect_coordination_status(temp_dir, database_path, bead_id)
+      expect_reopen(database_path, bead_id)
+
+      assert :ok = BootReconciliation.reconcile()
+
+      assert_receive {@orphan_reopen_event, ^ref, %{count: 1}, metadata}, 1_000
+      assert metadata.issue_id == bead_id
+      assert metadata.has_matching_run? == false
+    end
+
+    test "an in-progress bead whose watcher run failed is still reopened", %{
+      temp_dir: temp_dir
+    } do
+      ref = attach_boot_events([@orphan_reopen_event])
+      project_id = unique_id("project")
+      bead_id = unique_id("bead")
+      run_id = unique_id("run")
+      database_path = unique_database_path("watcher-failed")
+
+      seed_project_task_and_run!(
+        project_id,
+        "beads:" <> project_id <> ":" <> bead_id,
+        run_id,
+        %{phases: []},
+        project_task_provider(database_path)
+      )
+
+      assert :ok =
+               ProjectionStore.apply_events([
+                 %{
+                   event_type: "RunFailed",
+                   payload: %{run_id: run_id, project_id: project_id, reason: "phase failed"}
+                 }
+               ])
+
+      register_project!(project_id, database_path)
+      expect_coordination_status(temp_dir, database_path, bead_id)
+      expect_reopen(database_path, bead_id)
+
+      assert :ok = BootReconciliation.reconcile()
+
+      assert_receive {@orphan_reopen_event, ^ref, %{count: 1}, metadata}, 1_000
+      assert metadata.issue_id == bead_id
+      assert metadata.has_matching_run? == false
+    end
+
+    test "an in-progress bead with no run at all is still reopened", %{temp_dir: temp_dir} do
+      ref = attach_boot_events([@orphan_reopen_event])
+      project_id = unique_id("project")
+      bead_id = unique_id("bead")
+      database_path = unique_database_path("watcher-no-run")
+
+      seed_project!(project_id, project_task_provider(database_path))
+      register_project!(project_id, database_path)
+      expect_coordination_status(temp_dir, database_path, bead_id)
+      expect_reopen(database_path, bead_id)
+
+      assert :ok = BootReconciliation.reconcile()
+
+      assert_receive {@orphan_reopen_event, ^ref, %{count: 1}, metadata}, 1_000
+      assert metadata.issue_id == bead_id
+      assert metadata.has_matching_run? == false
+    end
+
+    defp expect_coordination_status(temp_dir, database_path, bead_id) do
+      expect(BrRunnerMock, :cmd, 1, fn request, runner_project_config, _opts ->
+        assert request == {:coordination_status, %{}}
+        assert runner_project_config == %{database_path: database_path}
+
+        assert_translated_argv(temp_dir, request, runner_project_config, [
+          "coordination",
+          "status",
+          "--db",
+          database_path,
+          "--json"
+        ])
+
+        {:ok,
+         %{
+           stdout: Jason.encode!([coordination_issue_payload(bead_id, "in_progress")]),
+           stderr: "",
+           exit_code: 0
+         }}
+      end)
+    end
+
+    defp expect_reopen(database_path, bead_id) do
+      expect(BrRunnerMock, :cmd, 1, fn request, _runner_project_config, _opts ->
+        assert {:update,
+                %{flags: [^bead_id, "--status", "open" | _], database_path: ^database_path}} =
+                 request
+
+        {:ok,
+         %{
+           stdout: Jason.encode!(issue_details_payload(%{"id" => bead_id, "status" => "open"})),
+           stderr: "",
+           exit_code: 0
+         }}
+      end)
+    end
+  end
+
   describe "task-run orphan scan" do
     test "dispatches task.run_terminated when in_progress task is bound to terminal run with no ack",
          %{temp_dir: _temp_dir} do
