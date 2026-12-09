@@ -325,6 +325,44 @@ defmodule ForemanServer.Workflow.RunExecutorReviewReportTest do
              )
   end
 
+  for {label, body} <- [
+        {"emphasised", "**Blocked**: no issue description supplied"},
+        {"blockquoted", "> Blocked: no issue description supplied"},
+        {"heading", "## Blocked: no issue description supplied"},
+        {"list item", "- **BLOCKED:** no issue description supplied"},
+        {"lowercase", "blocked: no issue description supplied\n"}
+      ] do
+    test "a #{label} Blocked plan passes", ctx do
+      %{state: state, record: record, dir: dir} = ctx
+      plan = Path.join(dir, "PLAN.md")
+      File.write!(plan, unquote(body))
+
+      assert {:ok, %{phase_statuses: %{1 => :completed}}} =
+               RunExecutor.phase_finish(
+                 state,
+                 bundled_spec("fix-plan.md", "PLAN.md"),
+                 0,
+                 record,
+                 plan
+               )
+    end
+  end
+
+  test "a multi-line plan that opens with Blocked: still fails", ctx do
+    %{state: state, record: record, dir: dir} = ctx
+    plan = Path.join(dir, "PLAN.md")
+    File.write!(plan, "Blocked: no issue description supplied\n\nand then some more text\n")
+
+    assert {:error, {:phase_artifact_malformed, ^plan, {:missing_sections, _}}} =
+             RunExecutor.phase_finish(
+               state,
+               bundled_spec("fix-plan.md", "PLAN.md"),
+               0,
+               record,
+               plan
+             )
+  end
+
   test "a real FIX_REPORT.md passes and a junk one fails", ctx do
     %{state: state, record: record, dir: dir} = ctx
     report = Path.join(dir, "FIX_REPORT.md")

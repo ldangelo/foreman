@@ -137,10 +137,19 @@ defmodule ForemanServer.Workflow.ArtifactStructure do
     end
   end
 
-  # The prompt-sanctioned sole-content `Blocked: <reason>` artifact.
+  # The prompt-sanctioned sole-content `Blocked: <reason>` artifact: ONE non-empty line, matched as
+  # tolerantly as a section label (blockquote, heading and list markers and emphasis stripped,
+  # case-insensitive), so `**Blocked**: ...` and `> Blocked: ...` count. A multi-line report that
+  # merely opens with `Blocked:` is not the sanctioned artifact.
   defp blocked?(contents) do
     trimmed = String.trim(contents)
-    String.starts_with?(trimmed, "Blocked:") and not String.contains?(trimmed, "\n")
+
+    trimmed != "" and not String.contains?(trimmed, "\n") and
+      trimmed
+      |> String.replace(~r/^(?:[>#]+\s*|[-*+]\s+|\d+[.)]\s+)+/u, "")
+      |> String.replace(~r/[*_`]/u, "")
+      |> String.downcase()
+      |> String.starts_with?("blocked:")
   end
 
   # The normalized label of a heading or bold-label line, or [] for any other line.
