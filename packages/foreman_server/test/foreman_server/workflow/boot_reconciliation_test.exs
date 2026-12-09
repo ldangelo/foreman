@@ -489,6 +489,42 @@ defmodule ForemanServer.Workflow.BootReconciliationTest do
       assert metadata.has_matching_run? == false
     end
 
+    test "an in-progress bead whose watcher run failed is still reopened", %{
+      temp_dir: temp_dir
+    } do
+      ref = attach_boot_events([@orphan_reopen_event])
+      project_id = unique_id("project")
+      bead_id = unique_id("bead")
+      run_id = unique_id("run")
+      database_path = unique_database_path("watcher-failed")
+
+      seed_project_task_and_run!(
+        project_id,
+        "beads:" <> project_id <> ":" <> bead_id,
+        run_id,
+        %{phases: []},
+        project_task_provider(database_path)
+      )
+
+      assert :ok =
+               ProjectionStore.apply_events([
+                 %{
+                   event_type: "RunFailed",
+                   payload: %{run_id: run_id, project_id: project_id, reason: "phase failed"}
+                 }
+               ])
+
+      register_project!(project_id, database_path)
+      expect_coordination_status(temp_dir, database_path, bead_id)
+      expect_reopen(database_path, bead_id)
+
+      assert :ok = BootReconciliation.reconcile()
+
+      assert_receive {@orphan_reopen_event, ^ref, %{count: 1}, metadata}, 1_000
+      assert metadata.issue_id == bead_id
+      assert metadata.has_matching_run? == false
+    end
+
     test "an in-progress bead with no run at all is still reopened", %{temp_dir: temp_dir} do
       ref = attach_boot_events([@orphan_reopen_event])
       project_id = unique_id("project")
