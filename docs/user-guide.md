@@ -1766,6 +1766,20 @@ prints and exits non-zero on. It is the second half of the seat workflow:
 the seat runs `foreman run submit --auto-approve=false ...`, the operator then
 runs `foreman task approve <task-id>`.
 
+### `foreman task close`
+
+```text
+foreman task close <task-id>
+```
+
+Closes a stuck, failed or cancelled task row by posting the existing
+`task.update` command with `{"task_id": ..., "status": "closed"}`. It is
+operator-only: with the seat token the server answers
+`403 {"error":"role_forbidden","role":"seat","type":"task.update"}`. There is no
+`--reason` (the command has no reason field). **It closes the Foreman row only**:
+the bead in the task provider stays blocked/failed, so `br close <id>` is still
+needed.
+
 ### Task dependencies at approval
 
 The guard behavior below describes the `task.approve` command, whether

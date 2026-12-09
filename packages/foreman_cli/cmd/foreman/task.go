@@ -10,16 +10,19 @@ import (
 
 // taskUsage lists every `foreman task` verb.
 const taskUsage = `Usage:
-  foreman task approve <task-id> [--approved-by <name>]`
+  foreman task approve <task-id> [--approved-by <name>]
+  foreman task close <task-id>`
 
 func runTask(c *client.Client, args []string) error {
 	if len(args) == 0 {
-		return usageTextError("foreman task: missing subcommand (approve)", taskUsage)
+		return usageTextError("foreman task: missing subcommand (approve, close)", taskUsage)
 	}
 
 	switch args[0] {
 	case "approve":
 		return taskApprove(c, args[1:])
+	case "close":
+		return taskClose(c, args[1:])
 	default:
 		return usageTextError(fmt.Sprintf("foreman task: unknown subcommand %q", args[0]), taskUsage)
 	}
@@ -56,6 +59,36 @@ func taskApprove(c *client.Client, args []string) error {
 	return postCommand(c, commandEnvelope{
 		Type:    "task.approve",
 		Payload: map[string]any{"task_id": positional, "approved_by": *approvedBy},
+	})
+}
+
+// taskClose closes a Foreman task row: `foreman task close <task-id>`.
+// Posts the existing `task.update` command with status "closed" (operator-only:
+// a seat credential gets 403 role_forbidden; `task.close` was removed with the
+// Task aggregate's TRD-049 pruning and is not resurrected). The command has no
+// reason field, so there is no --reason flag. It closes the Foreman row ONLY:
+// the provider issue (bead) is untouched.
+func taskClose(c *client.Client, args []string) error {
+	fs := newFlagSet("task close")
+	fs.Usage = func() {
+		fmt.Fprint(fs.Output(), "Usage of task close:\n  foreman task close <task-id>\n\nClose a stuck, failed or cancelled task row (sets status closed). Operator credential only: a seat gets 403 role_forbidden.\nThis closes the Foreman row ONLY. It does not touch the task provider: the bead stays blocked/failed, so run `br close <id>` separately.\n\nFlags:\n")
+		fs.PrintDefaults()
+	}
+
+	positional, rest := prRunID(args)
+	if err := fs.parse(rest); err != nil {
+		return err
+	}
+	if fs.NArg() > 0 {
+		return usageError(fs, "foreman task close: unexpected argument %q (expected one argument: <task-id>)", fs.Arg(0))
+	}
+	if positional == "" {
+		return usageError(fs, "foreman task close: <task-id> is required")
+	}
+
+	return postCommand(c, commandEnvelope{
+		Type:    "task.update",
+		Payload: map[string]any{"task_id": positional, "status": "closed"},
 	})
 }
 

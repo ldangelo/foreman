@@ -130,3 +130,54 @@ func TestTaskUnknownOrMissingSubcommandIsUsageError(t *testing.T) {
 		}
 	}
 }
+
+func TestTaskClosePostsTaskUpdateClosed(t *testing.T) {
+	var captured []byte
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/commands" || r.Method != http.MethodPost {
+			t.Errorf("request: got %s %s, want POST /api/commands", r.Method, r.URL.Path)
+		}
+		captured, _ = io.ReadAll(r.Body)
+		w.WriteHeader(http.StatusCreated)
+		_, _ = w.Write([]byte(`{"status":"accepted"}`))
+	}))
+	defer srv.Close()
+
+	c := &client.Client{BaseURL: srv.URL, HTTP: srv.Client()}
+	if err := runTask(c, []string{"close", "adhoc-123"}); err != nil {
+		t.Fatalf("runTask: %v", err)
+	}
+
+	var env commandEnvelope
+	if err := json.Unmarshal(captured, &env); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if env.Type != "task.update" {
+		t.Fatalf("type: got %q, want task.update", env.Type)
+	}
+	if env.Payload["task_id"] != "adhoc-123" || env.Payload["status"] != "closed" {
+		t.Fatalf("payload: got %v", env.Payload)
+	}
+	if len(env.Payload) != 2 {
+		t.Fatalf("payload must carry only task_id and status, got %v", env.Payload)
+	}
+}
+
+func TestTaskCloseRequiresTaskIDAndRejectsUnknownFlags(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		t.Errorf("no request expected, got %s", r.URL.Path)
+	}))
+	defer srv.Close()
+	c := &client.Client{BaseURL: srv.URL, HTTP: srv.Client()}
+
+	for name, args := range map[string][]string{
+		"missing id":     {"close"},
+		"unknown flag":   {"close", "t-1", "--bogus"},
+		"reason flag":    {"close", "t-1", "--reason", "x"},
+		"extra argument": {"close", "t-1", "t-2"},
+	} {
+		if err := runTask(c, args); err == nil {
+			t.Errorf("%s: expected an error", name)
+		}
+	}
+}

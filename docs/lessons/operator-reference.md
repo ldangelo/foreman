@@ -100,7 +100,7 @@ Tasks go through: `open` → `ready` → `in_progress` → `completed`/`failed`.
 operator command types (`ForemanServer.CommandGateway.@allowed_operator_types`)
 with no other narrative discussion in this file. `task.update` did have a Go
 CLI verb (`foreman task update`, removed by TRD-018 below, same as
-create/retry/get/list; `foreman task approve` was later re-added); `project.reactivate` never had one. See
+create/retry/get/list; `foreman task approve` was later re-added, and `foreman task close <task-id>` now posts `task.update status=closed`); `project.reactivate` never had one. See
 `docs/user-guide.md`'s HTTP API section for the complete allowlist.
 
 **TRD-018 (2026-09-13) deleted `foreman task create`/`approve`/`retry`/`get`/
@@ -300,6 +300,7 @@ The remaining surface:
 
 ```bash
 foreman task approve <task-id> [--approved-by <name>]   # operator credential; starts an open task
+foreman task close <task-id>                            # operator credential; closes the Foreman row ONLY (bead stays: `br close <id>` still needed)
 foreman run submit --auto-approve=false ...             # seat-safe: creates the task without approving it
 foreman run list             # List run projections
 foreman run get <id>         # Fetch run projection
