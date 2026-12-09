@@ -48,6 +48,21 @@ defmodule ForemanServer.TestSupport.FakeTaskProvider do
     update(db, fn s -> put_in(s, [:crash, op], {when_, notify}) end)
   end
 
+  @doc """
+  Hold `op` open before it applies: the call sends `{:gated, op, pid}` to `notify` and waits for
+  `release/1` (`pid` is the calling process). Unlike `crash/4` the call then proceeds normally.
+  """
+  @spec gate(String.t(), atom(), pid()) :: :ok
+  def gate(db, op, notify),
+    do: update(db, fn s -> Map.update(s, :gate, %{op => notify}, &Map.put(&1, op, notify)) end)
+
+  @doc "Let a call held by `gate/3` (the `pid` it announced) go on."
+  @spec release(pid()) :: :ok
+  def release(pid) when is_pid(pid) do
+    send(pid, :fake_task_provider_release)
+    :ok
+  end
+
   @doc "Stop `op` from blocking."
   @spec clear_crash(String.t(), atom()) :: :ok
   def clear_crash(db, op), do: update(db, fn s -> update_in(s, [:crash], &Map.delete(&1, op)) end)
@@ -164,6 +179,14 @@ defmodule ForemanServer.TestSupport.FakeTaskProvider do
         result
 
       :none ->
+        with notify when is_pid(notify) <- get_in(state, [:gate, op]) do
+          send(notify, {:gated, op, self()})
+
+          receive do
+            :fake_task_provider_release -> :ok
+          end
+        end
+
         case get_in(state, [:crash, op]) do
           {:before, notify} ->
             send(notify, {:in_call, op, :before})

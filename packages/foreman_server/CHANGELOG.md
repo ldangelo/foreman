@@ -4,6 +4,14 @@
 
 ### Fixed
 
+- **A run cancelled while its executor is still inside the provider claim no longer leaves its
+  bead `in_progress`.** The cancel's hand-back found the claim unsettled (`:not_held`), the claim
+  then completed and the run stopped on the cancel intent, so the bead stayed `in_progress` until
+  the next boot reopened it and `BeadsWatcher` retried the cancelled task unasked. After the claim
+  settles, the executor now checks the cancel intent and hands the bead back itself, under the same
+  keyed `fail` effect as `BootReconciliation` (whichever runs second dedupes). A provider error is
+  logged and never changes the run's cancel flow. No new commands or events.
+
 - **A cancelled run no longer leaves its bead `in_progress`, so the cancelled task is not run
   again unasked.** A cancelled run's executor stops without the provider's `fail`, so the bead
   the run had claimed stayed `in_progress`. The next boot reopened it as an orphan, and
