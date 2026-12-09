@@ -196,7 +196,7 @@ defmodule ForemanServerWeb.Plugs.SeatRoleGateTest do
     end
 
     test "operator-only commands are refused 403 by the gateway and nothing is dispatched" do
-      for type <- ~w(merge_approve run.pr.merge run.pr.waive_evidence run.pr.create run.reset) do
+      for type <- ~w(merge_approve run.pr.merge run.pr.waive_evidence run.pr.create run.reset task.update) do
         conn = json_post(as(@seat), "/api/commands", Jason.encode!(command(type)))
 
         assert_role_forbidden(conn, type)

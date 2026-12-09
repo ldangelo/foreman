@@ -30,6 +30,7 @@
 //	run remove          Remove a run and clean worktree/branch
 //	run reset           Reset a failed or stuck run projection
 //	task approve <id>   POST /api/commands with type=task.approve
+//	task close <id>     POST /api/commands with type=task.update status=closed
 //	thread list|get|stop|resolve|reopen|steer|rereview  Inspect and act on threads
 //	workflow install    Install workflow assets from --source or --remote
 //	init --force        Refresh the installed runtime copy of bundled prompts/workflows
@@ -116,6 +117,7 @@ Commands:
   thread steer <id>   Send an operator message to a thread (--message)
   thread rereview <id> Re-run an undetermined review (workflow run)
   task approve <id>   Approve (start) an open task (operator credential; --approved-by)
+  task close <id>     Close a task row (operator credential; Foreman row only, the bead stays: run br close)
   workflow install    Install workflow assets
   workflow remove     Remove installed workflow assets (--all)
   init --force        Refresh the installed runtime copy of bundled prompts/workflows

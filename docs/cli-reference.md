@@ -45,6 +45,7 @@ Project-aware operator commands (`run`, `status`, `reset`, and `retry`) accept `
 >
 > foreman task create       --description --id --project --status --task-type --title --trd-path --workflow-type  # REMOVED (TRD-018)
 > foreman task approve <task-id> --approved-by   # operator credential only; re-added after TRD-018, see `### foreman task approve`
+> foreman task close   <task-id>   # operator credential only; closes the Foreman row only, see `### foreman task close`
 > foreman task retry        --id --reason  # REMOVED (TRD-018)
 > foreman task get          (no flags)  # REMOVED (TRD-018)
 > foreman task list        --project --status  # REMOVED (TRD-018)
@@ -90,9 +91,10 @@ Project-aware operator commands (`run`, `status`, `reset`, and `retry`) accept `
 > `foreman task list`, and `foreman task update` are REMOVED (TRD-018,
 > 2026-09-13) — the `task` dispatch case and its handler functions were
 > deleted from `packages/foreman_cli/cmd/foreman/task.go`; invoking any of
-> them produces the CLI's standard "unknown subcommand" error. The one verb
-> in that group that exists today is `foreman task approve <task-id>`, added
-> back (alone) so a seat that created a task with `foreman run submit
+> them produces the CLI's standard "unknown subcommand" error. The verbs
+> in that group that exist today are `foreman task approve <task-id>` and
+> `foreman task close <task-id>` (operator-only; close is the Foreman row
+> only), the first added back so a seat that created a task with `foreman run submit
 > --auto-approve=false` can have an operator start it; it is documented in
 > its own section below.
 >
@@ -1908,6 +1910,27 @@ a seat) creates the task, then an operator runs `foreman task approve <task-id>`
 |--------|-------------|
 | `<task-id>` | Task to approve (required, first argument; a missing id is a usage error). |
 | `--approved-by <name>` | Approver name recorded on the `TaskApproved` event (default `operator`; the Task aggregate requires it). |
+
+### `foreman task close`
+
+```text
+foreman task close <task-id>
+```
+
+Closes a stuck, failed or cancelled task row: posts the existing `task.update`
+command to `POST /api/commands` with `{"task_id": "<task-id>", "status": "closed"}`
+and prints the server's JSON response. `task.update` is **operator-only**: with
+the seat credential the server answers `403 {"error":"role_forbidden","role":"seat","type":"task.update"}`,
+the CLI prints that body to stderr and exits non-zero. There is no `--reason`
+flag: the command has no reason field.
+
+**This closes the Foreman row only.** It does not touch the task provider: the
+bead stays blocked/failed, so `br close <id>` is still needed. Closing the row
+does not cancel a live run (use `foreman run cancel`).
+
+| Option | Description |
+|--------|-------------|
+| `<task-id>` | Task to close (required, first argument; a missing id is a usage error). |
 
 ### `foreman task create`
 
