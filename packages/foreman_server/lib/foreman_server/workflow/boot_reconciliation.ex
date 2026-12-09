@@ -461,7 +461,7 @@ defmodule ForemanServer.Workflow.BootReconciliation do
          project_config,
          project_id
        ) do
-    has_matching_run? = MapSet.member?(active_task_ids, issue.id)
+    has_matching_run? = run_holds_issue?(active_task_ids, project_id, issue.id)
 
     case {issue.status, has_matching_run?} do
       {"in_progress", false} ->
@@ -490,6 +490,15 @@ defmodule ForemanServer.Workflow.BootReconciliation do
 
   defp reconcile_issue(_issue, _active_task_ids, _provider_module, _project_config, _project_id),
     do: :ok
+
+  # An ad-hoc run's task id is the provider's issue id itself. A Beads-watcher task is
+  # `"beads:<project_id>:<bead_id>"` (`BeadsWatcher`, `Review.Capture.bead_id_for_task/1`),
+  # so a run for it holds the bead named by the suffix. Matching only the raw id left every
+  # watcher-tracked bead looking orphaned and reopened at each boot (foreman-o2o3a).
+  defp run_holds_issue?(active_task_ids, project_id, issue_id) do
+    MapSet.member?(active_task_ids, issue_id) or
+      MapSet.member?(active_task_ids, "beads:" <> project_id <> ":" <> issue_id)
+  end
 
   # The reopen is a keyed effect (TRD-015, `Reconcilers.TaskProvider`) attributed to
   # the newest projected run of the issue. That run is never active (the branch is
