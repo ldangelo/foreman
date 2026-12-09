@@ -848,46 +848,33 @@ defmodule ForemanServer.Workflow.RunExecutor do
   # cancel. So right after the claim succeeds the executor calls `fail_cancelled/2` itself, under
   # the same effect key (whichever of the two runs second dedupes; `held?/2` makes it a no-op for a
   # run that already completed or failed the issue).
-  # Never raises and never changes the run's cancel flow: a provider error is only logged.
+  # A provider error or exit is logged and never changes the run's cancel flow.
   defp hand_back_if_cancelled_during_claim(state) do
     if run_cancelled?(state) do
       case fail_cancelled(state.task, state.run_id) do
-        {:error, reason} ->
-          Logger.warning(
-            "RunExecutor hand-back of #{task_id(state)} after a cancel during its claim failed: #{inspect(reason)}",
-            run_id: state.run_id,
-            task_id: task_id(state),
-            operation: "run_executor.cancel_hand_back",
-            outcome: "error",
-            reason: inspect(reason)
-          )
-
-        _ ->
-          :ok
+        {:error, reason} -> log_hand_back_failure(state, reason)
+        _ -> :ok
       end
     end
 
     :ok
-  rescue
-    error ->
-      Logger.warning(
-        "RunExecutor hand-back of #{task_id(state)} after a cancel during its claim raised: #{Exception.message(error)}",
-        run_id: state.run_id,
-        operation: "run_executor.cancel_hand_back",
-        outcome: "error"
-      )
-
-      :ok
   catch
-    kind, reason ->
-      Logger.warning(
-        "RunExecutor hand-back after a cancel during its claim exited: #{inspect({kind, reason})}",
-        run_id: state.run_id,
-        operation: "run_executor.cancel_hand_back",
-        outcome: "error"
-      )
-
+    # The realistic failure is the Beads lease timing out: the provider call exits the GenServer
+    # call. A genuine raise propagates (a crash beats a lie).
+    :exit, reason ->
+      log_hand_back_failure(state, {:exit, reason})
       :ok
+  end
+
+  defp log_hand_back_failure(state, reason) do
+    Logger.error(
+      "RunExecutor hand-back of #{task_id(state)} after a cancel during its claim failed: #{inspect(reason)}",
+      run_id: state.run_id,
+      task_id: task_id(state),
+      operation: "run_executor.cancel_hand_back",
+      outcome: "error",
+      reason: inspect(reason)
+    )
   end
 
   # Was this run already cancelled? The durable answer is the task projection: the cancel's

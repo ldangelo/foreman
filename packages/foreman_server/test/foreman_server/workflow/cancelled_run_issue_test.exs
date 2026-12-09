@@ -412,6 +412,48 @@ defmodule ForemanServer.Workflow.CancelledRunIssueTest do
       refute {:reopen, bead_id} in FakeTaskProvider.calls(world.db)
     end
 
+    test "a hand-back whose provider call exits is logged and leaves the cancel flow alone" do
+      world = world("claim-race-exit")
+      FakeTaskProvider.gate(world.db, :claim, self())
+      # The Beads lease timing out exits the provider call's GenServer call.
+      FakeTaskProvider.script(world.db, :fail, [{:exit, :lease_timeout}])
+
+      %{bead_id: bead_id, task_id: task_id, run_id: run_id} =
+        approve_task!(world, "claim-race-exit")
+
+      assert_receive {:gated, :claim, claim_pid}, @await_ms
+
+      log =
+        capture_log([level: :error], fn ->
+          cancel!(run_id)
+          await_task(task_id, "the cancel to settle the task", &(&1.status == "failed"))
+          FakeTaskProvider.release(claim_pid)
+
+          Eventually.await(
+            fn -> {:fail, bead_id} in FakeTaskProvider.calls(world.db) end,
+            timeout: @await_ms,
+            interval: 25,
+            message: "the executor's hand-back to reach the provider"
+          )
+
+          Process.sleep(@hand_back_pause_ms)
+        end)
+
+      assert log =~ "after a cancel during its claim failed"
+      assert log =~ "lease_timeout"
+
+      # The documented limit: nothing handed the bead back, so it stays in_progress.
+      assert FakeTaskProvider.status(world.db, bead_id) == "in_progress"
+      assert ProjectionStore.task_projection(task_id).status == "failed"
+
+      Eventually.await(
+        fn -> match?(%{status: "cancelled"}, ProjectionStore.run(run_id)) end,
+        timeout: @await_ms,
+        interval: 25,
+        message: "run #{run_id} to stay cancelled"
+      )
+    end
+
     test "without a cancel intent the claim is not followed by a hand-back" do
       world = world("claim-no-cancel")
       FakeTaskProvider.gate(world.db, :claim, self())

@@ -66,7 +66,8 @@ defmodule ForemanServer.TestSupport.FakeTaskProvider do
   @doc "Stop `op` from blocking."
   @spec clear_crash(String.t(), atom()) :: :ok
   def clear_crash(db, op), do: update(db, fn s -> update_in(s, [:crash], &Map.delete(&1, op)) end)
-  @doc "Results returned by successive calls of `op`, instead of applying them."
+
+  @doc "Results returned by successive calls of `op`, instead of applying them (`{:exit, reason}` exits the caller)."
   @spec script(String.t(), atom(), [term()]) :: :ok
   def script(db, op, results), do: update(db, fn s -> put_in(s, [:script, op], results) end)
 
@@ -175,6 +176,9 @@ defmodule ForemanServer.TestSupport.FakeTaskProvider do
     state = update_get(db, fn s -> {s, record(s, op, id)} end)
 
     case take_script(db, op) do
+      {:scripted, {:exit, reason}} ->
+        exit(reason)
+
       {:scripted, result} ->
         result
 
