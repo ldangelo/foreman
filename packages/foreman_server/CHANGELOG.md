@@ -4,6 +4,26 @@
 
 ### Fixed
 
+- **A cancelled run no longer leaves its bead `in_progress`, so the cancelled task is not run
+  again unasked.** A cancelled run's executor stops without the provider's `fail`, so the bead
+  the run had claimed stayed `in_progress`. The next boot reopened it as an orphan, and
+  `BeadsWatcher` read that `open` line, newer than the failure, as the operator's re-open: it
+  retried the cancelled task and started a new run. The acknowledgement of a cancel now also
+  hands the issue the run claimed back to the task provider, as a failed run does: a Beads bead
+  goes `blocked` (transition comment `foreman-run-cancelled:<run_id>`), a Kata issue is
+  reopened, commented `run cancelled` and released. It is the same keyed `fail` effect a failed
+  phase writes, run by `BootReconciliation` in a process of its own (never in the Dispatcher),
+  on the Dispatcher path, the deferred scan and the boot orphan scan, and only for a
+  `provider_tracked` task whose run still holds the issue: its `claim` effect completed and neither
+  its `complete` nor its `fail` did. A run that never claimed it (waiting for a run slot, or
+  cancelled before its executor claimed) leaves the issue as it is, and a run whose own failure
+  or completion already handed it back is not handed back twice. A refused or failed hand-back is
+  logged and leaves the issue as the provider has it. Re-opening the bead
+  (`br update <id> --status=open`) is the deliberate retry. A bead that an earlier cancel left
+  `in_progress` is not handed back retroactively: the next boot reopens it and, when its task
+  is `failed`, `BeadsWatcher` retries it, so block it by hand (`br update <id> --status=blocked`)
+  before then if its task should not run again.
+
 - **Cancelling a run now settles its task.** `run cancel` left the run's task `in_progress`
   for good: a cancelled run's executor stops without a terminal task command and nothing else
   moved the row, so it kept reading as live work and a re-opened bead was never retried. The

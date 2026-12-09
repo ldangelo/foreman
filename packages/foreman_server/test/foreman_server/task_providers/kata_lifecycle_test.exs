@@ -23,6 +23,7 @@ defmodule ForemanServer.TaskProviders.KataLifecycleTest do
 
   alias ForemanServer.{AgentRuntime, CommandGateway, EventStore, ProjectionStore, RunAdmission}
   alias ForemanServer.AgentRuntime.AdapterCatalog
+  alias ForemanServer.Idempotency.Reconcilers.TaskProvider, as: TaskProviderEffect
   alias ForemanServer.TaskProvider.Issue
   alias ForemanServer.TaskProvider.Registry, as: TaskProviderRegistry
   alias ForemanServer.TaskProviders.BeadsAdapter.CodeMap.ProviderErrorInput
@@ -836,6 +837,36 @@ defmodule ForemanServer.TaskProviders.KataLifecycleTest do
 
       assert Enum.sort(Map.keys(error.context)) == Enum.sort(BuildProviderError.context_keys())
       assert_kata_calls(["status", "status", "reopen", "comment", "unassign"])
+    end
+
+    test "a cancelled run's issue is handed back the same way: reopened, commented on as cancelled, released" do
+      project = seed_kata_project!()
+      ref = new_ref()
+      run_id = unique_id("run")
+
+      # The run claimed it: its own claim key is what says it still holds the issue.
+      assert {:ok, _} =
+               TaskProviderEffect.run(run_id, project.project_id, :claim, ref, fn ->
+                 {:ok, :claimed}
+               end)
+
+      KataScript.script(%{
+        "status" => [ok(status(@kata_actor, @kata_actor))],
+        "reopen" => [reopen_reply(ref)],
+        "comment" => [comment_reply(ref)],
+        "unassign" => [unassign_reply(ref)]
+      })
+
+      task = %{task_id: ref, external_id: ref, project_id: project.project_id}
+      assert {:ok, :reopened} = RunExecutor.fail_cancelled(task, run_id)
+
+      assert_kata_calls(["status", "reopen", "comment", "unassign"])
+      assert [_status, _reopen, comment, unassign] = KataScript.calls()
+
+      assert ["comment", ^ref, "--body", "run cancelled", "--idempotency-key", _key, "--json"] =
+               comment
+
+      assert unassign == ["unassign", ref, "--expect-owner", @kata_actor, "--json"]
     end
 
     test "a retried fail after the comment succeeded replays the comment instead of adding a second one" do
