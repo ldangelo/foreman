@@ -129,13 +129,18 @@ defmodule ForemanServer.Workflow.ArtifactStructure do
 
       missing =
         Enum.reject(requirement.sections, fn name ->
-          wanted = normalize(name)
-          Enum.any?(labels, &(&1 == wanted or String.starts_with?(&1, wanted <> " ")))
+          stem = name |> normalize() |> String.replace_suffix("s", "")
+          Enum.any?(labels, &label_matches?(&1, stem))
         end)
 
       if missing == [], do: :ok, else: {:error, {:missing_sections, missing}}
     end
   end
+
+  # A label matches a section when it is the name (singular or plural, `Change` / `Changes`) or starts
+  # with it as whole words (`Root cause — where`).
+  defp label_matches?(label, stem),
+    do: label in [stem, stem <> "s"] or String.starts_with?(label, [stem <> " ", stem <> "s "])
 
   # The prompt-sanctioned sole-content `Blocked: <reason>` artifact: ONE non-empty line, matched as
   # tolerantly as a section label (blockquote, heading and list markers and emphasis stripped,

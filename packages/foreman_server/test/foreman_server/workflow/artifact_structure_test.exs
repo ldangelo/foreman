@@ -59,6 +59,21 @@ defmodule ForemanServer.Workflow.ArtifactStructureTest do
       assert :ok = ArtifactStructure.check(req, body)
     end
 
+    test "accepts a plural or singular form of a section name" do
+      req = ArtifactStructure.requirement_for("fix.md")
+
+      body = """
+      ## Root causes
+      ## Changes
+      ## Deviations from plan
+      ## Test
+      ## Local verifications
+      """
+
+      assert {:error, {:missing_sections, ["Follow-ups"]}} = ArtifactStructure.check(req, body)
+      assert :ok = ArtifactStructure.check(req, body <> "## Follow-up\n")
+    end
+
     test "ignores section names that are not headings or bold labels", %{req: req} do
       assert {:error, {:missing_sections, missing}} =
                ArtifactStructure.check(req, "Verdict: fine\nroot cause is here\n")
