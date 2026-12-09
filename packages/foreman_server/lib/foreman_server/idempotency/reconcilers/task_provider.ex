@@ -31,11 +31,18 @@ defmodule ForemanServer.Idempotency.Reconcilers.TaskProvider do
   cannot resolve the project, a `get/2` that errors, raises, exits or does not
   answer within `opts[:timeout_ms]` (default `Reconcilers.Command.default_timeout_ms/0`,
   because the boot sweep waits on it), and incomplete metadata.
+
+  ## Who holds an issue
+
+  `held?/2` answers from the run's own keys, not from the provider: a run holds an issue from the
+  moment its `claim` completes until its `complete` or `fail` does. A cancel ends a run with
+  neither, so this is how it finds out whether the run still has something to hand back.
   """
 
   @behaviour ForemanServer.Idempotency.Reconciler
 
   alias ForemanServer.Idempotency.Effect
+  alias ForemanServer.Idempotency.KeyStore
   alias ForemanServer.Idempotency.Reconciler
   alias ForemanServer.Idempotency.Reconcilers.Command
   alias ForemanServer.TaskProvider.Registry
@@ -84,6 +91,29 @@ defmodule ForemanServer.Idempotency.Reconcilers.TaskProvider do
       fun,
       intent(run_id, project_id, op, issue_id, extra)
     )
+  end
+
+  @doc """
+  Whether `run_id` still holds `issue_id`: its `claim` effect completed and neither its `complete`
+  nor its `fail` did. A claim that was refused, never made, or is undecided (`started`,
+  `ambiguous`) is not a hold, so what a run never claimed is never handed back on its behalf.
+  `{:error, reason}` when a key could not be read: that is not "no hold".
+  """
+  @spec held?(String.t(), String.t()) :: {:ok, boolean()} | {:error, term()}
+  def held?(run_id, issue_id) do
+    with {:ok, claimed?} <- completed?(run_id, :claim, issue_id),
+         {:ok, completed?} <- completed?(run_id, :complete, issue_id),
+         {:ok, failed?} <- completed?(run_id, :fail, issue_id) do
+      {:ok, claimed? and not completed? and not failed?}
+    end
+  end
+
+  defp completed?(run_id, op, issue_id) do
+    case KeyStore.status(key(run_id, op, issue_id)) do
+      {:ok, status} -> {:ok, status == :completed}
+      :not_found -> {:ok, false}
+      {:error, _reason} = error -> error
+    end
   end
 
   @impl Reconciler

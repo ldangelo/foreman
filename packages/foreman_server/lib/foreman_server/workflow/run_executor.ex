@@ -210,6 +210,52 @@ defmodule ForemanServer.Workflow.RunExecutor do
   end
 
   def fail(_project_id, _task_id, _run_id, _reason), do: {:error, :invalid_failure}
+
+  # A cancelled run's executor stops without handing back the issue it claimed: none of its cancel
+  # exits calls the provider's `fail`. The issue stays `in_progress`, the next boot's
+  # `BootReconciliation` reopens it as an orphan, and `BeadsWatcher` reads that reopen as the
+  # operator's retry, so the cancelled task runs again unasked (foreman-gxxd5). This is the cancel's
+  # counterpart of `attempt_task_fail/4`: the same provider `fail` (Beads: `blocked`) under the same
+  # key, so a run whose phase already failed and was then cancelled does not repeat it, and only the
+  # operator's re-open retries the task.
+  #
+  # `BootReconciliation` calls it once the cancel's acknowledgement has settled `task`, from a
+  # process of its own: the call goes through the provider and takes as long as a `br` call under
+  # the Beads lease. Gated like the executor's own calls: an ad-hoc task, or a project without a
+  # provider, is `:untracked`; an issue the run does not hold (it never claimed it, or its
+  # completion or failure already handed it back) is `:not_held`.
+  @spec fail_cancelled(map(), String.t()) ::
+          :untracked | :not_held | {:ok, term()} | {:error, term()}
+  def fail_cancelled(task, run_id)
+      when is_map(task) and is_binary(run_id) and run_id != "" do
+    state = %{task: task, run_id: run_id}
+    project_id = project_id(state)
+
+    if provider_tracked?(state) and provider_enabled?(project_id) do
+      issue_id = provider_task_id(state)
+
+      case TaskProviderEffect.held?(run_id, issue_id) do
+        {:ok, true} ->
+          failure_reason = %{
+            reason: "run cancelled",
+            transition_comment: "foreman-run-cancelled:#{run_id}"
+          }
+
+          TaskProviderEffect.run(run_id, project_id, :fail, issue_id, fn ->
+            fail(project_id, issue_id, run_id, failure_reason)
+          end)
+
+        {:ok, false} ->
+          :not_held
+
+        {:error, _reason} = error ->
+          error
+      end
+    else
+      :untracked
+    end
+  end
+
   # TRD-015: Retry helper for the task provider's `fail` on transient errors.
   #
   # Attempt 1 ran synchronously in `attempt_task_fail/4`, BEFORE `run.fail` (see

@@ -1224,13 +1224,17 @@ foreman run merge --id <run-id>
   `run cancel` also settles the run's task: it becomes `failed` (`failure_reason`
   `run_cancelled`; the cancel's `reason` is kept as `run_terminal_reason`) and stays bound to the
   cancelled run, so it no longer reads as live work and `task.retry` takes it back to `open`
-  (§4, §5).
+  (§4, §5). If the run had claimed the task's issue, the cancel hands it back as a failed run does
+  (foreman-gxxd5): a Beads bead goes `blocked` (transition comment `foreman-run-cancelled:<run_id>`)
+  instead of staying `in_progress`, so the next server start does not reopen it and `BeadsWatcher`
+  does not run the task again; a Kata issue is reopened and unclaimed, with a comment. Re-open a
+  blocked bead (`br update <id> --status=open`) to retry the task (§7.2).
   A run still waiting for a run slot (listed in `waiting` of `GET /api/queue?project_id=<id>`) has no run
   record and no agent yet: `run cancel` removes it from the waiting list and acknowledges its
   task (`task.run_terminated`, with the cancel's `reason`) instead of failing with
   `run_not_found`. The run stops reading as `queued` and is not re-admitted when a slot frees;
-  its task is settled `failed` the same way. The run
-  holding the slot is untouched.
+  its task is settled `failed` the same way. It never claimed its issue, so the issue is left as it
+  is. The run holding the slot is untouched.
 - `run pause` interrupts the current phase the same way, but first commits
   the phase's partial work to the run branch and leaves the run resumable
   (`paused`) rather than terminal — it releases the run's slot and Beads
@@ -1868,7 +1872,11 @@ Lifecycle details:
   `in_progress` to `failed` (`failure_reason` `run_cancelled`) in the same
   event and leaves it bound to the run. A run that ends any other way is
   acknowledged without an outcome and its task keeps the status its
-  executor gave it.
+  executor gave it. A bead-backed task's bead is settled too: its executor
+  stops without the provider's `fail`, so the acknowledgement of a cancelled run
+  hands back the bead the run had claimed (`blocked`), as a failed run
+  does. Left `in_progress`, the next boot reopened the bead and the watcher
+  read that as the operator's retry (foreman-gxxd5).
 - `task.retry` is only for a task still bound to a terminal run, or
   already `failed` by the terminal invariant or by a cancel. Success clears run-bound
   fields and returns the task to `open`; for a bead-backed task BeadsWatcher then
@@ -2545,7 +2553,8 @@ The catch-all is a known limit: the typed code lives only in `data.code`.
   least one field to update.
 - `foreman_run_cancel` dispatches `run.cancel` with `run_id` and
   `reason`; the dispatched agent, including its OS-level process, is
-  killed via `RunControl`, and the run's task is settled `failed`. A run
+  killed via `RunControl`, and the run's task is settled `failed`; the issue
+  the run had claimed is handed back (a Beads bead goes `blocked`). A run
   still waiting for a run slot has no agent to kill: it is removed from
   the waiting list and its task acknowledged and settled the same way
   (see `run cancel` above).
@@ -2779,6 +2788,8 @@ and an out-of-range version is a warning, not an unavailable provider.
   releases its own claim (`kata unassign --expect-owner <actor>`). If another
   actor owns the task it writes nothing and reports `CLAIMED_BY_OTHER`. The
   comment carries an idempotency key, so a retried failure does not repeat it.
+  A run the operator cancels after it claimed the issue is handed back the same
+  way (the comment reads `run cancelled`), so a cancel does not strand the claim.
 - **Closing needs typed evidence.** `kata close --done` is refused without it,
   so Foreman attaches only evidence it can vouch for: a commit SHA or typed
   evidence entries when the completion carries them, otherwise the run's

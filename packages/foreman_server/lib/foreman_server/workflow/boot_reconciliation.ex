@@ -20,7 +20,9 @@ defmodule ForemanServer.Workflow.BootReconciliation do
   history). The Dispatcher fans live terminal run events into the API
   on `run_terminated/3` so the same dispatch path covers future
   terminals. Both paths acknowledge a run that was cancelled with
-  `outcome: "cancelled"`, which also settles its task to `failed`.
+  `outcome: "cancelled"`, which also settles its task to `failed` and hands the issue the run
+  had claimed back to the task provider (`RunExecutor.fail_cancelled/2`), so the next boot does
+  not reopen it as an orphan.
   """
 
   use GenServer
@@ -43,7 +45,7 @@ defmodule ForemanServer.Workflow.BootReconciliation do
   alias ForemanServer.Incarnation
   alias ForemanServer.TaskProvider.Issue
   alias ForemanServer.TaskProvider.Registry, as: TaskProviderRegistry
-  alias ForemanServer.Workflow.RunSlotsMigration
+  alias ForemanServer.Workflow.{RunExecutor, RunSlotsMigration}
   @orphan_reopen_event [:foreman_server, :workflow, :boot_reconciliation, :orphan_reopen]
   @matching_in_progress_event [
     :foreman_server,
@@ -232,7 +234,10 @@ defmodule ForemanServer.Workflow.BootReconciliation do
   cancelled run and settles its task to `failed` (the executor stops a cancelled run without
   settling it); a run that completed or failed is settled by its own executor and is only
   acknowledged. A cast deferred through the scan below reaches the same outcome: the scan reads
-  it from the run's projected status.
+  it from the run's projected status. When the acknowledgement of a cancelled run is accepted, the
+  issue the run claimed is handed back to the task provider in a process of its own (the
+  provider's `fail`; Beads: `blocked`): the executor stops a cancelled run without doing it, and
+  an issue left `in_progress` is reopened by the next boot and then retried by `BeadsWatcher`.
   """
   @spec run_terminated(String.t(), String.t(), String.t() | nil) :: :ok
   def run_terminated(run_id, reason, outcome \\ nil)
@@ -1884,37 +1889,92 @@ defmodule ForemanServer.Workflow.BootReconciliation do
       # The outcome the live path takes from `RunCancelled`: only a cancelled run settles its task.
       outcome = if run_status == "cancelled", do: "cancelled"
 
-      dispatch_task_run_terminated(task_id, run_id, run_status || "run_terminated", outcome)
+      dispatch_task_run_terminated(task, run_id, run_status || "run_terminated", outcome)
     end
   end
 
   defp fan_out_task_run_terminated(run_id, reason, outcome) do
     ProjectionStore.tasks_by_run_id(run_id)
-    |> Enum.each(fn task ->
-      task_id = fetch_map_value(task, :task_id)
-      dispatch_task_run_terminated(task_id, run_id, reason, outcome)
-    end)
+    |> Enum.each(&dispatch_task_run_terminated(&1, run_id, reason, outcome))
   end
 
-  defp dispatch_task_run_terminated(task_id, run_id, reason, outcome) do
+  defp dispatch_task_run_terminated(task, run_id, reason, outcome) do
+    task_id = fetch_map_value(task, :task_id)
+
     if is_binary(task_id) and task_id != "" do
-      CommandGateway.dispatch_system(%{
-        type: "task.run_terminated",
-        command_id: "foreman:task-ack:#{task_id}:#{run_id}",
-        aggregate_id: "task:#{task_id}",
-        payload:
-          Aggregate.put_if(
-            %{
-              task_id: task_id,
-              run_id: run_id,
-              reason: reason,
-              acknowledged_at: iso8601_now()
-            },
-            :outcome,
-            outcome
-          )
-      })
+      result =
+        CommandGateway.dispatch_system(%{
+          type: "task.run_terminated",
+          command_id: "foreman:task-ack:#{task_id}:#{run_id}",
+          aggregate_id: "task:#{task_id}",
+          payload:
+            Aggregate.put_if(
+              %{
+                task_id: task_id,
+                run_id: run_id,
+                reason: reason,
+                acknowledged_at: iso8601_now()
+              },
+              :outcome,
+              outcome
+            )
+        })
+
+      # An accepted cancel has just settled the task: it was `in_progress` and bound to this run.
+      # One that is refused (the task is already settled, or bound to another run) hands nothing back.
+      if outcome == "cancelled" and match?({:ok, _}, result),
+        do: hand_back_cancelled_issue(task, run_id)
+
+      result
     end
+  end
+
+  # A cancelled run's executor stops without handing back the issue it claimed, so the issue stays
+  # `in_progress`; the next boot's `reconcile_issue/5` reopens it as an orphan and `BeadsWatcher`
+  # reads that reopen as the operator's retry, which runs the cancelled task again unasked
+  # (foreman-gxxd5). The cancel hands the issue back as a failed run does, with the provider's
+  # `fail` (Beads: `blocked`), so that only the operator's re-open retries it.
+  #
+  # The call goes through the provider (a `br` process under the Beads lease), so it runs in a
+  # process of its own: this mailbox serves every terminal run, and a provider that is slow, raises
+  # or exits must not hold it up or take it down. What goes wrong is logged, as a failed reopen is.
+  defp hand_back_cancelled_issue(task, run_id) do
+    task_id = fetch_map_value(task, :task_id)
+
+    {:ok, _pid} =
+      Task.start(fn ->
+        try do
+          case RunExecutor.fail_cancelled(task, run_id) do
+            :untracked ->
+              :ok
+
+            :not_held ->
+              :ok
+
+            {:ok, _issue} ->
+              Logger.info(
+                "BootReconciliation handed back the issue of task #{inspect(task_id)} " <>
+                  "after run #{run_id} was cancelled"
+              )
+
+            {:error, reason} ->
+              log_hand_back_failure(task_id, run_id, reason)
+          end
+        rescue
+          exception -> log_hand_back_failure(task_id, run_id, exception)
+        catch
+          :exit, reason -> log_hand_back_failure(task_id, run_id, {:exit, reason})
+        end
+      end)
+
+    :ok
+  end
+
+  defp log_hand_back_failure(task_id, run_id, reason) do
+    Logger.warning(
+      "BootReconciliation failed handing back the issue of task #{inspect(task_id)} after run " <>
+        "#{run_id} was cancelled: #{inspect(reason)}"
+    )
   end
 
   defp iso8601_now do

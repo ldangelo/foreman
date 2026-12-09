@@ -19,6 +19,8 @@ defmodule ForemanServer.Workflow.TaskStateTransitionsTest do
   import Mox
 
   alias ForemanServer.TaskProvider.Issue
+  alias ForemanServer.Idempotency.KeyStore
+  alias ForemanServer.Idempotency.Reconcilers.TaskProvider, as: TaskProviderEffect
   alias ForemanServer.TaskProvider.Registry
   alias ForemanServer.TaskProviders.BeadsAdapter
   alias ForemanServer.TaskProviders.BrRunnerMock
@@ -441,5 +443,127 @@ defmodule ForemanServer.Workflow.TaskStateTransitionsTest do
       assert fail_issue.status == "blocked"
       assert_receive {@fail_event, ^ref, _measurements, _metadata}
     end
+  end
+
+  # foreman-gxxd5: a cancelled run's executor stops without handing its bead back, so the cancel's
+  # acknowledgement does (`BootReconciliation`, in a process of its own). The decision and the
+  # provider call are `RunExecutor.fail_cancelled/2`, run here against the real Beads adapter:
+  # `BrRunnerMock` refuses every call a test did not expect.
+  describe "fail_cancelled/2: the bead of a cancelled run" do
+    test "hands a bead the run claimed back as blocked, with the cancel's transition comment" do
+      start_schema_cache!()
+
+      project_id = unique_project_id("cancelled")
+      database_path = "/abs/transitions/#{project_id}.db"
+      _project_config = register_project!(project_id, database_path)
+      run_id = "run-cancelled-#{System.unique_integer([:positive])}"
+
+      expect(BrRunnerMock, :cmd, 1, fn request, _project_config, _opts ->
+        assert request == {:update, %{flags: ["--claim", "bead-transitions"]}}
+
+        {:ok,
+         %{stdout: Jason.encode!(issue_with_status("in_progress")), stderr: "", exit_code: 0}}
+      end)
+
+      assert {:ok, _claimed} =
+               RunExecutor.claim(project_id, "bead-transitions", "foreman-runner", run_id)
+
+      expect(BrRunnerMock, :cmd, 1, fn request, project_config, opts ->
+        assert request ==
+                 {:update,
+                  %{
+                    flags: [
+                      "bead-transitions",
+                      "--status",
+                      "blocked",
+                      "--transition-comment",
+                      "foreman-run-cancelled:#{run_id}"
+                    ],
+                    database_path: database_path
+                  }}
+
+        assert project_config == %{database_path: database_path}
+        assert opts == [timeout_ms: 30_000]
+
+        {:ok, %{stdout: Jason.encode!(issue_with_status("blocked")), stderr: "", exit_code: 0}}
+      end)
+
+      assert {:ok, issue} = RunExecutor.fail_cancelled(task_row(project_id), run_id)
+      assert issue.status == "blocked"
+
+      assert {:ok, :completed} =
+               KeyStore.status(TaskProviderEffect.key(run_id, :fail, "bead-transitions"))
+    end
+
+    test "leaves a bead the run does not hold alone: never claimed, claim refused, closed or failed by the run" do
+      project_id = unique_project_id("not-held")
+      _project_config = register_project!(project_id, "/abs/transitions/#{project_id}.db")
+
+      scenarios = [
+        {"never claimed", []},
+        {"claim refused", [claim: {:error, :refused}]},
+        {"closed by the run", [claim: {:ok, :done}, complete: {:ok, :done}]},
+        {"failed by the run", [claim: {:ok, :done}, fail: {:ok, :done}]}
+      ]
+
+      for {label, settled} <- scenarios do
+        run_id = "run-#{String.replace(label, " ", "-")}-#{System.unique_integer([:positive])}"
+
+        for {op, result} <- settled do
+          TaskProviderEffect.run(run_id, project_id, op, "bead-transitions", fn -> result end)
+        end
+
+        assert RunExecutor.fail_cancelled(task_row(project_id), run_id) == :not_held, label
+      end
+    end
+
+    test "does nothing for an ad-hoc task or a project without a task provider" do
+      project_id = unique_project_id("untracked")
+      _project_config = register_project!(project_id, "/abs/transitions/#{project_id}.db")
+      run_id = "run-untracked-#{System.unique_integer([:positive])}"
+
+      TaskProviderEffect.run(run_id, project_id, :claim, "bead-transitions", fn ->
+        {:ok, :done}
+      end)
+
+      assert RunExecutor.fail_cancelled(%{task_row(project_id) | provider_tracked: false}, run_id) ==
+               :untracked
+
+      no_provider = unique_project_id("no-provider")
+      assert RunExecutor.fail_cancelled(task_row(no_provider), run_id) == :untracked
+    end
+
+    test "a fail of the run nobody has decided yet is refused, and the provider is not called" do
+      project_id = unique_project_id("undecided")
+      _project_config = register_project!(project_id, "/abs/transitions/#{project_id}.db")
+      run_id = "run-undecided-#{System.unique_integer([:positive])}"
+
+      TaskProviderEffect.run(run_id, project_id, :claim, "bead-transitions", fn ->
+        {:ok, :done}
+      end)
+
+      key = TaskProviderEffect.key(run_id, :fail, "bead-transitions")
+
+      meta =
+        run_id
+        |> TaskProviderEffect.intent(project_id, :fail, "bead-transitions")
+        |> Map.put(:effect_class, "task_provider")
+        |> Map.new(fn {k, v} -> {to_string(k), v} end)
+
+      :ok = KeyStore.mark_started(key, meta)
+
+      assert {:error, {:effect_undecided, ^key}} =
+               RunExecutor.fail_cancelled(task_row(project_id), run_id)
+    end
+  end
+
+  # A task row as `ProjectionStore` holds one the way `BeadsWatcher` creates it.
+  defp task_row(project_id) do
+    %{
+      task_id: "beads:#{project_id}:bead-transitions",
+      external_id: "bead-transitions",
+      project_id: project_id,
+      provider_tracked: true
+    }
   end
 end

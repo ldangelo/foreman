@@ -5,8 +5,10 @@
 ## 13. Task-provider boundary reminder (Go/Elixir CQRS slice)
 
 RunExecutor drives claim/complete/fail, each as a keyed `task_provider`
-effect (§13.2). Workflow.BootReconciliation
-drives orphan-reopen. `set_priority` and `add_dependency` stay at the
+effect (§13.2). Workflow.BootReconciliation drives orphan-reopen, and hands
+the issue of a cancelled run back to the provider (`RunExecutor.fail_cancelled/2`,
+the same keyed `fail`, called when it acknowledges the cancel: the executor
+stops without doing it). `set_priority` and `add_dependency` stay at the
 adapter boundary until a separate operator surface TRD introduces them.
 
 ## 13.1 Operator run dashboard boundary
