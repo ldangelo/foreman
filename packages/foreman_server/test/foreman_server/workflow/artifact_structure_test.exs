@@ -29,16 +29,11 @@ defmodule ForemanServer.Workflow.ArtifactStructureTest do
     end
   end
 
-  test "every bundled prompt that mandates sections has a requirement" do
-    mandating =
-      @prompts_dir
-      |> File.ls!()
-      |> Enum.filter(&String.ends_with?(&1, ".md"))
-      |> Enum.reject(&String.starts_with?(&1, "review"))
-      |> Enum.filter(&(output_sections(&1) != []))
-      |> Enum.sort()
+  test "only the plan prompt is gated; the other bundled prompts keep the presence check" do
+    assert Enum.map(ArtifactStructure.requirements(), & &1.prompt) == ["fix-plan.md"]
 
-    assert mandating == ArtifactStructure.requirements() |> Enum.map(& &1.prompt) |> Enum.sort()
+    for prompt <- ~w(fix.md assess.md discover.md implement.md verify.md release.md),
+        do: assert(ArtifactStructure.requirement_for(prompt) == nil)
   end
 
   describe "check/2" do
@@ -60,18 +55,18 @@ defmodule ForemanServer.Workflow.ArtifactStructureTest do
     end
 
     test "accepts a plural or singular form of a section name" do
-      req = ArtifactStructure.requirement_for("fix.md")
+      req = ArtifactStructure.requirement_for("fix-plan.md")
 
       body = """
-      ## Root causes
-      ## Changes
-      ## Deviations from plan
-      ## Test
-      ## Local verifications
+      ## Verdicts
+      ## Root cause
+      ## Failing check first
+      ## Edit
+      ## Out of the scope
       """
 
-      assert {:error, {:missing_sections, ["Follow-ups"]}} = ArtifactStructure.check(req, body)
-      assert :ok = ArtifactStructure.check(req, body <> "## Follow-up\n")
+      assert {:error, {:missing_sections, ["Verification"]}} = ArtifactStructure.check(req, body)
+      assert :ok = ArtifactStructure.check(req, body <> "## Verifications\n")
     end
 
     test "ignores section names that are not headings or bold labels", %{req: req} do

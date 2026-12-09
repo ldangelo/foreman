@@ -7,7 +7,7 @@ defmodule ForemanServer.Workflow.RunExecutorReviewReportTest do
   It records no `PhaseCompleted`. A report with no block at all is not an error here. The declared
   artifact of every OTHER agent (`:prompt`) phase must exist and hold something, or the phase fails
   with `{:phase_artifact_missing | :phase_artifact_empty, path}` / `{:phase_artifact_unreadable, path, reason}`
-  (foreman-n0td6), and a phase on a bundled prompt must carry that prompt's mandated sections or fails with
+  (foreman-n0td6), and a phase on the bundled plan prompt (`fix-plan.md`) must carry its six mandated sections or fails with
   `{:phase_artifact_malformed, path, {:missing_sections, names}}` (foreman-oilgv); a `command:` or `bash:` phase may print nothing.
   """
   use ExUnit.Case, async: false
@@ -234,15 +234,6 @@ defmodule ForemanServer.Workflow.RunExecutorReviewReportTest do
     "Verification",
     "Out of scope"
   ]
-  @fix_sections [
-    "Root cause",
-    "Change",
-    "Deviations from the plan",
-    "Tests",
-    "Local verification",
-    "Follow-ups"
-  ]
-
   test "the 83-byte JSON fragment as PLAN.md fails the plan phase as malformed", ctx do
     %{state: state, record: record, dir: dir, run_id: run_id} = ctx
     plan = Path.join(dir, "PLAN.md")
@@ -363,27 +354,23 @@ defmodule ForemanServer.Workflow.RunExecutorReviewReportTest do
              )
   end
 
-  test "a real FIX_REPORT.md passes and a junk one fails", ctx do
+  test "a junk FIX_REPORT.md passes: the fix report is presence-checked only", ctx do
     %{state: state, record: record, dir: dir} = ctx
     report = Path.join(dir, "FIX_REPORT.md")
-    spec = bundled_spec("fix.md", "FIX_REPORT.md")
-    File.cp!(Path.join(@fixtures, "FIX_REPORT.md"), report)
+    File.write!(report, "Compiles clean. Now run the new test file.")
 
     assert {:ok, %{phase_statuses: %{1 => :completed}}} =
-             RunExecutor.phase_finish(state, spec, 0, record, report)
+             RunExecutor.phase_finish(
+               state,
+               bundled_spec("fix.md", "FIX_REPORT.md"),
+               0,
+               record,
+               report
+             )
 
-    File.write!(report, String.duplicate("x = 1;\n", 2_000))
+    File.write!(report, "")
 
-    assert {:error, {:phase_artifact_malformed, ^report, {:missing_sections, @fix_sections}}} =
-             RunExecutor.phase_finish(state, spec, 0, record, report)
-  end
-
-  test "a FIX_REPORT.md whose sections all say Unknown passes", ctx do
-    %{state: state, record: record, dir: dir} = ctx
-    report = Path.join(dir, "FIX_REPORT.md")
-    File.write!(report, sections_body(@fix_sections))
-
-    assert {:ok, %{phase_statuses: %{1 => :completed}}} =
+    assert {:error, {:phase_artifact_empty, ^report}} =
              RunExecutor.phase_finish(
                state,
                bundled_spec("fix.md", "FIX_REPORT.md"),
