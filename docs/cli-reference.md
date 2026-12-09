@@ -1928,6 +1928,8 @@ flag: the command has no reason field.
 bead stays blocked/failed, so `br close <id>` is still needed. Closing the row
 does not cancel a live run (use `foreman run cancel`).
 
+The `foreman_task_update` MCP tool (a gated write tool, allowed per agent) also accepts `status: "closed"` and dispatches `task.update` as the operator, so an agent granted that tool can close a row; "operator-only" here means the HTTP seat credential is refused.
+
 | Option | Description |
 |--------|-------------|
 | `<task-id>` | Task to close (required, first argument; a missing id is a usage error). |
