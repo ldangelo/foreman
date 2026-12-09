@@ -252,7 +252,7 @@ foreman run get <run-id>
 foreman run list
 ```
 
-Task statuses: `open` (created), `ready` (approved, waiting for dispatch), `in_progress` (running), `completed`, `failed`, `cancelled`.
+Task statuses: `open` (created), `ready` (approved, waiting for dispatch), `in_progress` (running), `blocked`, `closed` (completed) and `failed`. There is no `cancelled` task status (it is a *run* status): `run cancel` settles the run's task to `failed` (`failure_reason` `run_cancelled`; the cancel's reason is kept as `run_terminal_reason`), still bound to the cancelled run, so the row no longer reads as live work and `task.retry` takes it back to `open`. That holds for a run still waiting for a run slot too. A run that completes or fails is settled by its own executor (`closed` / `failed`); any other end (flagged stuck, blocked, removed) acknowledges the task without changing its status. A task whose run was cancelled before this settle existed (foreman-gxxd4) stayed `in_progress`: retry it with `task.retry`, or set its status with `task.update`.
 
 #### 4. Cancel, pause, or resume a task/run
 
@@ -285,6 +285,8 @@ scratch against the committed partial state — a resumed phase whose agent
 produces no *new* output will fail its `requiredFile` discovery gate
 exactly as a first attempt would; that is correct, not a regression to
 soften.
+
+**What `run cancel` does to the task (foreman-gxxd4).** The executor stops a cancelled run without a `task.execution_*` command, so nothing settled its task and the row stayed `in_progress` for good. `Dispatcher.handle_run_terminated/3` now passes the event type on: for `RunCancelled` (and only for it, whatever the operator wrote as the reason) `BootReconciliation.run_terminated/3` sends `task.run_terminated` with `outcome: "cancelled"`, and the one `TaskRunTerminated` event that acknowledges the run also moves the task to `failed`. Acknowledgement and settle are one event, so no other command can land between them. The task stays bound to the run (`task.retry` accepts only a task whose bound run it is attested against, in `in_progress` or `failed`) and records it as `acknowledged_run_id`. `CommandGateway.cancel_queued_run/2` (a run still waiting for a slot) and the boot orphan scan (a task whose `RunCancelled` the Dispatcher missed, read from the run's projected `cancelled` status) send the same outcome under the same command id `foreman:task-ack:<task>:<run>`. A task that already acknowledged its run is not revisited, so rows that earlier cancels left `in_progress` are not settled retroactively. A cancelled run that never started has no run projection, so `task.retry` accepts it on the task's own acknowledgement of that run (`CommandGateway`'s retry enrichment); any other task still needs its bound run to be terminal.
 
 ### Go CLI Commands
 

@@ -147,7 +147,7 @@ defmodule ForemanServer.Workflow.DispatcherSlotReleaseTest do
     test "non-terminal event does not emit release" do
       run_id = unique_run_id()
       send_envelope(%{event_type: "TaskApproved", data: %{task_id: "task-x", run_id: run_id}})
-      refute_receive {:"$gen_cast", {:run_terminated, ^run_id, _}}, 100
+      refute_receive {:"$gen_cast", {:run_terminated, ^run_id, _reason, _outcome}}, 100
       assert_no_run_slot_release(run_id)
     end
 
@@ -171,7 +171,7 @@ defmodule ForemanServer.Workflow.DispatcherSlotReleaseTest do
     run_id = payload.run_id
     send_envelope(%{event_type: event_type, data: payload})
 
-    assert_receive {:"$gen_cast", {:run_terminated, ^run_id, _reason}}, 500
+    assert_receive {:"$gen_cast", {:run_terminated, ^run_id, _reason, _outcome}}, 500
 
     assert_receive {:dispatch_system, command, 5_000}, 500
     assert command.type == "run_slots.release"

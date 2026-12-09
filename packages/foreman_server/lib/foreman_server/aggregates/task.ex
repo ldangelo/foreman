@@ -44,6 +44,20 @@ defmodule ForemanServer.Aggregates.Task do
   end
 
   @valid_statuses MapSet.new(["open", "ready", "in_progress", "blocked", "closed", "failed"])
+
+  # What a `TaskRunTerminated` with outcome `"cancelled"` settles its task's `failure_reason` to
+  # (`apply_task_run_terminated/2`).
+  @cancelled_failure_reason "run_cancelled"
+
+  @doc """
+  The `failure_reason` of a task that a cancelled run settled to `failed`.
+
+  `ProjectionStore` folds the same `TaskRunTerminated` event, so it reads the value from here
+  instead of repeating it.
+  """
+  @spec cancelled_failure_reason() :: String.t()
+  def cancelled_failure_reason, do: @cancelled_failure_reason
+
   @impl true
   def initial_state,
     do: %State{
@@ -303,9 +317,14 @@ defmodule ForemanServer.Aggregates.Task do
 
   # REMOVED: task.add_dependency — pruned per TRD-049
 
+  # `outcome` is optional. `"cancelled"` marks a run the operator cancelled: `RunExecutor` stops
+  # such a run without a `task.execution_*` command, so nothing else would settle its task, and the
+  # acknowledgement settles it (`apply_task_run_terminated/2`). A run that completed or failed is
+  # settled by its executor and is acknowledged without an outcome.
   def handle_command(state, %{type: "task.run_terminated", payload: payload}) do
     with {:ok, task_id} <- Aggregate.required_binary(Aggregate.get(payload, :task_id), :task_id),
          {:ok, run_id} <- Aggregate.required_binary(Aggregate.get(payload, :run_id), :run_id),
+         {:ok, outcome} <- validate_run_outcome(Aggregate.get(payload, :outcome)),
          :ok <- require_exists(state, task_id),
          :ok <- require_in_progress(state),
          :ok <- require_run_matches_bound(state, run_id) do
@@ -313,12 +332,17 @@ defmodule ForemanServer.Aggregates.Task do
        %{
          stream_id: "task:#{task_id}",
          event_type: "TaskRunTerminated",
-         payload: %{
-           task_id: task_id,
-           run_id: run_id,
-           reason: Aggregate.get(payload, :reason),
-           acknowledged_at: DateTime.utc_now() |> DateTime.to_iso8601()
-         }
+         payload:
+           Aggregate.put_if(
+             %{
+               task_id: task_id,
+               run_id: run_id,
+               reason: Aggregate.get(payload, :reason),
+               acknowledged_at: DateTime.utc_now() |> DateTime.to_iso8601()
+             },
+             :outcome,
+             outcome
+           )
        }}
     end
   end
@@ -386,10 +410,17 @@ defmodule ForemanServer.Aggregates.Task do
   # `task.run_terminated` (and thus the subscription it triggers) MUST
   # only commit when the run it names is the run this task is currently
   # bound to. Mismatched run_ids are silently rejected — they signal a
-  # stale subscriber re-fire, not a new remediation event. The aggregate
-  # NEVER transitions status here: the design intent is a two-step gate
-  # (acknowledge, then retry). `TaskRetried` is the only event that
-  # resets status back to `open`.
+  # stale subscriber re-fire, not a new remediation event. The
+  # acknowledgement alone never transitions status: the design intent is
+  # a two-step gate (acknowledge, then retry), and the executor settles a
+  # completed or failed run's task itself (`task.execution_complete` /
+  # `task.execution_fail`). The one exception is the `"cancelled"` outcome:
+  # a cancelled run's executor stops without settling, so the event that
+  # acknowledges the run also settles its task to `failed`. The task stays
+  # bound to the run, so `task.retry` accepts it, and settling inside the
+  # acknowledgement leaves no window for another command to land between
+  # the two. `TaskRetried` is the only event that resets status back to
+  # `open`.
   defp apply_task_run_terminated(%State{} = state, payload) do
     event_run_id = Aggregate.get(payload, :run_id)
 
@@ -401,15 +432,22 @@ defmodule ForemanServer.Aggregates.Task do
         state
 
       true ->
-        %State{
+        acknowledged = %State{
           state
           | exists?: true,
             acknowledged_run_id: event_run_id,
             run_terminal_reason: Aggregate.get(payload, :reason),
             run_terminal_at: Aggregate.get(payload, :acknowledged_at)
         }
+
+        settle_run_outcome(acknowledged, Aggregate.get(payload, :outcome))
     end
   end
+
+  defp settle_run_outcome(%State{} = state, "cancelled"),
+    do: %State{state | status: "failed", failure_reason: @cancelled_failure_reason}
+
+  defp settle_run_outcome(%State{} = state, nil), do: state
 
   # `task.retry` is the unconditional reset. The precondition guard at
   # handle-command time guarantees `state.run_id == state.acknowledged_run_id`,
@@ -461,6 +499,12 @@ defmodule ForemanServer.Aggregates.Task do
   end
 
   defp validate_status(status), do: {:error, {:invalid_task_status, status}}
+
+  # The closed set of `task.run_terminated` outcomes. Only a cancel needs one; see
+  # `handle_command/2` for `task.run_terminated`.
+  defp validate_run_outcome(nil), do: {:ok, nil}
+  defp validate_run_outcome("cancelled"), do: {:ok, "cancelled"}
+  defp validate_run_outcome(outcome), do: {:error, {:invalid_run_outcome, outcome}}
 
   defp require_approvable(%State{status: "open"}), do: :ok
 

@@ -18,8 +18,9 @@ defmodule ForemanServer.Workflow.BootReconciliation do
   The task-run scan covers orphans missed while the Dispatcher was down
   or pre-subscription (`ProjectionStore.subscribe/0` does not replay
   history). The Dispatcher fans live terminal run events into the API
-  on `run_terminated/2` so the same dispatch path covers future
-  terminals.
+  on `run_terminated/3` so the same dispatch path covers future
+  terminals. Both paths acknowledge a run that was cancelled with
+  `outcome: "cancelled"`, which also settles its task to `failed`.
   """
 
   use GenServer
@@ -225,11 +226,19 @@ defmodule ForemanServer.Workflow.BootReconciliation do
   `run_id`; otherwise the run joins the same `:scan_orphans` deferral
   loop the boot path uses, so no terminal run is silently lost during
   startup.
+
+  `outcome` is `"cancelled"` when the run ended on `RunCancelled` and `nil` for every other
+  terminal run. It rides on the `task.run_terminated` command, so one event both acknowledges a
+  cancelled run and settles its task to `failed` (the executor stops a cancelled run without
+  settling it); a run that completed or failed is settled by its own executor and is only
+  acknowledged. A cast deferred through the scan below reaches the same outcome: the scan reads
+  it from the run's projected status.
   """
-  @spec run_terminated(String.t(), String.t()) :: :ok
-  def run_terminated(run_id, reason)
-      when is_binary(run_id) and run_id != "" and is_binary(reason) do
-    GenServer.cast(__MODULE__, {:run_terminated, run_id, reason})
+  @spec run_terminated(String.t(), String.t(), String.t() | nil) :: :ok
+  def run_terminated(run_id, reason, outcome \\ nil)
+      when is_binary(run_id) and run_id != "" and is_binary(reason) and
+             (is_nil(outcome) or outcome == "cancelled") do
+    GenServer.cast(__MODULE__, {:run_terminated, run_id, reason, outcome})
   end
 
   @doc """
@@ -288,9 +297,9 @@ defmodule ForemanServer.Workflow.BootReconciliation do
   end
 
   @impl true
-  def handle_cast({:run_terminated, run_id, reason}, state) do
+  def handle_cast({:run_terminated, run_id, reason, outcome}, state) do
     if command_router_ready?() do
-      fan_out_task_run_terminated(run_id, reason)
+      fan_out_task_run_terminated(run_id, reason, outcome)
     else
       schedule_scan(:not_ready)
     end
@@ -1866,36 +1875,44 @@ defmodule ForemanServer.Workflow.BootReconciliation do
     run_id = fetch_map_value(task, :run_id)
 
     if is_binary(task_id) and task_id != "" and is_binary(run_id) and run_id != "" do
-      reason =
+      run_status =
         case ProjectionStore.run(run_id) do
-          nil -> "run_terminated"
-          run -> fetch_map_value(run, :status) || "run_terminated"
+          nil -> nil
+          run -> fetch_map_value(run, :status)
         end
 
-      dispatch_task_run_terminated(task_id, run_id, reason)
+      # The outcome the live path takes from `RunCancelled`: only a cancelled run settles its task.
+      outcome = if run_status == "cancelled", do: "cancelled"
+
+      dispatch_task_run_terminated(task_id, run_id, run_status || "run_terminated", outcome)
     end
   end
 
-  defp fan_out_task_run_terminated(run_id, reason) do
+  defp fan_out_task_run_terminated(run_id, reason, outcome) do
     ProjectionStore.tasks_by_run_id(run_id)
     |> Enum.each(fn task ->
       task_id = fetch_map_value(task, :task_id)
-      dispatch_task_run_terminated(task_id, run_id, reason)
+      dispatch_task_run_terminated(task_id, run_id, reason, outcome)
     end)
   end
 
-  defp dispatch_task_run_terminated(task_id, run_id, reason) do
+  defp dispatch_task_run_terminated(task_id, run_id, reason, outcome) do
     if is_binary(task_id) and task_id != "" do
       CommandGateway.dispatch_system(%{
         type: "task.run_terminated",
         command_id: "foreman:task-ack:#{task_id}:#{run_id}",
         aggregate_id: "task:#{task_id}",
-        payload: %{
-          task_id: task_id,
-          run_id: run_id,
-          reason: reason,
-          acknowledged_at: iso8601_now()
-        }
+        payload:
+          Aggregate.put_if(
+            %{
+              task_id: task_id,
+              run_id: run_id,
+              reason: reason,
+              acknowledged_at: iso8601_now()
+            },
+            :outcome,
+            outcome
+          )
       })
     end
   end

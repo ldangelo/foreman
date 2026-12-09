@@ -13,10 +13,13 @@ defmodule ForemanServer.Workflow.Dispatcher do
       `RunStarted` before handing the run handoff to `RunSupervisor`.
 
     * `RunCancelled`, `RunFlaggedStuck`, `RunCompleted`, `RunFailed`,
-      `RunBlocked` — fans out to `BootReconciliation.run_terminated/2`
+      `RunBlocked` — fans out to `BootReconciliation.run_terminated/3`
       so the orphan-task dispatch path is identical to the boot scan.
       Earlier builds only reacted to `RunCancelled`; the other terminal
       events were silently dropped, leaving tasks bound to dead runs.
+      A `RunCancelled` passes `outcome: "cancelled"` with it, so the task
+      acknowledgement also settles the task to `failed`: the executor stops a
+      cancelled run without settling its task.
       `RunBlocked` is also terminal for lease cleanup: a blocked run
       must release its Beads-DB lease so queued peers can be promoted.
     * Any of the terminal run events above also dispatches the matching
@@ -677,7 +680,11 @@ defmodule ForemanServer.Workflow.Dispatcher do
         end)
       end
 
-      BootReconciliation.run_terminated(run_id, reason)
+      # A cancel is the one ended run whose task nothing else settles (the executor stops without a
+      # `task.execution_*`), so its acknowledgement carries the outcome that settles the task. It is
+      # taken from the event type, never from `reason`: a cancel's reason is the operator's own text.
+      outcome = if event_type == "RunCancelled", do: "cancelled"
+      BootReconciliation.run_terminated(run_id, reason, outcome)
       terminate_lease(run_id, reason)
       terminate_slot(run_id, reason)
     end

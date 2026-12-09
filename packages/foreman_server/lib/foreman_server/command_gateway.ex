@@ -209,10 +209,11 @@ defmodule ForemanServer.CommandGateway do
   # `run.cancel` for a run that is waiting for a run slot. Such a run has no `Run` aggregate yet
   # (`RunAdmission` answers `:slot_queued` before `run.start`), so the aggregate would refuse the
   # cancel as not found and the run would stay in its project's waiting list until the next boot. The
-  # waiter is removed and the bound task acknowledged exactly as for a terminal run
-  # (`task.run_terminated`, the same command id `BootReconciliation` uses, so the two converge), so
-  # the task is not left bound to a run that will never start. Both command ids are per run: a replay
-  # is a no-op, and removing a run that is not (or no longer) waiting is one too.
+  # waiter is removed and the bound task acknowledged exactly as for a cancelled running run
+  # (`task.run_terminated` with `outcome: "cancelled"`, the same command id `BootReconciliation`
+  # uses, so the two converge): the task is settled `failed`, not left bound to a run that will never
+  # start. Both command ids are per run: a replay is a no-op, and removing a run that is not (or no
+  # longer) waiting is one too.
   defp cancel_queued_run(%{type: "run.cancel", payload: payload}, timeout) do
     run_id = get_value(payload, :run_id) || get_value(payload, "run_id")
     reason = get_value(payload, :reason) || get_value(payload, "reason") || "run_cancelled"
@@ -322,6 +323,7 @@ defmodule ForemanServer.CommandGateway do
           task_id: task_id,
           run_id: run_id,
           reason: reason,
+          outcome: "cancelled",
           acknowledged_at:
             DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         }
@@ -1571,7 +1573,10 @@ defmodule ForemanServer.CommandGateway do
   # gateway (single trusted boundary), refuse to enrich otherwise, and
   # attach the terminal evidence to the payload. The aggregate then
   # validates that the attached `acknowledged_run_id` matches its own
-  # currently-bound run before emitting `TaskRetried`.
+  # currently-bound run before emitting `TaskRetried`. The one run that
+  # has no projection to read is a run cancelled while it waited for a slot
+  # (it never started): the acknowledgement its task recorded then is the
+  # evidence.
   #
   # The Dispatcher subscriber path (run.cancel → task.run_terminated)
   # remains in place for newly observed terminal events; the aggregate
@@ -1601,6 +1606,12 @@ defmodule ForemanServer.CommandGateway do
         run = ProjectionStore.run(bound_run_id)
 
         cond do
+          run == nil and Map.get(task, :acknowledged_run_id) == bound_run_id ->
+            attach_retry_evidence(command, %{
+              run_id: bound_run_id,
+              failure_reason: Map.get(task, :run_terminal_reason)
+            })
+
           run == nil ->
             {:error, {:run_not_found, bound_run_id}}
 

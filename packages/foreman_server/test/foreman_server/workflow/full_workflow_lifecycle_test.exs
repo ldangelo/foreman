@@ -364,6 +364,10 @@ defmodule ForemanServer.Workflow.FullWorkflowLifecycleTest do
         "task run_terminal_reason set"
       )
 
+      # The acknowledgement alone does not settle the task: a completed run's own executor does that
+      # (here it was stopped before it could), so the acknowledgement must not pick a status for it.
+      assert %{status: "in_progress"} = Map.fetch!(dump().tasks, task_id)
+
       # 7. Verify slot was released (run_slots released on terminal event).
       before_state = before
       %{projects: projects} = dump()
@@ -488,6 +492,9 @@ defmodule ForemanServer.Workflow.FullWorkflowLifecycleTest do
         end,
         "task run_terminal_reason set"
       )
+
+      # Same for a failed run: only a cancelled run's acknowledgement settles its task.
+      assert %{status: "in_progress"} = Map.fetch!(dump().tasks, task_id)
     end
   end
 
@@ -666,5 +673,143 @@ defmodule ForemanServer.Workflow.FullWorkflowLifecycleTest do
       assert length(after_runs) < length(before_runs) + 2,
              "slot should be released after RunCompleted (downstream operators notified)"
     end
+  end
+
+  # ===========================================================================
+  # run.cancel settles the task (foreman-gxxd4). A cancelled run's executor stops without a
+  # `task.execution_*` command, so the acknowledgement the Dispatcher sends for the cancel
+  # (`task.run_terminated`, outcome "cancelled") is what takes its task out of `in_progress`.
+  # ===========================================================================
+
+  describe "run.cancel settles the task of the cancelled run" do
+    test "a running run's task becomes failed and acknowledged; another task is untouched; task.retry reopens it" do
+      {task_id, run_id} = start_running_task!("cancel")
+      {other_task_id, other_run_id} = start_running_task!("bystander")
+
+      assert {:ok, _} =
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "cancel-#{run_id}",
+                   aggregate_id: "run:#{run_id}",
+                   type: "run.cancel",
+                   payload: %{run_id: run_id, reason: "superseded by another task"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
+
+      task =
+        poll_until(
+          fn ->
+            case Map.get(dump().tasks, task_id, %{}) do
+              %{acknowledged_run_id: ^run_id} = task -> {:ok, task}
+              _not_acknowledged -> nil
+            end
+          end,
+          "cancelled run acknowledged on its task"
+        )
+
+      # Settled, not left reading as live work, and still bound to the cancelled run.
+      assert task.status == "failed"
+      assert task.failure_reason == "run_cancelled"
+      assert task.run_id == run_id
+      assert task.run_terminal_reason == "superseded by another task"
+
+      # Cancelling one run does not touch another task or its run.
+      other_task = Map.fetch!(dump().tasks, other_task_id)
+      assert other_task.status == "in_progress"
+      assert other_task.run_id == other_run_id
+      assert Map.get(other_task, :acknowledged_run_id) == nil
+      assert Map.get(Map.fetch!(dump().runs, other_run_id), :terminal?) != true
+
+      # The settled row is retriable from where it stands.
+      assert {:ok, _} =
+               CommandGateway.dispatch_operator(
+                 %{
+                   command_id: "retry-#{task_id}",
+                   aggregate_id: "task:#{task_id}",
+                   type: "task.retry",
+                   payload: %{task_id: task_id, reason: "cancelled by mistake"}
+                 },
+                 CommandGateway.Caller.operator()
+               )
+
+      assert %{status: "open", run_id: nil, acknowledged_run_id: nil, failure_reason: nil} =
+               Map.fetch!(dump().tasks, task_id)
+    end
+  end
+
+  # A task approved through the real Dispatcher. Returns `{task_id, run_id}` once its run exists and
+  # is in progress, with the executor stopped so that nothing but the test decides how the run ends.
+  defp start_running_task!(label) do
+    project_id = unique_id("proj")
+    task_id = unique_id(label)
+
+    assert {:ok, _} =
+             CommandGateway.dispatch_operator(
+               %{
+                 command_id: "test-#{project_id}",
+                 aggregate_id: "project:#{project_id}",
+                 type: "project.register",
+                 payload: %{project_id: project_id, name: "Cancel Test", path: System.tmp_dir!()}
+               },
+               CommandGateway.Caller.operator()
+             )
+
+    poll_until(
+      fn ->
+        case ProjectionStore.project_projection(project_id) do
+          nil -> :pending
+          project -> {:ok, project}
+        end
+      end,
+      "project projection visible"
+    )
+
+    assert {:ok, _} =
+             CommandGateway.dispatch_operator(
+               %{
+                 command_id: "test-#{task_id}",
+                 aggregate_id: "task:#{task_id}",
+                 type: "task.create",
+                 payload: %{
+                   task_id: task_id,
+                   project_id: project_id,
+                   title: "Cancel test task",
+                   task_type: "task",
+                   workflow_type: "implement"
+                 }
+               },
+               CommandGateway.Caller.operator()
+             )
+
+    assert {:ok, _} =
+             CommandGateway.dispatch_operator(
+               %{
+                 command_id: "approve-#{task_id}",
+                 aggregate_id: "task:#{task_id}",
+                 type: "task.approve",
+                 payload: %{task_id: task_id, approved_by: "test-operator"}
+               },
+               CommandGateway.Caller.operator()
+             )
+
+    run_id =
+      poll_until(
+        fn ->
+          %{tasks: tasks, runs: runs} = dump()
+
+          with %{run_id: run_id, status: "in_progress"} when is_binary(run_id) <-
+                 Map.get(tasks, task_id, %{}),
+               true <- Map.has_key?(runs, run_id) do
+            {:ok, run_id}
+          else
+            _ -> nil
+          end
+        end,
+        "task in_progress with run_id and run exists"
+      )
+
+    terminate_run_executor(run_id)
+    {task_id, run_id}
   end
 end
