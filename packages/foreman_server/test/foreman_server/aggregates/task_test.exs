@@ -400,6 +400,118 @@ defmodule ForemanServer.Aggregates.TaskTest do
                  payload: %{task_id: "t-1"}
                })
     end
+
+    test "carries a cancelled outcome into the event and keeps the operator's reason" do
+      assert {:ok, event_spec} =
+               Task.handle_command(in_progress("run-xyz"), %{
+                 type: "task.run_terminated",
+                 payload: %{
+                   task_id: "t-1",
+                   run_id: "run-xyz",
+                   reason: "superseded by t-2",
+                   outcome: "cancelled"
+                 }
+               })
+
+      assert event_spec.payload.outcome == "cancelled"
+      assert event_spec.payload.reason == "superseded by t-2"
+    end
+
+    test "adds no outcome key when the command names none" do
+      assert {:ok, event_spec} =
+               Task.handle_command(in_progress("run-xyz"), %{
+                 type: "task.run_terminated",
+                 payload: %{task_id: "t-1", run_id: "run-xyz", reason: "run_failed"}
+               })
+
+      refute Map.has_key?(event_spec.payload, :outcome)
+    end
+
+    test "rejects an outcome outside the closed set" do
+      # A completed or failed run is settled by its executor, so only a cancel names an outcome.
+      for outcome <- ["completed", "failed", "", :cancelled] do
+        assert {:error, {:invalid_run_outcome, ^outcome}} =
+                 Task.handle_command(in_progress("run-xyz"), %{
+                   type: "task.run_terminated",
+                   payload: %{task_id: "t-1", run_id: "run-xyz", outcome: outcome}
+                 })
+      end
+    end
+
+    test "refuses a cancelled acknowledgement of an earlier run once the task is bound to a newer one" do
+      # `task.retry` and a fresh approval re-bound the task: the old run's cancel must not fail the new run.
+      assert {:error, {:run_id_mismatch, "run-2", "run-1"}} =
+               Task.handle_command(in_progress("run-2"), %{
+                 type: "task.run_terminated",
+                 payload: %{task_id: "t-1", run_id: "run-1", outcome: "cancelled"}
+               })
+    end
+  end
+
+  describe "apply_event/2 — TaskRunTerminated" do
+    test "an acknowledgement without an outcome leaves the task in_progress" do
+      state =
+        Task.apply_event(in_progress("run-xyz"), terminated("run-xyz", %{reason: "run_failed"}))
+
+      assert state.status == "in_progress"
+      assert state.failure_reason == nil
+      assert state.acknowledged_run_id == "run-xyz"
+      assert state.run_terminal_reason == "run_failed"
+    end
+
+    test "a cancelled outcome settles the task to failed and still acknowledges the run" do
+      state =
+        Task.apply_event(
+          in_progress("run-xyz"),
+          terminated("run-xyz", %{reason: "superseded by t-2", outcome: "cancelled"})
+        )
+
+      assert state.status == "failed"
+      assert state.failure_reason == "run_cancelled"
+      assert state.run_id == "run-xyz"
+      assert state.acknowledged_run_id == "run-xyz"
+      assert state.run_terminal_reason == "superseded by t-2"
+    end
+
+    test "an event for a run the task is not bound to changes nothing" do
+      state = in_progress("run-2")
+
+      assert Task.apply_event(state, terminated("run-1", %{outcome: "cancelled"})) == state
+    end
+  end
+
+  describe "a task settled by a cancelled run" do
+    setup do
+      settled =
+        Task.apply_event(in_progress("run-xyz"), terminated("run-xyz", %{outcome: "cancelled"}))
+
+      {:ok, settled: settled}
+    end
+
+    test "task.retry accepts it and returns it to open", %{settled: settled} do
+      assert {:ok, %{event_type: "TaskRetried"} = retried} =
+               Task.handle_command(settled, %{
+                 type: "task.retry",
+                 payload: %{task_id: "t-1", acknowledged_run_id: "run-xyz", reason: "again"}
+               })
+
+      reopened = Task.apply_event(settled, retried)
+
+      assert reopened.status == "open"
+      assert reopened.run_id == nil
+      assert reopened.acknowledged_run_id == nil
+      assert reopened.failure_reason == nil
+    end
+
+    test "a second acknowledgement is refused: the task is no longer in_progress", %{
+      settled: settled
+    } do
+      assert {:error, {:task_not_in_progress, "failed"}} =
+               Task.handle_command(settled, %{
+                 type: "task.run_terminated",
+                 payload: %{task_id: "t-1", run_id: "run-xyz", outcome: "cancelled"}
+               })
+    end
   end
 
   describe "handle_command/2 — task.retry" do
@@ -600,5 +712,26 @@ defmodule ForemanServer.Aggregates.TaskTest do
       assert {:error, {:unsupported_command, ForemanServer.Aggregates.TaskTest.UnknownCommand}} ==
                Task.handle_command(Task.initial_state(), %UnknownCommand{type: "x", payload: %{}})
     end
+  end
+
+  defp in_progress(run_id) do
+    %State{
+      Task.initial_state()
+      | exists?: true,
+        task_id: "t-1",
+        status: "in_progress",
+        run_id: run_id
+    }
+  end
+
+  defp terminated(run_id, extra) do
+    %{
+      event_type: "TaskRunTerminated",
+      payload:
+        Map.merge(
+          %{task_id: "t-1", run_id: run_id, acknowledged_at: "2026-08-10T00:01:00Z"},
+          extra
+        )
+    }
   end
 end

@@ -4,6 +4,21 @@
 
 ### Fixed
 
+- **Cancelling a run now settles its task.** `run cancel` left the run's task `in_progress`
+  for good: a cancelled run's executor stops without a terminal task command and nothing else
+  moved the row, so it kept reading as live work and a re-opened bead was never retried. The
+  acknowledgement `run cancel` already sent for the task (`task.run_terminated`) now carries
+  `outcome: "cancelled"`, and the one `TaskRunTerminated` event that records it also takes
+  the task to `failed` (`failure_reason` `run_cancelled`; the cancel's reason stays in
+  `run_terminal_reason`), still bound to the cancelled run, so `task.retry` accepts it and
+  `BeadsWatcher` retries it once its bead is re-opened. The outcome follows the event type,
+  never the reason text, and is set on the Dispatcher path, for a run cancelled while it waited
+  for a run slot (`CommandGateway`) and by the boot orphan scan (a run whose projected status is
+  `cancelled`). A run waiting for a slot has no run projection, so `task.retry` now accepts its
+  task on the task's own acknowledgement of that run. A run that completes, fails, is flagged
+  stuck, blocked or removed is acknowledged as before: only a cancel settles its task. A task
+  whose run was cancelled earlier stays `in_progress`; retry it or update it by hand.
+
 - **A relaunched run no longer fails when its worktree already exists.**
   `VcsAdapter.Default.create_worktree/3` ran `git worktree add` on a path that already held a
   worktree, so git exited 128 ("already exists") and the run was marked failed with

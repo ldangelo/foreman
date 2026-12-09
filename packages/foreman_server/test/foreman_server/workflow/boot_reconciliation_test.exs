@@ -427,7 +427,7 @@ defmodule ForemanServer.Workflow.BootReconciliationTest do
 
       assert :ok = BootReconciliation.scan_task_run_orphans()
 
-      assert {:ok, _task} =
+      assert {:ok, task} =
                wait_until(
                  fn ->
                    case ProjectionStore.task_projection(task_id) do
@@ -443,6 +443,35 @@ defmodule ForemanServer.Workflow.BootReconciliationTest do
                  "orphan scan to acknowledge terminal run",
                  1_000
                )
+
+      # A run that was not cancelled is only acknowledged: its executor settles the task.
+      assert task.status == "in_progress"
+    end
+
+    test "settles the task to failed when the terminal run was cancelled", %{temp_dir: _temp_dir} do
+      task_id = unique_id("task-cancelled")
+      run_id = unique_id("run-cancelled")
+
+      seed_in_progress_task!(task_id, run_id)
+      seed_cancelled_run!(run_id)
+
+      assert :ok = BootReconciliation.scan_task_run_orphans()
+
+      assert {:ok, task} =
+               wait_until(
+                 fn ->
+                   case ProjectionStore.task_projection(task_id) do
+                     %{acknowledged_run_id: ^run_id} = task -> {:ok, task}
+                     _not_acknowledged -> :retry
+                   end
+                 end,
+                 "orphan scan to acknowledge and settle the cancelled run",
+                 1_000
+               )
+
+      assert task.status == "failed"
+      assert task.failure_reason == "run_cancelled"
+      assert task.run_id == run_id
     end
 
     test "skips task whose status is closed", %{temp_dir: _temp_dir} do
@@ -519,6 +548,66 @@ defmodule ForemanServer.Workflow.BootReconciliationTest do
       assert {:ok, _pid} =
                wait_until_actor("task:" <> task_id, "run_terminated to dispatch", 15_000)
     end
+
+    test "run_terminated/3 with the cancelled outcome acknowledges the run and settles its task",
+         %{temp_dir: _temp_dir} do
+      task_id = unique_id("task-cancel-cast")
+      run_id = unique_id("run-cancel-cast")
+
+      seed_in_progress_task!(task_id, run_id)
+
+      assert :ok =
+               BootReconciliation.run_terminated(
+                 run_id,
+                 "superseded by another task",
+                 "cancelled"
+               )
+
+      assert {:ok, task} =
+               wait_until(
+                 fn ->
+                   case ProjectionStore.task_projection(task_id) do
+                     %{acknowledged_run_id: ^run_id} = task -> {:ok, task}
+                     _not_acknowledged -> :retry
+                   end
+                 end,
+                 "cancelled run_terminated to settle the task"
+               )
+
+      assert task.status == "failed"
+      assert task.run_terminal_reason == "superseded by another task"
+    end
+
+    test "run_terminated/2 only acknowledges the run: an ended run's executor settles its task",
+         %{temp_dir: _temp_dir} do
+      task_id = unique_id("task-ended-cast")
+      run_id = unique_id("run-ended-cast")
+
+      seed_in_progress_task!(task_id, run_id)
+
+      assert :ok = BootReconciliation.run_terminated(run_id, "run_failed")
+
+      assert {:ok, task} =
+               wait_until(
+                 fn ->
+                   case ProjectionStore.task_projection(task_id) do
+                     %{acknowledged_run_id: ^run_id} = task -> {:ok, task}
+                     _not_acknowledged -> :retry
+                   end
+                 end,
+                 "run_terminated to acknowledge the run"
+               )
+
+      assert task.status == "in_progress"
+    end
+
+    test "run_terminated/3 refuses an outcome other than cancelled" do
+      for outcome <- ["failed", "completed", :cancelled] do
+        assert_raise FunctionClauseError, fn ->
+          BootReconciliation.run_terminated("run-x", "run_failed", outcome)
+        end
+      end
+    end
   end
 
   describe "boot scan startup deferral" do
@@ -562,7 +651,7 @@ defmodule ForemanServer.Workflow.BootReconciliationTest do
       seed_terminal_run!(run_id)
 
       # Cast run_terminated directly to exercise the
-      # handle_cast({:run_terminated, _, _}) -> schedule_scan(:not_ready)
+      # handle_cast({:run_terminated, _, _, _}) -> schedule_scan(:not_ready)
       # path while the router is down.
       assert :ok = BootReconciliation.run_terminated(run_id, "run_flagged_stuck")
 
@@ -1026,6 +1115,15 @@ defmodule ForemanServer.Workflow.BootReconciliationTest do
       run_id: run_id,
       project_id: unique_id("project-orphan"),
       flagged_at: 1_700_000_000_000
+    })
+  end
+
+  defp seed_cancelled_run!(run_id) do
+    append_and_apply("run:" <> run_id, 0, "RunCancelled", %{
+      run_id: run_id,
+      project_id: unique_id("project-orphan"),
+      reason: "operator says stop",
+      status: "cancelled"
     })
   end
 

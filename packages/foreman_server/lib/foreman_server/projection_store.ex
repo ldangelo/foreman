@@ -3128,6 +3128,7 @@ defmodule ForemanServer.ProjectionStore do
           |> Map.put(:acknowledged_run_id, run_id)
           |> Map.put(:run_terminal_reason, event.reason)
           |> Map.put(:run_terminal_at, event.acknowledged_at)
+          |> settle_run_outcome(event.outcome)
           |> Map.put(:last_event_at_ms, payload_event_at_ms(payload))
         end)
     end
@@ -4938,9 +4939,23 @@ defmodule ForemanServer.ProjectionStore do
         do: task_id
   end
 
+  # A cancelled run's executor stops without settling its task, so the `TaskRunTerminated` that
+  # acknowledges it carries `outcome: "cancelled"` and settles the task `failed` in the same event
+  # (`Aggregates.Task` folds it the same way). The task stays bound to the run, so `task.retry`
+  # accepts it.
+  defp settle_run_outcome(task, "cancelled") do
+    task
+    |> Map.put(:status, "failed")
+    |> Map.put(:failure_reason, ForemanServer.Aggregates.Task.cancelled_failure_reason())
+  end
+
+  defp settle_run_outcome(task, nil), do: task
+
   # `task.run_terminated` copied the bound run id into `acknowledged_run_id`: the run has ended (or, for
   # a run cancelled while it waited for a slot, will never start), so it is neither pending nor a
-  # deferred task to re-admit. The task stays `in_progress` until it is retried.
+  # deferred task to re-admit. A cancelled run's task is `failed`, which both readers exclude on their own;
+  # an acknowledged task of any other ended run stays `in_progress` until its executor settles it or it is
+  # retried.
   defp run_acknowledged?(task) do
     run_id = get(task, :run_id)
     is_binary(run_id) and run_id != "" and get(task, :acknowledged_run_id) == run_id

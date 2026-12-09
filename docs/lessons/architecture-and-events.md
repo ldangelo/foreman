@@ -212,11 +212,11 @@ sync; per **§5.5**, a hand-maintained second list is the defect, not the fix.
 | `TaskCreated` | `Task.handle_command/2` | Creates task projection |
 | `TaskApproved` | `Task.handle_command/2` | Transitions task to ready, triggers dispatch |
 | `TaskRetried` | `Task.handle_command/2` | Resets task to `open` for re-approval (projection `retry_count` +1) |
-| `TaskRunTerminated` | `Task.handle_command/2` | Marks task run-level terminal |
+| `TaskRunTerminated` | `Task.handle_command/2` | Acknowledges that the task's bound run ended (`acknowledged_run_id`, which `task.retry` needs); with `outcome: "cancelled"` it also settles the task to `failed` (`failure_reason` `run_cancelled`), because a cancelled run's executor stops without settling it |
 | `TaskDispatched` | `Task.handle_command/2` | Records dispatch on task (`Dispatcher` issues the `task.dispatch` command) |
 | `ProjectRunReserved` | `Project.handle_command/2` | Implementation key reservation |
 | `RunStarted` | `Run.handle_command/2` | Creates run projection, spawns worker |
-| `RunCancelled` | `Run.handle_command/2` | Marks run cancelled; `Dispatcher` also kills the dispatched agent via `RunControl.cancel_agent/1` |
+| `RunCancelled` | `Run.handle_command/2` | Marks run cancelled; `Dispatcher` also kills the dispatched agent via `RunControl.cancel_agent/1` and acknowledges the run on its task with `outcome: "cancelled"` (`TaskRunTerminated`), which settles the task to `failed` |
 | `RunPaused` | `Run.handle_command/2` | Stops the run resumably; `Dispatcher` kills the dispatched agent (after the executor commits partial work) and releases the run slot/lease without reopening the task |
 | `RunResumed` | `Run.handle_command/2` | Re-enters a paused run at its first non-completed phase |
 | `RunBaseBranchRecorded` | `Run.handle_command/2` | Persists the run's PR base branch so a resumed run cannot retarget it |

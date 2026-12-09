@@ -728,6 +728,92 @@ defmodule ForemanServer.ProjectionStoreTest do
     end
   end
 
+  # A cancelled run's executor stops without settling its task, so the `TaskRunTerminated` that
+  # acknowledges it carries `outcome: "cancelled"` and settles the task in the same event.
+  describe "TaskRunTerminated outcome" do
+    test "a cancelled outcome settles the task to failed; an acknowledgement without one leaves it in_progress" do
+      n = System.unique_integer([:positive])
+      project_id = "p-outcome-#{n}"
+      {cancelled_task, cancelled_run} = {"task-cancelled-#{n}", "run-cancelled-#{n}"}
+      {ended_task, ended_run} = {"task-ended-#{n}", "run-ended-#{n}"}
+
+      assert :ok =
+               ProjectionStore.apply_events(
+                 in_progress_task_events(project_id, {cancelled_task, cancelled_run}) ++
+                   in_progress_task_events(project_id, {ended_task, ended_run})
+               )
+
+      assert :ok =
+               ProjectionStore.apply_events([
+                 %{
+                   event_type: "TaskRunTerminated",
+                   payload: %{
+                     task_id: cancelled_task,
+                     run_id: cancelled_run,
+                     reason: "superseded by another task",
+                     outcome: "cancelled",
+                     acknowledged_at: "2026-08-10T00:01:00Z"
+                   }
+                 },
+                 %{
+                   event_type: "TaskRunTerminated",
+                   payload: %{
+                     task_id: ended_task,
+                     run_id: ended_run,
+                     reason: "run_failed",
+                     acknowledged_at: "2026-08-10T00:01:00Z"
+                   }
+                 }
+               ])
+
+      cancelled_row = ProjectionStore.task_projection(cancelled_task)
+      assert cancelled_row.status == "failed"
+      assert cancelled_row.failure_reason == "run_cancelled"
+      assert cancelled_row.run_id == cancelled_run
+      assert cancelled_row.acknowledged_run_id == cancelled_run
+      assert cancelled_row.run_terminal_reason == "superseded by another task"
+
+      ended_row = ProjectionStore.task_projection(ended_task)
+      assert ended_row.status == "in_progress"
+      assert Map.get(ended_row, :failure_reason) == nil
+      assert ended_row.acknowledged_run_id == ended_run
+
+      # Neither acknowledged task reads as a queued run, or as a deferred task to re-admit.
+      assert ProjectionStore.pending_run(cancelled_run) == nil
+      assert ProjectionStore.pending_run(ended_run) == nil
+      assert ProjectionStore.deferred_task_ids(project_id) == []
+    end
+
+    test "TaskRetried reopens the settled task and clears the failure" do
+      n = System.unique_integer([:positive])
+      {task_id, run_id} = {"task-retried-#{n}", "run-retried-#{n}"}
+
+      assert :ok =
+               ProjectionStore.apply_events(
+                 in_progress_task_events("p-retried-#{n}", {task_id, run_id}) ++
+                   [
+                     %{
+                       event_type: "TaskRunTerminated",
+                       payload: %{
+                         task_id: task_id,
+                         run_id: run_id,
+                         reason: "run_cancelled",
+                         outcome: "cancelled",
+                         acknowledged_at: "2026-08-10T00:01:00Z"
+                       }
+                     },
+                     %{
+                       event_type: "TaskRetried",
+                       payload: %{task_id: task_id, previous_run_id: run_id}
+                     }
+                   ]
+               )
+
+      assert %{status: "open", run_id: nil, acknowledged_run_id: nil, failure_reason: nil} =
+               ProjectionStore.task_projection(task_id)
+    end
+  end
+
   # foreman-nfizr: `BeadsWatcher` scopes the approval it re-sends after `task.retry` by the
   # task's retry count, so the read model has to count every reset and nothing else.
   describe "task retry_count" do
@@ -969,5 +1055,36 @@ defmodule ForemanServer.ProjectionStoreTest do
       max(deadline_ms - System.monotonic_time(:millisecond), 0) ->
         flunk("expected replayed ProjectRegistered for #{project_id}")
     end
+  end
+
+  # The events that leave `task_id` `in_progress`, bound to `run_id`.
+  defp in_progress_task_events(project_id, {task_id, run_id}) do
+    [
+      %{
+        event_type: "TaskCreated",
+        payload: %{
+          task_id: task_id,
+          project_id: project_id,
+          title: "t",
+          status: "open",
+          task_type: "ops"
+        }
+      },
+      %{
+        event_type: "TaskApproved",
+        payload: %{
+          task_id: task_id,
+          run_id: run_id,
+          approval_id: "approval-#{task_id}",
+          approved_by: "tester",
+          approved_at: "2026-08-10T00:00:00Z",
+          workflow_snapshot: nil
+        }
+      },
+      %{
+        event_type: "TaskDispatched",
+        payload: %{task_id: task_id, run_id: run_id, approval_id: "approval-#{task_id}"}
+      }
+    ]
   end
 end

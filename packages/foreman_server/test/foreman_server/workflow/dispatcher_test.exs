@@ -4,7 +4,7 @@ defmodule ForemanServer.Workflow.DispatcherTest do
 
   Verifies that when `ProjectionStore` broadcasts a terminal run event
   (`RunCancelled`, `RunFlaggedStuck`, `RunCompleted`, `RunFailed`), the
-  Dispatcher forwards it to `BootReconciliation.run_terminated/2` so the
+  Dispatcher forwards it to `BootReconciliation.run_terminated/3` so the
   orphan-task scan and dispatch path mirrors the boot path. Earlier
   builds only reacted to `RunCancelled`; this test pins the full set.
 
@@ -89,10 +89,10 @@ defmodule ForemanServer.Workflow.DispatcherTest do
     :ok
   end
 
-  describe "terminal run events fan out to BootReconciliation.run_terminated/2" do
-    test "RunCancelled uses default reason 'run_cancelled'" do
+  describe "terminal run events fan out to BootReconciliation.run_terminated/3" do
+    test "RunCancelled uses default reason 'run_cancelled' and the cancelled outcome" do
       send_envelope(%{event_type: "RunCancelled", data: %{run_id: "run-x", status: "cancelled"}})
-      assert_receive {:"$gen_cast", {:run_terminated, "run-x", "run_cancelled"}}, 500
+      assert_receive {:"$gen_cast", {:run_terminated, "run-x", "run_cancelled", "cancelled"}}, 500
     end
 
     test "RunFlaggedStuck uses default reason 'run_flagged_stuck'" do
@@ -101,13 +101,13 @@ defmodule ForemanServer.Workflow.DispatcherTest do
         data: %{run_id: "run-x", flagged_at: 1_700_000_000_000}
       })
 
-      assert_receive {:"$gen_cast", {:run_terminated, "run-x", "run_flagged_stuck"}}, 500
+      assert_receive {:"$gen_cast", {:run_terminated, "run-x", "run_flagged_stuck", nil}}, 500
     end
 
     test "RunCompleted uses default reason 'run_completed'" do
       send_envelope(%{event_type: "RunCompleted", data: %{run_id: "run-x", status: "completed"}})
 
-      assert_receive {:"$gen_cast", {:run_terminated, "run-x", "run_completed"}}, 500
+      assert_receive {:"$gen_cast", {:run_terminated, "run-x", "run_completed", nil}}, 500
     end
 
     test "RunFailed uses default reason 'run_failed'" do
@@ -116,7 +116,7 @@ defmodule ForemanServer.Workflow.DispatcherTest do
         data: %{run_id: "run-x", status: "failed", failure_reason: "boom"}
       })
 
-      assert_receive {:"$gen_cast", {:run_terminated, "run-x", "run_failed"}}, 500
+      assert_receive {:"$gen_cast", {:run_terminated, "run-x", "run_failed", nil}}, 500
     end
 
     test "RunBlocked uses default reason 'run_blocked' (lease cleanup fan-out)" do
@@ -130,7 +130,7 @@ defmodule ForemanServer.Workflow.DispatcherTest do
         data: %{run_id: "run-x"}
       })
 
-      assert_receive {:"$gen_cast", {:run_terminated, "run-x", "run_blocked"}}, 500
+      assert_receive {:"$gen_cast", {:run_terminated, "run-x", "run_blocked", nil}}, 500
     end
   end
 
@@ -141,7 +141,26 @@ defmodule ForemanServer.Workflow.DispatcherTest do
         data: %{run_id: "run-x", reason: "operator_supplied", status: "cancelled"}
       })
 
-      assert_receive {:"$gen_cast", {:run_terminated, "run-x", "operator_supplied"}}, 500
+      assert_receive {:"$gen_cast", {:run_terminated, "run-x", "operator_supplied", "cancelled"}},
+                     500
+    end
+
+    test "the cancelled outcome follows the event type, not the reason text" do
+      # A cancel's reason is whatever the operator typed: one that reads like another terminal state
+      # is still a cancel, and a reason that reads like a cancel on another event is not.
+      send_envelope(%{
+        event_type: "RunCancelled",
+        data: %{run_id: "run-x", reason: "run_failed", status: "cancelled"}
+      })
+
+      assert_receive {:"$gen_cast", {:run_terminated, "run-x", "run_failed", "cancelled"}}, 500
+
+      send_envelope(%{
+        event_type: "RunFailed",
+        data: %{run_id: "run-y", reason: "run_cancelled", status: "failed"}
+      })
+
+      assert_receive {:"$gen_cast", {:run_terminated, "run-y", "run_cancelled", nil}}, 500
     end
 
     test "missing run_id is a no-op (no crash, no dispatch)" do
@@ -150,12 +169,12 @@ defmodule ForemanServer.Workflow.DispatcherTest do
         data: %{project_id: "project-x", status: "cancelled"}
       })
 
-      refute_receive {:"$gen_cast", {:run_terminated, _, _}}, 100
+      refute_receive {:"$gen_cast", {:run_terminated, _, _, _}}, 100
     end
 
     test "non-terminal events do not trigger run_terminated" do
       send_envelope(%{event_type: "TaskApproved", data: %{task_id: "task-x"}})
-      refute_receive {:"$gen_cast", {:run_terminated, _, _}}, 100
+      refute_receive {:"$gen_cast", {:run_terminated, _, _, _}}, 100
     end
 
     test "string-keyed envelope is dispatched" do
@@ -164,7 +183,7 @@ defmodule ForemanServer.Workflow.DispatcherTest do
         "data" => %{run_id: "run-x", status: "cancelled"}
       })
 
-      assert_receive {:"$gen_cast", {:run_terminated, "run-x", "run_cancelled"}}, 500
+      assert_receive {:"$gen_cast", {:run_terminated, "run-x", "run_cancelled", "cancelled"}}, 500
     end
   end
 
@@ -208,7 +227,7 @@ defmodule ForemanServer.Workflow.DispatcherTest do
         data: %{run_id: run_id, reason: "gate_timeout"}
       })
 
-      assert_receive {:"$gen_cast", {:run_terminated, ^run_id, "gate_timeout"}}, 500
+      assert_receive {:"$gen_cast", {:run_terminated, ^run_id, "gate_timeout", nil}}, 500
 
       assert_eventually(fn ->
         {:ok, events} = Store.read_stream_forward(stream, 0, 10)

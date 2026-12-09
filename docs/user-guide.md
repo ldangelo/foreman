@@ -1221,11 +1221,15 @@ foreman run merge --id <run-id>
   processes whose cwd is inside the worktree and whose parent is pid 1
   are touched). A server shutdown does the same for live agents, and a
   restarted server reaps what an agent left in a worktree before reusing it.
+  `run cancel` also settles the run's task: it becomes `failed` (`failure_reason`
+  `run_cancelled`; the cancel's `reason` is kept as `run_terminal_reason`) and stays bound to the
+  cancelled run, so it no longer reads as live work and `task.retry` takes it back to `open`
+  (§4, §5).
   A run still waiting for a run slot (listed in `waiting` of `GET /api/queue?project_id=<id>`) has no run
   record and no agent yet: `run cancel` removes it from the waiting list and acknowledges its
   task (`task.run_terminated`, with the cancel's `reason`) instead of failing with
   `run_not_found`. The run stops reading as `queued` and is not re-admitted when a slot frees;
-  the task stays `in_progress` until it is retried, like the task of any ended run. The run
+  its task is settled `failed` the same way. The run
   holding the slot is untouched.
 - `run pause` interrupts the current phase the same way, but first commits
   the phase's partial work to the run branch and leaves the run resumable
@@ -1819,7 +1823,9 @@ clears run-bound fields and returns the task to `open`.
 
 The retry is rejected when the task is missing, has no bound run,
 references a missing run projection, references a run bound to another
-task, or the run is not terminal.
+task, or the run is not terminal. The one run with no projection that is
+accepted is a run cancelled while it waited for a run slot (it never
+started): the task's own acknowledgement of that run is the evidence.
 
 For a task that came from a bead, `task.retry` (sent through `POST
 /api/commands`) is the whole recovery. It returns the task to `open` with
@@ -1832,7 +1838,7 @@ one new run; the failed run's record is kept. The first approval of a
 bead keeps `beads-cmd:<project-id>:<bead-id>:auto-approve`, and one
 retry's approval delivered twice is still one approval. No `task.approve`
 is needed afterwards. Re-opening the bead (`br update <id> --status=open`) after a
-failed run does the same without any API call: the watcher sends the `task.retry`
+failed or cancelled run does the same without any API call: the watcher sends the `task.retry`
 itself (id `beads-cmd:<project-id>:<bead-id>:retry-<n>`) and approves the retried
 task, provided the bead line is newer than the failure (§7.2).
 
@@ -1856,8 +1862,15 @@ Lifecycle details:
 - Terminal execution emits `TaskExecutionCompleted` or
   `TaskExecutionFailed`. The task projection stores success as `closed`
   and failure as `failed`.
+- A cancelled run settles its task too. Its executor stops without a
+  terminal task command, so `run cancel` acknowledges the run on the task
+  (`TaskRunTerminated` with `outcome` `cancelled`), which takes it from
+  `in_progress` to `failed` (`failure_reason` `run_cancelled`) in the same
+  event and leaves it bound to the run. A run that ends any other way is
+  acknowledged without an outcome and its task keeps the status its
+  executor gave it.
 - `task.retry` is only for a task still bound to a terminal run, or
-  already `failed` by the terminal invariant. Success clears run-bound
+  already `failed` by the terminal invariant or by a cancel. Success clears run-bound
   fields and returns the task to `open`; for a bead-backed task BeadsWatcher then
   re-approves it on its next rescan and a new run starts (§7.2); a task from
   another source needs a fresh `task.approve`.
@@ -2532,8 +2545,9 @@ The catch-all is a known limit: the typed code lives only in `data.code`.
   least one field to update.
 - `foreman_run_cancel` dispatches `run.cancel` with `run_id` and
   `reason`; the dispatched agent, including its OS-level process, is
-  killed via `RunControl`. A run still waiting for a run slot has no agent
-  to kill: it is removed from the waiting list and its task acknowledged
+  killed via `RunControl`, and the run's task is settled `failed`. A run
+  still waiting for a run slot has no agent to kill: it is removed from
+  the waiting list and its task acknowledged and settled the same way
   (see `run cancel` above).
 - `foreman_run_pause` dispatches `run.pause` with `run_id` and `reason`,
   interrupting the current phase after committing its partial work and

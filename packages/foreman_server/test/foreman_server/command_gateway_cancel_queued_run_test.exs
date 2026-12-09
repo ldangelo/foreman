@@ -39,7 +39,7 @@ defmodule ForemanServer.CommandGatewayCancelQueuedRunTest do
     {:ok, project: project}
   end
 
-  test "cancelling a run that waits for a slot removes it from the waiting list and releases its task",
+  test "cancelling a run that waits for a slot removes it from the waiting list and settles its task",
        %{project: project} do
     holder = unique_id("holder")
     queued = unique_id("queued")
@@ -74,6 +74,12 @@ defmodule ForemanServer.CommandGatewayCancelQueuedRunTest do
              end)
 
     assert Map.get(task, :acknowledged_run_id) == queued
+
+    # The cancel settles the task in the same event: it no longer reads as live work, and it is still
+    # bound to the run it acknowledged, so `task.retry` can take it from here.
+    assert Map.get(task, :status) == "failed"
+    assert Map.get(task, :failure_reason) == "run_cancelled"
+    assert Map.get(task, :run_id) == queued
 
     # The acknowledged task is bound to a run that will never start. It must not read as a queued run,
     # and the Dispatcher must not re-admit it as a deferred task when a slot frees.
@@ -147,6 +153,56 @@ defmodule ForemanServer.CommandGatewayCancelQueuedRunTest do
     assert waiter_ids(other) == [other_queued]
     assert Map.keys(holders(project)) == [holder]
     assert Map.keys(holders(other)) == [other_holder]
+
+    assert {:ok, %{status: "failed"}} = wait_for_settled(task_id)
+
+    # The other project's task is not touched: still bound to its own waiting run, unacknowledged.
+    assert_still_waiting!(other_task, other_queued)
+  end
+
+  test "cancelling one queued run settles only its own task, not another waiter's", %{
+    project: project
+  } do
+    holder = unique_id("holder")
+    queued = unique_id("queued")
+    other_queued = unique_id("other-queued")
+    task_id = unique_id("task")
+    other_task = unique_id("other-task")
+
+    append_holder!(project, holder)
+    seed_in_progress_task!(project, task_id, queued)
+    seed_in_progress_task!(project, other_task, other_queued)
+
+    assert {:ok, :slot_queued} = RunAdmission.start(project, admission(queued, task_id))
+    assert {:ok, :slot_queued} = RunAdmission.start(project, admission(other_queued, other_task))
+
+    assert {:ok, _} = cancel(queued)
+    assert {:ok, %{status: "failed"}} = wait_for_settled(task_id)
+
+    assert_still_waiting!(other_task, other_queued)
+
+    assert waiter_ids(project) == [other_queued]
+    assert %{status: "queued"} = ProjectionStore.pending_run(other_queued)
+  end
+
+  test "task.retry takes the settled task of a cancelled queued run back to open", %{
+    project: project
+  } do
+    holder = unique_id("holder")
+    queued = unique_id("queued")
+    task_id = unique_id("task")
+
+    append_holder!(project, holder)
+    seed_in_progress_task!(project, task_id, queued)
+    assert {:ok, :slot_queued} = RunAdmission.start(project, admission(queued, task_id))
+
+    assert {:ok, _} = cancel(queued)
+    assert {:ok, %{status: "failed"}} = wait_for_settled(task_id)
+
+    assert {:ok, _} = retry(task_id)
+
+    assert %{status: "open", run_id: nil, acknowledged_run_id: nil, failure_reason: nil} =
+             ProjectionStore.task_projection(task_id)
   end
 
   test "run.cancel without a run_id is refused by validation, not by a crash in the queued-run path" do
@@ -176,6 +232,37 @@ defmodule ForemanServer.CommandGatewayCancelQueuedRunTest do
       },
       CommandGateway.Caller.operator()
     )
+  end
+
+  defp retry(task_id) do
+    CommandGateway.dispatch_operator(
+      %{
+        type: "task.retry",
+        command_id: unique_id("retry"),
+        aggregate_id: "task:#{task_id}",
+        payload: %{task_id: task_id, reason: "cancelled while queued"}
+      },
+      CommandGateway.Caller.operator()
+    )
+  end
+
+  # The task row once the cancel's acknowledgement has settled it, or `:timeout`.
+  defp wait_for_settled(task_id) do
+    wait_until(fn ->
+      case ProjectionStore.task_projection(task_id) do
+        %{status: "failed"} = task -> {:ok, task}
+        _not_settled -> :retry
+      end
+    end)
+  end
+
+  # A task still bound to its own waiting run: in progress, and nothing acknowledged the run.
+  defp assert_still_waiting!(task_id, run_id) do
+    task = ProjectionStore.task_projection(task_id)
+
+    assert task.status == "in_progress"
+    assert task.run_id == run_id
+    assert Map.get(task, :acknowledged_run_id) == nil
   end
 
   defp admission(run_id, task_id) do
