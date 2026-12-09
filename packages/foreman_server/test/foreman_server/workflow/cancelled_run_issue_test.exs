@@ -338,6 +338,139 @@ defmodule ForemanServer.Workflow.CancelledRunIssueTest do
     end
   end
 
+  describe "a run cancelled while its claim is in flight" do
+    test "the executor hands the bead back itself once the claim settles, exactly once" do
+      world = world("claim-race")
+      FakeTaskProvider.gate(world.db, :claim, self())
+
+      %{bead_id: bead_id, task_id: task_id, run_id: run_id} = approve_task!(world, "claim-race")
+      assert_receive {:gated, :claim, claim_pid}, @await_ms
+
+      cancel!(run_id)
+      await_task(task_id, "the cancel to settle the task", &(&1.status == "failed"))
+      # The hand-back that ran meanwhile found nothing held: the claim effect has not completed.
+      Process.sleep(@hand_back_pause_ms)
+      assert FakeTaskProvider.calls(world.db) == [{:claim, bead_id}]
+
+      FakeTaskProvider.release(claim_pid)
+
+      await_issue(world.db, bead_id, "blocked")
+      Process.sleep(@hand_back_pause_ms)
+      assert FakeTaskProvider.calls(world.db) == [{:claim, bead_id}, {:fail, bead_id}]
+      assert ProjectionStore.task_projection(task_id).status == "failed"
+
+      assert {:ok, :completed} =
+               KeyStore.status(TaskProviderEffect.key(run_id, :fail, bead_id))
+    end
+
+    test "BootReconciliation's hand-back landing after the claim still hands back exactly once" do
+      world = world("claim-race-late")
+      FakeTaskProvider.gate(world.db, :claim, self())
+
+      %{bead_id: bead_id, task_id: task_id, run_id: run_id} =
+        approve_task!(world, "claim-race-late")
+
+      assert_receive {:gated, :claim, claim_pid}, @await_ms
+
+      cancel!(run_id)
+      settled = await_task(task_id, "the cancel to settle the task", &(&1.status == "failed"))
+
+      FakeTaskProvider.release(claim_pid)
+      await_issue(world.db, bead_id, "blocked")
+
+      # The boot-side hand-back arriving after the claim and the executor's own: the same key.
+      assert :not_held = RunExecutor.fail_cancelled(settled, run_id)
+      Process.sleep(@hand_back_pause_ms)
+
+      assert FakeTaskProvider.calls(world.db) == [{:claim, bead_id}, {:fail, bead_id}]
+    end
+
+    test "the durable ack alone is enough: with the cancel intent gone, the next boot leaves it blocked" do
+      world = world("claim-race-ack")
+      FakeTaskProvider.gate(world.db, :claim, self())
+
+      %{bead_id: bead_id, task_id: task_id, run_id: run_id} =
+        approve_task!(world, "claim-race-ack")
+
+      assert_receive {:gated, :claim, claim_pid}, @await_ms
+
+      # The acknowledgement lands BEFORE the claim completes, and `RunControl`'s cache forgets the
+      # intent (it is wiped on terminate/resume): only the task projection says the run was cancelled.
+      cancel!(run_id)
+      await_task(task_id, "the cancel to settle the task", &(&1.status == "failed"))
+      ForemanServer.RunControl.clear(run_id)
+      assert ForemanServer.RunControl.intent(run_id) == nil
+
+      FakeTaskProvider.release(claim_pid)
+      await_issue(world.db, bead_id, "blocked")
+      Process.sleep(@hand_back_pause_ms)
+
+      assert FakeTaskProvider.calls(world.db) == [{:claim, bead_id}, {:fail, bead_id}]
+
+      assert :ok = BootReconciliation.reconcile()
+      assert FakeTaskProvider.status(world.db, bead_id) == "blocked"
+      refute {:reopen, bead_id} in FakeTaskProvider.calls(world.db)
+    end
+
+    test "a hand-back whose provider call exits is logged and leaves the cancel flow alone" do
+      world = world("claim-race-exit")
+      FakeTaskProvider.gate(world.db, :claim, self())
+      # The Beads lease timing out exits the provider call's GenServer call.
+      FakeTaskProvider.script(world.db, :fail, [{:exit, :lease_timeout}])
+
+      %{bead_id: bead_id, task_id: task_id, run_id: run_id} =
+        approve_task!(world, "claim-race-exit")
+
+      assert_receive {:gated, :claim, claim_pid}, @await_ms
+
+      log =
+        capture_log([level: :error], fn ->
+          cancel!(run_id)
+          await_task(task_id, "the cancel to settle the task", &(&1.status == "failed"))
+          FakeTaskProvider.release(claim_pid)
+
+          Eventually.await(
+            fn -> {:fail, bead_id} in FakeTaskProvider.calls(world.db) end,
+            timeout: @await_ms,
+            interval: 25,
+            message: "the executor's hand-back to reach the provider"
+          )
+
+          Process.sleep(@hand_back_pause_ms)
+        end)
+
+      assert log =~ "after a cancel during its claim failed"
+      assert log =~ "lease_timeout"
+
+      # The documented limit: nothing handed the bead back, so it stays in_progress.
+      assert FakeTaskProvider.status(world.db, bead_id) == "in_progress"
+      assert ProjectionStore.task_projection(task_id).status == "failed"
+
+      Eventually.await(
+        fn -> match?(%{status: "cancelled"}, ProjectionStore.run(run_id)) end,
+        timeout: @await_ms,
+        interval: 25,
+        message: "run #{run_id} to stay cancelled"
+      )
+    end
+
+    test "without a cancel intent the claim is not followed by a hand-back" do
+      world = world("claim-no-cancel")
+      FakeTaskProvider.gate(world.db, :claim, self())
+
+      %{bead_id: bead_id, run_id: run_id} = task = approve_task!(world, "claim-no-cancel")
+      assert_receive {:gated, :claim, claim_pid}, @await_ms
+
+      FakeTaskProvider.release(claim_pid)
+      await_held(world, task)
+      await_running(run_id)
+      Process.sleep(@hand_back_pause_ms)
+
+      assert FakeTaskProvider.calls(world.db) == [{:claim, bead_id}]
+      assert FakeTaskProvider.status(world.db, bead_id) == "in_progress"
+    end
+  end
+
   describe "a run cancelled before it claimed anything" do
     test "an admitted run no executor started leaves its bead as it is" do
       stub_run_supervisor!()

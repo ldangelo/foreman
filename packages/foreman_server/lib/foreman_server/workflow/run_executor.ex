@@ -826,6 +826,7 @@ defmodule ForemanServer.Workflow.RunExecutor do
 
     case claim_result do
       :ok ->
+        hand_back_if_cancelled_during_claim(state)
         run_phases(state)
 
       {:error, reason} ->
@@ -840,6 +841,53 @@ defmodule ForemanServer.Workflow.RunExecutor do
         _ = dispatch_task_execution_fail(state, {:claim_failure, reason})
         finalize_terminal_and_stop(state, {:claim_failure, reason})
     end
+  end
+
+  # A cancel that lands while the claim is in flight: `BootReconciliation`'s hand-back found the
+  # claim unsettled (`:not_held`) and nothing else would return the bead once the run stops on its
+  # cancel. So right after the claim succeeds the executor calls `fail_cancelled/2` itself, under
+  # the same effect key (whichever of the two runs second dedupes; `held?/2` makes it a no-op for a
+  # run that already completed or failed the issue).
+  # A provider error or exit is logged and never changes the run's cancel flow.
+  defp hand_back_if_cancelled_during_claim(state) do
+    if run_cancelled?(state) do
+      case fail_cancelled(state.task, state.run_id) do
+        {:error, reason} -> log_hand_back_failure(state, reason)
+        _ -> :ok
+      end
+    end
+
+    :ok
+  catch
+    # The realistic failure is the Beads lease timing out: the provider call exits the GenServer
+    # call. A genuine raise propagates (a crash beats a lie).
+    :exit, reason ->
+      log_hand_back_failure(state, {:exit, reason})
+      :ok
+  end
+
+  defp log_hand_back_failure(state, reason) do
+    Logger.error(
+      "RunExecutor hand-back of #{task_id(state)} after a cancel during its claim failed: #{inspect(reason)}",
+      run_id: state.run_id,
+      task_id: task_id(state),
+      operation: "run_executor.cancel_hand_back",
+      outcome: "error",
+      reason: inspect(reason)
+    )
+  end
+
+  # Was this run already cancelled? The durable answer is the task projection: the cancel's
+  # acknowledgement (`task.run_terminated`, outcome `cancelled`) bound this run id to the task and
+  # failed it as `run_cancelled`. It survives an executor restart and `RunControl`'s cache (an ETS
+  # mailbox wiped on terminate/resume), but the projection is eventually consistent, so the
+  # Dispatcher's synchronous cancel intent is read too: either one is enough.
+  defp run_cancelled?(state) do
+    RunControl.intent(state.run_id) == :cancel or
+      case ProjectionStore.task_projection(task_id(state)) do
+        %{acknowledged_run_id: run_id, failure_reason: "run_cancelled"} -> run_id == state.run_id
+        _ -> false
+      end
   end
 
   # Runs every phase from `state.resume_from` to the end as ONE engine
