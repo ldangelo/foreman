@@ -4,6 +4,20 @@
 
 ### Fixed
 
+- **A degenerate turn can no longer leave a junk plan that passes the artifact gate
+  (foreman-oilgv).** A `fix` plan phase finished `completed` with an 83-byte `PLAN.md` holding only
+  a JSON fragment, which passed the presence check (non-empty, readable), and the fix phase would
+  have implemented it literally. A phase on the `fix-plan.md` prompt now fails with
+  `{:phase_artifact_malformed, path, {:missing_sections, names}}` when its plan lacks any of the six
+  sections the prompt mandates. Matching is tolerant (heading or bold label; case, numbering,
+  punctuation, singular/plural and articles ignored; `Unknown` bodies count), the count is not
+  (all sections). The prompt-sanctioned one-line `Blocked: ...` plan passes. The plan only is gated:
+  FIX_REPORT.md and the other reports keep the presence check, because a strict `fix.md` gate would
+  have failed 15 of 21 real FIX_REPORT.md files (final-turn chatter from runs whose code was fine,
+  and reports in other shapes) and the report does not feed the PR body. Custom prompts keep the
+  presence check too, and a test ties the prompt's `## Output` list to the validator so they cannot
+  drift.
+
 - **A run cancelled while its executor is still inside the provider claim no longer leaves its
   bead `in_progress`.** The cancel's hand-back found the claim unsettled (`:not_held`), the claim
   then completed and the run stopped on the cancel intent, so the bead stayed `in_progress` until
