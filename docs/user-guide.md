@@ -2795,9 +2795,10 @@ and an out-of-range version is a warning, not an unavailable provider.
   `kata status <ref>` (owner, your actor, claim hold), then clear it with
   `kata unassign <ref>`. `kata reopen <ref>` alone does not clear the owner,
   `kata claim <ref>` takes it over, and `kata audit closes` replays recent
-  closes. Boot reconciliation's orphan-reopen pass also skips Kata projects: it
-  needs a Beads `database_path` and the optional `coordination_status` callback,
-  which the Kata adapter does not implement.
+  closes. Boot reconciliation's orphan-reopen pass deliberately skips Kata
+  projects (it never reopens a Kata issue) and logs one info line per project
+  at boot: `BootReconciliation skipping project "<id>": provider "kata" is
+  authoritative for claims (operator triage only)`.
 - **On failure** Foreman reopens the task, comments the failure reason, and
   releases its own claim (`kata unassign --expect-owner <actor>`). If another
   actor owns the task it writes nothing and reports `CLAIMED_BY_OTHER`. The

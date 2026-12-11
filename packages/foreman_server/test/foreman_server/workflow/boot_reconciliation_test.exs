@@ -10,7 +10,16 @@ defmodule ForemanServer.Workflow.BootReconciliationTest do
   alias ForemanServer.Incarnation
   alias ForemanServer.ProjectionStore
   alias ForemanServer.TaskProvider.Registry, as: TaskProviderRegistry
-  alias ForemanServer.TaskProviders.{BeadsAdapter, BrRunnerMock, JsonSchemaCache, SystemBrRunner}
+
+  alias ForemanServer.TaskProviders.{
+    BeadsAdapter,
+    BrRunnerMock,
+    JsonSchemaCache,
+    KataAdapter,
+    KataRunnerMock,
+    SystemBrRunner
+  }
+
   alias ForemanServer.Workflow.BootReconciliation
 
   @cache_name :foreman_server_json_schema_cache
@@ -578,6 +587,43 @@ defmodule ForemanServer.Workflow.BootReconciliationTest do
            exit_code: 0
          }}
       end)
+    end
+  end
+
+  describe "Kata projects (PRD REQ-014: Kata is authoritative for claims)" do
+    test "are skipped with one info log naming the project, and Kata is never called" do
+      ref = attach_boot_events([@orphan_reopen_event, @matching_in_progress_event])
+      test_pid = self()
+      project_id = unique_id("kata-project")
+      cwd = System.tmp_dir!()
+
+      stub(KataRunnerMock, :cmd, fn argv, _cwd, _opts ->
+        send(test_pid, {:kata_called, argv})
+        {:error, :kata_must_not_be_called}
+      end)
+
+      seed_project!(project_id, %{provider: KataAdapter, config: %{"cwd" => cwd}})
+
+      log =
+        ExUnit.CaptureLog.capture_log([level: :info], fn ->
+          assert :ok = BootReconciliation.reconcile()
+        end)
+
+      info_lines =
+        log
+        |> String.split("\n")
+        |> Enum.filter(&(&1 =~ "BootReconciliation skipping project #{inspect(project_id)}"))
+
+      assert [line] = info_lines
+      assert line =~ "[info]"
+      assert line =~ ~S|"kata" is authoritative for claims (operator triage only)|
+      refute log =~ "BootReconciliation failed for project #{inspect(project_id)}"
+
+      refute_received {:kata_called, _argv}
+      refute_received {@orphan_reopen_event, ^ref, _measurements, %{project_id: ^project_id}}
+
+      refute_received {@matching_in_progress_event, ^ref, _measurements,
+                       %{project_id: ^project_id}}
     end
   end
 
