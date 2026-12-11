@@ -45,6 +45,7 @@ defmodule ForemanServer.Workflow.BootReconciliation do
   alias ForemanServer.Incarnation
   alias ForemanServer.TaskProvider.Issue
   alias ForemanServer.TaskProvider.Registry, as: TaskProviderRegistry
+  alias ForemanServer.TaskProvider.StorageBinding
   alias ForemanServer.Workflow.{RunExecutor, RunSlotsMigration}
   @orphan_reopen_event [:foreman_server, :workflow, :boot_reconciliation, :orphan_reopen]
   @matching_in_progress_event [
@@ -427,6 +428,7 @@ defmodule ForemanServer.Workflow.BootReconciliation do
   defp reconcile_project(project, runs_by_project) do
     with {:ok, project_id} <- fetch_project_id(project),
          {:ok, task_provider} <- fetch_task_provider(project),
+         :ok <- ensure_claims_not_provider_authoritative(project_id, task_provider),
          {:ok, project_config} <- fetch_project_config(task_provider),
          {:ok, database_path} <- fetch_database_path(project_config),
          {:ok, provider_module} <-
@@ -612,6 +614,29 @@ defmodule ForemanServer.Workflow.BootReconciliation do
     if is_map(task_provider),
       do: {:ok, task_provider},
       else: {:error, :task_provider_not_configured}
+  end
+
+  # A `:cli_process` provider (Kata) owns its claim state and is bound by a working directory,
+  # not a database file: Foreman never scans it for orphans (PRD REQ-014), so the sweep has
+  # nothing to reopen there. Without this the project fell out at `fetch_database_path/1` with a
+  # debug-level "not configured", which read like a misconfiguration. The scheme comes from the
+  # provider's capabilities (`TaskProvider.StorageBinding`), never from its name. A provider the
+  # sweep cannot resolve keeps the legacy path below.
+  defp ensure_claims_not_provider_authoritative(project_id, task_provider) do
+    with {:ok, provider_module} <-
+           StorageBinding.provider_for_ref(fetch_map_value(task_provider, :provider)),
+         {:ok, :cli_process} <- StorageBinding.scheme(provider_module) do
+      Logger.info(
+        "BootReconciliation skipping project #{inspect(project_id)}: provider " <>
+          "#{inspect(provider_module.name())} is authoritative for claims (operator triage only), " <>
+          "so Foreman does not scan it for orphans",
+        project_id: project_id
+      )
+
+      :error
+    else
+      _not_provider_authoritative -> :ok
+    end
   end
 
   defp fetch_project_config(task_provider) do

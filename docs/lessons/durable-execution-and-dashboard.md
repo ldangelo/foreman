@@ -240,7 +240,9 @@ Source of truth: `docs/TRD/TRD-2026-a804d1c7-phase-0-durable-execution.md`.
   `project update --task-provider kata` reads the project's registered path
   and sends it as `config.cwd`.
 - **Kata is authoritative for claims.** Foreman never scans Kata for orphans
-  (no watcher or janitor starts for Kata projects); an operator frees a stranded claim with
+  (no watcher or janitor starts for Kata projects, and `Workflow.BootReconciliation` skips a
+  `:cli_process` project explicitly with one info log, keyed on `StorageBinding.scheme/1`, never
+  on the provider name); an operator frees a stranded claim with
   `kata unassign <ref>`. `fail/3` reopens, comments and releases only Foreman's
   own claim (writes nothing if another actor owns the task). `complete/3` needs
   typed evidence (commit SHA / `evidence`, else the run's artifact file as
