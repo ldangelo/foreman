@@ -18,6 +18,14 @@ defmodule ForemanServer.TaskProviders.KataE2ETest do
   socket file name; the local-ci gate's scratch HOME is such a case). A path that long cannot be
   made shorter without leaving `$HOME`, and scratch is never put under `/tmp`.
 
+  Requiring it. With `FOREMAN_KATA_E2E_REQUIRED` set (any value but empty, `0` or `false`) the same
+  two conditions FAIL the module instead of skipping it: `setup_all` fails every test with a message
+  naming what is missing. CI sets it, on one step that runs this file explicitly after installing
+  the pinned `kata` (see `.github/workflows/ci.yml`), so a runner that lost `kata` is a red build
+  and not a skip. Unset, the behaviour is the skip above. The decision is `KataE2EGate.decide/1`
+  (unit-tested in `kata_e2e_gate_test.exs`); the variable is read each time this file is compiled,
+  which is on every `mix test`.
+
   What is observed. State is read back with the `kata` CLI itself (`status`, `show`, `ready`,
   `events`), not through `KataAdapter`, so the assertions do not share a parser with the code under
   test. That the adapter really spawned the binary is proven by the `subprocess.spawned` telemetry
@@ -42,17 +50,28 @@ defmodule ForemanServer.TaskProviders.KataE2ETest do
   kata_home_bytes = byte_size(@kata_home_base) + 9
   max_kata_home_bytes = 55
 
-  cond do
-    is_nil(System.find_executable("kata")) ->
-      @moduletag skip: "kata is not on PATH: the Kata end-to-end test needs the real binary"
+  # `KataE2EGate` decides; this module only applies the answer. A skip is a module tag. A failure
+  # (the prerequisite is missing but `FOREMAN_KATA_E2E_REQUIRED` demanded the module) is the message
+  # `setup_all` raises, so the module reports failed tests that say what is missing. The failures
+  # are a list of zero or one messages, so the compiler cannot fold them to a constant, and the
+  # attribute is read by `setup_all` on every path: never "set but not used" under
+  # `--warnings-as-errors`.
+  kata_prerequisite_failures =
+    case ForemanServer.TestSupport.KataE2EGate.decide(
+           ForemanServer.TestSupport.KataE2EGate.observe(kata_home_bytes, max_kata_home_bytes)
+         ) do
+      :run ->
+        []
 
-    kata_home_bytes > max_kata_home_bytes ->
-      @moduletag skip:
-                   "$HOME is too long for kata's daemon socket (#{kata_home_bytes} > #{max_kata_home_bytes} bytes of KATA_HOME)"
+      {:skip, reason} ->
+        @moduletag skip: reason
+        []
 
-    true ->
-      :ok
-  end
+      {:fail, message} ->
+        [message]
+    end
+
+  @kata_prerequisite_failures kata_prerequisite_failures
 
   @poll_timeout_ms 20_000
   @spawned_event [:foreman_server, :task_provider, :kata, :subprocess, :spawned]
@@ -195,6 +214,8 @@ defmodule ForemanServer.TaskProviders.KataE2ETest do
   end
 
   setup_all do
+    Enum.each(@kata_prerequisite_failures, &flunk/1)
+
     {:ok, _} = Application.ensure_all_started(:mox)
     {:ok, _} = Application.ensure_all_started(:telemetry)
     {:ok, _} = Application.ensure_all_started(:phoenix_pubsub)

@@ -6,7 +6,10 @@ name: ci
 #
 #   changes             decides whether the code jobs run (scripts/ci/changed-code.sh)
 #   foreman_server_p1-4 the suite split with `mix test --partitions 4`; named so they can never
-#                       be mistaken for the required context
+#                       be mistaken for the required context. Partition 1 also installs the
+#                       pinned real `kata` and runs the kata e2e file explicitly with
+#                       FOREMAN_KATA_E2E_REQUIRED=1 (the file lands in whichever partition the
+#                       hash picks, so the split is not relied on)
 #   foreman_server      REQUIRED. Aggregate of the four partitions: fails if any partition
 #                       failed or was cancelled, passes only when all four passed (or the
 #                       change set was docs-only and none were meant to run)
@@ -117,6 +120,32 @@ jobs:
           echo "${BR_INSTALLER_SHA256}  /tmp/br-install.sh" | shasum -a 256 -c -
           timeout 300 bash /tmp/br-install.sh --version v0.6.0 --quiet
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      # The real kata binary for the kata e2e (partition 1 only; the other partitions keep the
+      # module's skip). The version and the SHA-256 of the linux/amd64 release asset are pinned
+      # HERE and checked against the pinned digest: SHA256SUMS is never fetched at run time. To
+      # move the pin: download the new asset, record `shasum -a 256` of it (and compare it with
+      # the release's SHA256SUMS and the GitHub asset digest), run the e2e against that binary,
+      # then change both values and the version named in docs/lessons/devbox-and-toolchain.md and
+      # the Kata TRD section 5. Verified 2026-12-11 for v0.23.0 (the version the adapter was probed
+      # against): SHA256SUMS, the GitHub asset digest and a local download agree.
+      - name: Install kata (pinned, for the kata e2e)
+        if: matrix.partition == 1
+        env:
+          KATA_VERSION: 0.23.0
+          KATA_LINUX_AMD64_SHA256: 6f869e780e1a2be1bde4c4c98ac520b810beb04498b095674780ffa2aec4669e
+        run: |
+          set -euo pipefail
+          asset="kata_${KATA_VERSION}_linux_amd64.tar.gz"
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 --max-time 120 \
+            "https://github.com/kenn-io/kata/releases/download/v${KATA_VERSION}/${asset}" \
+            -o "${RUNNER_TEMP}/${asset}"
+          echo "${KATA_LINUX_AMD64_SHA256}  ${RUNNER_TEMP}/${asset}" | sha256sum -c -
+          mkdir -p "$HOME/.local/bin"
+          tar -xzf "${RUNNER_TEMP}/${asset}" -C "$HOME/.local/bin" kata
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          banner=$("$HOME/.local/bin/kata" --version | head -n 1)
+          echo "installed: $banner"
+          [ "$banner" = "kata v${KATA_VERSION}" ] || { echo "::error::expected kata v${KATA_VERSION}, got: $banner"; exit 1; }
       - name: Verify Jido fork pins
         run: echo "JRM-T003 reading pins from JIDO_FORKS.md"
       - name: Cache deps and build
@@ -159,6 +188,18 @@ jobs:
       # serially with test timeouts off, a different run from the one this job exists to execute.
       - name: Run tests (partition ${{ matrix.partition }} of 4)
         run: cd packages/foreman_server && mix test --partitions 4 --warnings-as-errors --formatter ForemanServer.TestSupport.SlowestReport
+
+      # The real-kata e2e, run explicitly: `--partitions 4` hands each runner a quarter of the
+      # FILES, so the e2e lands in one partition that the hash picks and a rename or a new file
+      # could move it. This step does not depend on that. FOREMAN_KATA_E2E_REQUIRED turns a missing
+      # kata or a too-long $HOME into a failing module instead of a skip; it is set on this step
+      # only, so the other partitions (no kata installed) and local runs still skip. A failure
+      # here fails partition 1 and so the required `foreman_server` aggregate.
+      - name: Run the real-kata e2e (required)
+        if: matrix.partition == 1
+        env:
+          FOREMAN_KATA_E2E_REQUIRED: "1"
+        run: cd packages/foreman_server && mix test test/foreman_server/task_providers/kata_e2e_test.exs --warnings-as-errors
 
   # The REQUIRED `foreman_server` context. `if: always()` makes it report even when a partition
   # failed or was cancelled; the step then fails unless every partition passed.
